@@ -4,6 +4,15 @@ All notable changes to `cliff-dotnet` are recorded here. Each version lists the 
 changed behaviour, the packaging and documentation work around them, and the notes that matter
 to people building against the library.
 
+## 1.0.1 — 2026-12-12
+
+### Changed
+
+- Updated Microsoft.Build.Framework and Microsoft.Build.Utilities.Core to 18.13.1,
+  System.Text.Json to 11.0.1, and YamlDotNet to 18.1.1.
+- Updated the package icon to a light card with a contrasting border so the mark remains legible
+  on light and dark backgrounds.
+
 ## 1.0.0 — 2026-12-12
 
 First public release. Package versions 1.0.0 implement CLIFF 1.0 and 1.1.
