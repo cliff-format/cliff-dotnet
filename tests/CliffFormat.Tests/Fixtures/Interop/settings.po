@@ -1,0 +1,20 @@
+#. namespace: demo
+#. clan: settings
+#. source-language: en-US
+#. target-language: zh-CN
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgctxt "demo.settings.video.fullscreen"
+msgid "Fullscreen"
+msgstr "全屏"
+
+msgctxt "demo.settings.video.resolution"
+msgid "Resolution"
+msgstr "分辨率"
+
+msgctxt "demo.settings.video.brightness"
+#, fuzzy
+msgid "Brightness"
+msgstr ""

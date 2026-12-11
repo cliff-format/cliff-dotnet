@@ -1,0 +1,12 @@
+#nullable enable
+CliffFormat.MSBuild.GenerateCliffResx
+CliffFormat.MSBuild.GenerateCliffResx.GenerateCliffResx() -> void
+CliffFormat.MSBuild.GenerateCliffResx.IncludeComments.get -> bool
+CliffFormat.MSBuild.GenerateCliffResx.IncludeComments.set -> void
+CliffFormat.MSBuild.GenerateCliffResx.KeyStyle.get -> string!
+CliffFormat.MSBuild.GenerateCliffResx.KeyStyle.set -> void
+CliffFormat.MSBuild.GenerateCliffResx.OutputDirectory.get -> string!
+CliffFormat.MSBuild.GenerateCliffResx.OutputDirectory.set -> void
+CliffFormat.MSBuild.GenerateCliffResx.Sources.get -> Microsoft.Build.Framework.ITaskItem![]!
+CliffFormat.MSBuild.GenerateCliffResx.Sources.set -> void
+override CliffFormat.MSBuild.GenerateCliffResx.Execute() -> bool

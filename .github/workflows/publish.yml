@@ -1,0 +1,134 @@
+name: publish
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Build and pack without publishing
+        type: boolean
+        default: true
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CLIFF_TEST_REF: b7f70642b77e23c4b710e8f4dc9383c843e55534
+  CLIFF_SPEC_REF: d82afc0115f055e1d41d604a07f3889d87fa448d
+  # A run without the pinned inputs would pass every conformance test with
+  # zero assertions, so CI treats a missing checkout as a failure.
+  CLIFF_REQUIRE_FIXTURES: "1"
+
+jobs:
+  pack:
+    name: Build and pack
+    runs-on: ubuntu-latest
+    steps:
+      # actions/checkout@v4 initializes SHA-1 and cannot fetch this SHA-256 repository.
+      - name: Check out the repository
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git clone --no-checkout "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git fetch --no-tags origin "${GITHUB_REF}"
+          git checkout --detach FETCH_HEAD
+          git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Check out the pinned conformance inputs
+        run: |
+          git init ../cliff-test
+          git -C ../cliff-test remote add origin https://github.com/cliff-format/cliff-test.git
+          git -C ../cliff-test fetch --depth 1 origin "$CLIFF_TEST_REF"
+          git -C ../cliff-test checkout --detach FETCH_HEAD
+          git init ../cliff
+          git -C ../cliff remote add origin https://github.com/cliff-format/cliff.git
+          git -C ../cliff fetch --depth 1 origin "$CLIFF_SPEC_REF"
+          git -C ../cliff checkout --detach FETCH_HEAD
+
+      - name: Verify the release tag is on main
+        if: github.event_name == 'release'
+        shell: bash
+        run: |
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "${GITHUB_SHA}^{commit}" FETCH_HEAD
+
+      - name: Resolve the package version
+        shell: bash
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" = "release" ] || [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+            if ! [[ "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+              echo "error: release tag must be vX.Y.Z or vX.Y.Z-prerelease, got ${GITHUB_REF_NAME}" >&2
+              exit 1
+            fi
+          else
+            VERSION="0.0.0-dev"
+          fi
+          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build -c Release --no-restore -p:Version=$VERSION
+
+      - name: Test
+        run: dotnet test -c Release --no-build -p:Version=$VERSION
+
+      - name: Pack
+        run: dotnet pack -c Release --no-build -o artifacts -p:Version=$VERSION
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: artifacts/
+
+  publish:
+    name: Publish to nuget.org
+    needs: pack
+    if: >-
+      github.event_name == 'release' ||
+      (github.event_name == 'workflow_dispatch' && inputs.dry_run == false && github.ref_type == 'tag')
+    runs-on: ubuntu-latest
+    environment: nuget
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: artifacts/
+
+      - name: NuGet login (OIDC to a short-lived key)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Push packages and symbols
+        shell: bash
+        run: |
+          shopt -s nullglob
+          packages=(artifacts/*.nupkg artifacts/*.snupkg)
+          if [ ${#packages[@]} -eq 0 ]; then
+            echo "error: no package artifacts found" >&2
+            exit 1
+          fi
+          for package in "${packages[@]}"; do
+            dotnet nuget push "$package" \
+              --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
+              --source https://api.nuget.org/v3/index.json \
+              --skip-duplicate
+          done

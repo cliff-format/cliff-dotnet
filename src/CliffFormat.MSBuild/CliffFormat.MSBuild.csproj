@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>netstandard2.0</TargetFramework>
+        <RootNamespace>CliffFormat.MSBuild</RootNamespace>
+        <AssemblyName>CliffFormat.MSBuild</AssemblyName>
+        <PackageId>CliffFormat.MSBuild</PackageId>
+        <Description>MSBuild task that generates RESX files from CLIFF documents in Visual Studio and dotnet builds.</Description>
+        <IncludeBuildOutput>false</IncludeBuildOutput>
+        <DevelopmentDependency>true</DevelopmentDependency>
+        <NoWarn>$(NoWarn);NU5100</NoWarn>
+        <NoPackageAnalysis>true</NoPackageAnalysis>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all"/>
+        <PackageReference Include="Microsoft.Build.Framework" PrivateAssets="all"/>
+        <PackageReference Include="Microsoft.Build.Utilities.Core" PrivateAssets="all"/>
+        <ProjectReference Include="../CliffFormat/CliffFormat.csproj"/>
+        <ProjectReference Include="../CliffFormat.Converters/CliffFormat.Converters.csproj"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="build/CliffFormat.MSBuild.props" Pack="true" PackagePath="build/"/>
+        <None Include="build/CliffFormat.MSBuild.targets" Pack="true" PackagePath="build/"/>
+        <None Include="$(OutputPath)CliffFormat.MSBuild.dll" Pack="true" PackagePath="tasks/netstandard2.0/"/>
+        <None Include="$(OutputPath)CliffFormat.dll" Pack="true" PackagePath="tasks/netstandard2.0/"/>
+        <None Include="$(OutputPath)CliffFormat.Converters.dll" Pack="true" PackagePath="tasks/netstandard2.0/"/>
+    </ItemGroup>
+
+</Project>

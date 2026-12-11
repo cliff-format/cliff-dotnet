@@ -1,0 +1,319 @@
+#nullable enable
+~override CliffFormat.CliffVersion.Equals(object obj) -> bool
+CliffFormat.Cliff
+CliffFormat.CliffCollisionBehavior
+CliffFormat.CliffCollisionBehavior.Disambiguate = 0 -> CliffFormat.CliffCollisionBehavior
+CliffFormat.CliffCollisionBehavior.Reject = 1 -> CliffFormat.CliffCollisionBehavior
+CliffFormat.CliffDiagnostic
+CliffFormat.CliffDiagnostic.<Clone>$() -> CliffFormat.CliffDiagnostic!
+CliffFormat.CliffDiagnostic.CliffDiagnostic(CliffFormat.CliffSeverity Severity, string! Code, string! Message, int? Line = null, int? Column = null) -> void
+CliffFormat.CliffDiagnostic.Code.get -> string!
+CliffFormat.CliffDiagnostic.Code.init -> void
+CliffFormat.CliffDiagnostic.Column.get -> int?
+CliffFormat.CliffDiagnostic.Column.init -> void
+CliffFormat.CliffDiagnostic.Deconstruct(out CliffFormat.CliffSeverity Severity, out string! Code, out string! Message, out int? Line, out int? Column) -> void
+CliffFormat.CliffDiagnostic.Equals(CliffFormat.CliffDiagnostic? other) -> bool
+CliffFormat.CliffDiagnostic.Line.get -> int?
+CliffFormat.CliffDiagnostic.Line.init -> void
+CliffFormat.CliffDiagnostic.Message.get -> string!
+CliffFormat.CliffDiagnostic.Message.init -> void
+CliffFormat.CliffDiagnostic.Severity.get -> CliffFormat.CliffSeverity
+CliffFormat.CliffDiagnostic.Severity.init -> void
+CliffFormat.CliffDiagnosticCodes
+CliffFormat.CliffDiagnosticExtensions
+CliffFormat.CliffDocument
+CliffFormat.CliffDocument.CliffDocument() -> void
+CliffFormat.CliffDocument.Groups.get -> System.Collections.ObjectModel.Collection<CliffFormat.CliffGroup!>!
+CliffFormat.CliffDocument.Header.get -> CliffFormat.CliffHeader!
+CliffFormat.CliffDocument.Header.set -> void
+CliffFormat.CliffDocument.Path.get -> string?
+CliffFormat.CliffDocument.Path.set -> void
+CliffFormat.CliffDocument.Repairs.get -> System.Collections.ObjectModel.Collection<CliffFormat.CliffRepair!>!
+CliffFormat.CliffDocument.SourceText.get -> string?
+CliffFormat.CliffDocument.SourceText.set -> void
+CliffFormat.CliffDocument.SpecVersion.get -> CliffFormat.CliffVersion
+CliffFormat.CliffDocument.SpecVersion.set -> void
+CliffFormat.CliffEntry
+CliffFormat.CliffEntry.CliffEntry() -> void
+CliffFormat.CliffEntry.Context.get -> string?
+CliffFormat.CliffEntry.Context.set -> void
+CliffFormat.CliffEntry.Emotions.get -> System.Collections.ObjectModel.Collection<string!>!
+CliffFormat.CliffEntry.Extensions.get -> System.Collections.Generic.IDictionary<string!, string!>!
+CliffFormat.CliffEntry.Id.get -> string!
+CliffFormat.CliffEntry.Id.set -> void
+CliffFormat.CliffEntry.Line.get -> int
+CliffFormat.CliffEntry.Line.set -> void
+CliffFormat.CliffEntry.MaxWidth.get -> int?
+CliffFormat.CliffEntry.MaxWidth.set -> void
+CliffFormat.CliffEntry.References.get -> System.Collections.ObjectModel.Collection<string!>!
+CliffFormat.CliffEntry.Reviewer.get -> string?
+CliffFormat.CliffEntry.Reviewer.set -> void
+CliffFormat.CliffEntry.Source.get -> string!
+CliffFormat.CliffEntry.Source.set -> void
+CliffFormat.CliffEntry.Status.get -> string?
+CliffFormat.CliffEntry.Status.set -> void
+CliffFormat.CliffEntry.Target.get -> string?
+CliffFormat.CliffEntry.Target.set -> void
+CliffFormat.CliffEntry.Type.get -> string?
+CliffFormat.CliffEntry.Type.set -> void
+CliffFormat.CliffFormatException
+CliffFormat.CliffFormatException.CliffFormatException(string! message, int line, string? text = null, int? column = null, string? code = null, System.Exception? innerException = null) -> void
+CliffFormat.CliffFormatException.CliffFormatException(string! message, System.Exception! innerException) -> void
+CliffFormat.CliffFormatException.CliffFormatException(string! message) -> void
+CliffFormat.CliffFormatException.Code.get -> string?
+CliffFormat.CliffFormatException.Column.get -> int?
+CliffFormat.CliffFormatException.Line.get -> int?
+CliffFormat.CliffFormatException.Text.get -> string?
+CliffFormat.CliffGroup
+CliffFormat.CliffGroup.CliffGroup() -> void
+CliffFormat.CliffGroup.Context.get -> string?
+CliffFormat.CliffGroup.Context.set -> void
+CliffFormat.CliffGroup.Emotions.get -> System.Collections.ObjectModel.Collection<string!>!
+CliffFormat.CliffGroup.Entries.get -> System.Collections.ObjectModel.Collection<CliffFormat.CliffEntry!>!
+CliffFormat.CliffGroup.Extensions.get -> System.Collections.Generic.IDictionary<string!, string!>!
+CliffFormat.CliffGroup.GetEffectiveContext(CliffFormat.CliffEntry! entry) -> string!
+CliffFormat.CliffGroup.GetEffectiveEmotions(CliffFormat.CliffEntry! entry) -> System.Collections.Generic.IReadOnlyList<string!>!
+CliffFormat.CliffGroup.GetEffectiveMaxWidth(CliffFormat.CliffEntry! entry) -> int?
+CliffFormat.CliffGroup.GetEffectiveType(CliffFormat.CliffEntry! entry) -> string?
+CliffFormat.CliffGroup.Line.get -> int
+CliffFormat.CliffGroup.Line.set -> void
+CliffFormat.CliffGroup.MaxWidth.get -> int?
+CliffFormat.CliffGroup.MaxWidth.set -> void
+CliffFormat.CliffGroup.Path.get -> string!
+CliffFormat.CliffGroup.Path.set -> void
+CliffFormat.CliffGroup.Type.get -> string?
+CliffFormat.CliffGroup.Type.set -> void
+CliffFormat.CliffHeader
+CliffFormat.CliffHeader.Clan.get -> string!
+CliffFormat.CliffHeader.Clan.set -> void
+CliffFormat.CliffHeader.CliffHeader() -> void
+CliffFormat.CliffHeader.Dependencies.get -> System.Collections.ObjectModel.Collection<string!>!
+CliffFormat.CliffHeader.Extensions.get -> System.Collections.Generic.IDictionary<string!, string!>!
+CliffFormat.CliffHeader.Info.get -> string?
+CliffFormat.CliffHeader.Info.set -> void
+CliffFormat.CliffHeader.Namespace.get -> string!
+CliffFormat.CliffHeader.Namespace.set -> void
+CliffFormat.CliffHeader.SourceLanguage.get -> string!
+CliffFormat.CliffHeader.SourceLanguage.set -> void
+CliffFormat.CliffHeader.Standard.get -> string?
+CliffFormat.CliffHeader.Standard.set -> void
+CliffFormat.CliffHeader.TargetLanguage.get -> string!
+CliffFormat.CliffHeader.TargetLanguage.set -> void
+CliffFormat.CliffHeader.Title.get -> string?
+CliffFormat.CliffHeader.Title.set -> void
+CliffFormat.CliffHeader.Variant.get -> CliffFormat.CliffVariant
+CliffFormat.CliffHeader.VariantTag.get -> string!
+CliffFormat.CliffHeader.VariantTag.set -> void
+CliffFormat.CliffHeader.Version.get -> string?
+CliffFormat.CliffHeader.Version.set -> void
+CliffFormat.CliffIdentifier
+CliffFormat.CliffLimits
+CliffFormat.CliffParseOptions
+CliffFormat.CliffParseOptions.<Clone>$() -> CliffFormat.CliffParseOptions!
+CliffFormat.CliffParseOptions.CliffParseOptions() -> void
+CliffFormat.CliffParseOptions.CollisionBehavior.get -> CliffFormat.CliffCollisionBehavior
+CliffFormat.CliffParseOptions.CollisionBehavior.init -> void
+CliffFormat.CliffParseOptions.Equals(CliffFormat.CliffParseOptions? other) -> bool
+CliffFormat.CliffParseOptions.MaxDocumentBytes.get -> int
+CliffFormat.CliffParseOptions.MaxDocumentBytes.init -> void
+CliffFormat.CliffParseOptions.MaxEntries.get -> int
+CliffFormat.CliffParseOptions.MaxEntries.init -> void
+CliffFormat.CliffParseOptions.MaxGroupPathSegments.get -> int
+CliffFormat.CliffParseOptions.MaxGroupPathSegments.init -> void
+CliffFormat.CliffParseOptions.MaxLineLength.get -> int
+CliffFormat.CliffParseOptions.MaxLineLength.init -> void
+CliffFormat.CliffParseOptions.MaxLines.get -> int
+CliffFormat.CliffParseOptions.MaxLines.init -> void
+CliffFormat.CliffParseOptions.MaxListItems.get -> int
+CliffFormat.CliffParseOptions.MaxListItems.init -> void
+CliffFormat.CliffParseOptions.MaxStringLength.get -> int
+CliffFormat.CliffParseOptions.MaxStringLength.init -> void
+CliffFormat.CliffParseOptions.Tolerant.get -> bool
+CliffFormat.CliffParseOptions.Tolerant.init -> void
+CliffFormat.CliffPathResolver
+CliffFormat.CliffRepair
+CliffFormat.CliffRepair.<Clone>$() -> CliffFormat.CliffRepair!
+CliffFormat.CliffRepair.After.get -> string?
+CliffFormat.CliffRepair.After.init -> void
+CliffFormat.CliffRepair.Before.get -> string?
+CliffFormat.CliffRepair.Before.init -> void
+CliffFormat.CliffRepair.Category.get -> string!
+CliffFormat.CliffRepair.Category.init -> void
+CliffFormat.CliffRepair.CliffRepair(int Line, string! Category, string! Message, string? Before = null, string? After = null) -> void
+CliffFormat.CliffRepair.Deconstruct(out int Line, out string! Category, out string! Message, out string? Before, out string? After) -> void
+CliffFormat.CliffRepair.Equals(CliffFormat.CliffRepair? other) -> bool
+CliffFormat.CliffRepair.Line.get -> int
+CliffFormat.CliffRepair.Line.init -> void
+CliffFormat.CliffRepair.Message.get -> string!
+CliffFormat.CliffRepair.Message.init -> void
+CliffFormat.CliffSerializeOptions
+CliffFormat.CliffSerializeOptions.<Clone>$() -> CliffFormat.CliffSerializeOptions!
+CliffFormat.CliffSerializeOptions.CliffSerializeOptions() -> void
+CliffFormat.CliffSerializeOptions.Equals(CliffFormat.CliffSerializeOptions? other) -> bool
+CliffFormat.CliffSerializeOptions.PreserveDeclaredVersion.get -> bool
+CliffFormat.CliffSerializeOptions.PreserveDeclaredVersion.init -> void
+CliffFormat.CliffSeverity
+CliffFormat.CliffSeverity.Error = 2 -> CliffFormat.CliffSeverity
+CliffFormat.CliffSeverity.Info = 0 -> CliffFormat.CliffSeverity
+CliffFormat.CliffSeverity.Warning = 1 -> CliffFormat.CliffSeverity
+CliffFormat.CliffString
+CliffFormat.CliffTranslationSet
+CliffFormat.CliffTranslationSet.Cultures.get -> System.Collections.Generic.IReadOnlyList<string!>!
+CliffFormat.CliffTranslationSet.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<CliffFormat.CliffDiagnostic!>!
+CliffFormat.CliffTranslationSet.Documents.get -> System.Collections.Generic.IReadOnlyList<CliffFormat.CliffDocument!>!
+CliffFormat.CliffTranslationSet.Units.get -> System.Collections.Generic.IReadOnlyList<CliffFormat.CliffTranslationUnit!>!
+CliffFormat.CliffTranslationUnit
+CliffFormat.CliffTranslationUnit.<Clone>$() -> CliffFormat.CliffTranslationUnit!
+CliffFormat.CliffTranslationUnit.CanonicalId.get -> string!
+CliffFormat.CliffTranslationUnit.CanonicalId.init -> void
+CliffFormat.CliffTranslationUnit.Clan.get -> string!
+CliffFormat.CliffTranslationUnit.Clan.init -> void
+CliffFormat.CliffTranslationUnit.CliffTranslationUnit(string! CanonicalId, string! Namespace, string! Clan, string! SourceLanguage, string! Source, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Targets) -> void
+CliffFormat.CliffTranslationUnit.Deconstruct(out string! CanonicalId, out string! Namespace, out string! Clan, out string! SourceLanguage, out string! Source, out System.Collections.Generic.IReadOnlyDictionary<string!, string!>! Targets) -> void
+CliffFormat.CliffTranslationUnit.Equals(CliffFormat.CliffTranslationUnit? other) -> bool
+CliffFormat.CliffTranslationUnit.Namespace.get -> string!
+CliffFormat.CliffTranslationUnit.Namespace.init -> void
+CliffFormat.CliffTranslationUnit.Source.get -> string!
+CliffFormat.CliffTranslationUnit.Source.init -> void
+CliffFormat.CliffTranslationUnit.SourceLanguage.get -> string!
+CliffFormat.CliffTranslationUnit.SourceLanguage.init -> void
+CliffFormat.CliffTranslationUnit.Targets.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+CliffFormat.CliffTranslationUnit.Targets.init -> void
+CliffFormat.CliffValidateOptions
+CliffFormat.CliffValidateOptions.<Clone>$() -> CliffFormat.CliffValidateOptions!
+CliffFormat.CliffValidateOptions.CheckLayout.get -> bool
+CliffFormat.CliffValidateOptions.CheckLayout.init -> void
+CliffFormat.CliffValidateOptions.CheckStyle.get -> bool
+CliffFormat.CliffValidateOptions.CheckStyle.init -> void
+CliffFormat.CliffValidateOptions.CheckWidth.get -> bool
+CliffFormat.CliffValidateOptions.CheckWidth.init -> void
+CliffFormat.CliffValidateOptions.CliffValidateOptions() -> void
+CliffFormat.CliffValidateOptions.Equals(CliffFormat.CliffValidateOptions? other) -> bool
+CliffFormat.CliffVariant
+CliffFormat.CliffVariant.Glossary = 1 -> CliffFormat.CliffVariant
+CliffFormat.CliffVariant.Standard = 0 -> CliffFormat.CliffVariant
+CliffFormat.CliffVersion
+CliffFormat.CliffVersion.CliffVersion() -> void
+CliffFormat.CliffVersion.CliffVersion(int major, int minor) -> void
+CliffFormat.CliffVersion.CompareTo(CliffFormat.CliffVersion other) -> int
+CliffFormat.CliffVersion.Equals(CliffFormat.CliffVersion other) -> bool
+CliffFormat.CliffVersion.IsSupported.get -> bool
+CliffFormat.CliffVersion.Major.get -> int
+CliffFormat.CliffVersion.Minor.get -> int
+const CliffFormat.CliffDiagnosticCodes.DuplicateCanonicalId = "cliff.entry.canonical-duplicate" -> string!
+const CliffFormat.CliffDiagnosticCodes.DuplicateEntryId = "cliff.entry.duplicate" -> string!
+const CliffFormat.CliffDiagnosticCodes.DuplicateField = "cliff.field.duplicate" -> string!
+const CliffFormat.CliffDiagnosticCodes.DuplicateGroup = "cliff.group.duplicate" -> string!
+const CliffFormat.CliffDiagnosticCodes.IcuBraceBalance = "cliff.icu.brace-balance" -> string!
+const CliffFormat.CliffDiagnosticCodes.InvalidInteger = "cliff.integer.invalid" -> string!
+const CliffFormat.CliffDiagnosticCodes.InvalidLanguage = "cliff.language.invalid" -> string!
+const CliffFormat.CliffDiagnosticCodes.InvalidName = "cliff.name.invalid" -> string!
+const CliffFormat.CliffDiagnosticCodes.InvalidString = "cliff.string.invalid" -> string!
+const CliffFormat.CliffDiagnosticCodes.InvalidTag = "cliff.tag.invalid" -> string!
+const CliffFormat.CliffDiagnosticCodes.LayoutMismatch = "cliff.layout" -> string!
+const CliffFormat.CliffDiagnosticCodes.LimitExceeded = "cliff.limit" -> string!
+const CliffFormat.CliffDiagnosticCodes.RequiredField = "cliff.field.required" -> string!
+const CliffFormat.CliffDiagnosticCodes.Style = "cliff.style" -> string!
+const CliffFormat.CliffDiagnosticCodes.Syntax = "cliff.syntax" -> string!
+const CliffFormat.CliffDiagnosticCodes.TargetRequired = "cliff.entry.target-required" -> string!
+const CliffFormat.CliffDiagnosticCodes.TranslationSet = "cliff.translation-set" -> string!
+const CliffFormat.CliffDiagnosticCodes.UnknownField = "cliff.field.unknown" -> string!
+const CliffFormat.CliffDiagnosticCodes.UnsupportedVersion = "cliff.version.unsupported" -> string!
+const CliffFormat.CliffDiagnosticCodes.Width = "cliff.width" -> string!
+const CliffFormat.CliffLimits.DefaultMaxDocumentBytes = 16777216 -> int
+const CliffFormat.CliffLimits.DefaultMaxEntries = 100000 -> int
+const CliffFormat.CliffLimits.DefaultMaxGroupPathSegments = 32 -> int
+const CliffFormat.CliffLimits.DefaultMaxLineLength = 65536 -> int
+const CliffFormat.CliffLimits.DefaultMaxLines = 1000000 -> int
+const CliffFormat.CliffLimits.DefaultMaxListItems = 1024 -> int
+const CliffFormat.CliffLimits.DefaultMaxStringLength = 1048576 -> int
+override CliffFormat.CliffDiagnostic.Equals(object? obj) -> bool
+override CliffFormat.CliffDiagnostic.GetHashCode() -> int
+override CliffFormat.CliffDiagnostic.ToString() -> string!
+override CliffFormat.CliffParseOptions.Equals(object? obj) -> bool
+override CliffFormat.CliffParseOptions.GetHashCode() -> int
+override CliffFormat.CliffParseOptions.ToString() -> string!
+override CliffFormat.CliffRepair.Equals(object? obj) -> bool
+override CliffFormat.CliffRepair.GetHashCode() -> int
+override CliffFormat.CliffRepair.ToString() -> string!
+override CliffFormat.CliffSerializeOptions.Equals(object? obj) -> bool
+override CliffFormat.CliffSerializeOptions.GetHashCode() -> int
+override CliffFormat.CliffSerializeOptions.ToString() -> string!
+override CliffFormat.CliffTranslationUnit.Equals(object? obj) -> bool
+override CliffFormat.CliffTranslationUnit.GetHashCode() -> int
+override CliffFormat.CliffTranslationUnit.ToString() -> string!
+override CliffFormat.CliffValidateOptions.Equals(object? obj) -> bool
+override CliffFormat.CliffValidateOptions.GetHashCode() -> int
+override CliffFormat.CliffValidateOptions.ToString() -> string!
+override CliffFormat.CliffVersion.GetHashCode() -> int
+override CliffFormat.CliffVersion.ToString() -> string!
+static CliffFormat.Cliff.Load(string! path, CliffFormat.CliffParseOptions? options = null) -> CliffFormat.CliffDocument!
+static CliffFormat.Cliff.Parse(string! text, CliffFormat.CliffParseOptions? options = null) -> CliffFormat.CliffDocument!
+static CliffFormat.Cliff.ParseTolerant(string! text, CliffFormat.CliffParseOptions? options = null) -> CliffFormat.CliffDocument!
+static CliffFormat.Cliff.Serialize(CliffFormat.CliffDocument! document, CliffFormat.CliffSerializeOptions? options = null) -> string!
+static CliffFormat.Cliff.Validate(CliffFormat.CliffDocument! document, CliffFormat.CliffValidateOptions? options = null) -> System.Collections.Generic.IReadOnlyList<CliffFormat.CliffDiagnostic!>!
+static CliffFormat.Cliff.Validate(string! text, CliffFormat.CliffValidateOptions? options = null) -> System.Collections.Generic.IReadOnlyList<CliffFormat.CliffDiagnostic!>!
+static CliffFormat.Cliff.ValidateProject(System.Collections.Generic.IEnumerable<CliffFormat.CliffDocument!>! documents, CliffFormat.CliffValidateOptions? options = null) -> System.Collections.Generic.IReadOnlyList<CliffFormat.CliffDiagnostic!>!
+static CliffFormat.Cliff.ValidateTranslationSet(System.Collections.Generic.IEnumerable<CliffFormat.CliffDocument!>! documents, CliffFormat.CliffValidateOptions? options = null) -> System.Collections.Generic.IReadOnlyList<CliffFormat.CliffDiagnostic!>!
+static CliffFormat.CliffDiagnostic.Error(string! code, string! message, int? line = null, int? column = null) -> CliffFormat.CliffDiagnostic!
+static CliffFormat.CliffDiagnostic.Info(string! code, string! message, int? line = null, int? column = null) -> CliffFormat.CliffDiagnostic!
+static CliffFormat.CliffDiagnostic.operator !=(CliffFormat.CliffDiagnostic? left, CliffFormat.CliffDiagnostic? right) -> bool
+static CliffFormat.CliffDiagnostic.operator ==(CliffFormat.CliffDiagnostic? left, CliffFormat.CliffDiagnostic? right) -> bool
+static CliffFormat.CliffDiagnostic.Warning(string! code, string! message, int? line = null, int? column = null) -> CliffFormat.CliffDiagnostic!
+static CliffFormat.CliffDiagnosticExtensions.HasErrors(this System.Collections.Generic.IEnumerable<CliffFormat.CliffDiagnostic!>! diagnostics) -> bool
+static CliffFormat.CliffIdentifier.IsValidName(string? value) -> bool
+static CliffFormat.CliffIdentifier.IsValidTag(string? value) -> bool
+static CliffFormat.CliffParseOptions.operator !=(CliffFormat.CliffParseOptions? left, CliffFormat.CliffParseOptions? right) -> bool
+static CliffFormat.CliffParseOptions.operator ==(CliffFormat.CliffParseOptions? left, CliffFormat.CliffParseOptions? right) -> bool
+static CliffFormat.CliffPathResolver.Resolve(string! projectRoot, string! relativePath) -> string!
+static CliffFormat.CliffRepair.operator !=(CliffFormat.CliffRepair? left, CliffFormat.CliffRepair? right) -> bool
+static CliffFormat.CliffRepair.operator ==(CliffFormat.CliffRepair? left, CliffFormat.CliffRepair? right) -> bool
+static CliffFormat.CliffSerializeOptions.operator !=(CliffFormat.CliffSerializeOptions? left, CliffFormat.CliffSerializeOptions? right) -> bool
+static CliffFormat.CliffSerializeOptions.operator ==(CliffFormat.CliffSerializeOptions? left, CliffFormat.CliffSerializeOptions? right) -> bool
+static CliffFormat.CliffString.Quote(string! value) -> string!
+static CliffFormat.CliffString.TryUnescape(string? text, char quote, out string! value, out string? error) -> bool
+static CliffFormat.CliffString.Unescape(string! text, char quote) -> string!
+static CliffFormat.CliffTranslationSet.Create(System.Collections.Generic.IEnumerable<CliffFormat.CliffDocument!>! documents) -> CliffFormat.CliffTranslationSet!
+static CliffFormat.CliffTranslationUnit.operator !=(CliffFormat.CliffTranslationUnit? left, CliffFormat.CliffTranslationUnit? right) -> bool
+static CliffFormat.CliffTranslationUnit.operator ==(CliffFormat.CliffTranslationUnit? left, CliffFormat.CliffTranslationUnit? right) -> bool
+static CliffFormat.CliffValidateOptions.operator !=(CliffFormat.CliffValidateOptions? left, CliffFormat.CliffValidateOptions? right) -> bool
+static CliffFormat.CliffValidateOptions.operator ==(CliffFormat.CliffValidateOptions? left, CliffFormat.CliffValidateOptions? right) -> bool
+static CliffFormat.CliffVersion.Current.get -> CliffFormat.CliffVersion
+static CliffFormat.CliffVersion.operator !=(CliffFormat.CliffVersion left, CliffFormat.CliffVersion right) -> bool
+static CliffFormat.CliffVersion.operator ==(CliffFormat.CliffVersion left, CliffFormat.CliffVersion right) -> bool
+static CliffFormat.CliffVersion.Parse(string! text) -> CliffFormat.CliffVersion
+static CliffFormat.CliffVersion.Supported.get -> System.Collections.Generic.IReadOnlyList<CliffFormat.CliffVersion>!
+static CliffFormat.CliffVersion.TryParse(string? text, out CliffFormat.CliffVersion version) -> bool
+static CliffFormat.CliffVersion.V1_0.get -> CliffFormat.CliffVersion
+static CliffFormat.CliffVersion.V1_1.get -> CliffFormat.CliffVersion
+CliffFormat.CliffFormatException.CliffFormatException() -> void
+static CliffFormat.CliffVersion.operator <(CliffFormat.CliffVersion left, CliffFormat.CliffVersion right) -> bool
+static CliffFormat.CliffVersion.operator <=(CliffFormat.CliffVersion left, CliffFormat.CliffVersion right) -> bool
+static CliffFormat.CliffVersion.operator >(CliffFormat.CliffVersion left, CliffFormat.CliffVersion right) -> bool
+static CliffFormat.CliffVersion.operator >=(CliffFormat.CliffVersion left, CliffFormat.CliffVersion right) -> bool
+CliffFormat.CliffFormatException.Repairs.get -> System.Collections.Generic.IReadOnlyList<CliffFormat.CliffRepair!>!
+const CliffFormat.CliffDiagnosticCodes.IcuMalformed = "cliff.icu.malformed" -> string!
+CliffFormat.CliffValidateOptions.IcuArguments.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>?
+CliffFormat.CliffValidateOptions.IcuArguments.init -> void
+CliffFormat.CliffGlossaryMerger
+CliffFormat.CliffGlossaryMergeResult
+CliffFormat.CliffGlossaryMergeResult.<Clone>$() -> CliffFormat.CliffGlossaryMergeResult!
+CliffFormat.CliffGlossaryMergeResult.CliffGlossaryMergeResult(CliffFormat.CliffDocument! Document, System.Collections.Generic.IReadOnlyList<CliffFormat.CliffDiagnostic!>! Diagnostics) -> void
+CliffFormat.CliffGlossaryMergeResult.Deconstruct(out CliffFormat.CliffDocument! Document, out System.Collections.Generic.IReadOnlyList<CliffFormat.CliffDiagnostic!>! Diagnostics) -> void
+CliffFormat.CliffGlossaryMergeResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<CliffFormat.CliffDiagnostic!>!
+CliffFormat.CliffGlossaryMergeResult.Diagnostics.init -> void
+CliffFormat.CliffGlossaryMergeResult.Document.get -> CliffFormat.CliffDocument!
+CliffFormat.CliffGlossaryMergeResult.Document.init -> void
+CliffFormat.CliffGlossaryMergeResult.Equals(CliffFormat.CliffGlossaryMergeResult? other) -> bool
+CliffFormat.CliffGlossaryMergeResult.HasConflicts.get -> bool
+const CliffFormat.CliffDiagnosticCodes.GlossaryMerge = "cliff.glossary.merge" -> string!
+override CliffFormat.CliffGlossaryMergeResult.Equals(object? obj) -> bool
+override CliffFormat.CliffGlossaryMergeResult.GetHashCode() -> int
+override CliffFormat.CliffGlossaryMergeResult.ToString() -> string!
+static CliffFormat.CliffGlossaryMerger.Merge(CliffFormat.CliffDocument! existing, CliffFormat.CliffDocument! incoming) -> CliffFormat.CliffGlossaryMergeResult!
+static CliffFormat.CliffGlossaryMergeResult.operator !=(CliffFormat.CliffGlossaryMergeResult? left, CliffFormat.CliffGlossaryMergeResult? right) -> bool
+static CliffFormat.CliffGlossaryMergeResult.operator ==(CliffFormat.CliffGlossaryMergeResult? left, CliffFormat.CliffGlossaryMergeResult? right) -> bool
+const CliffFormat.CliffDiagnosticCodes.UnsupportedFeature = "cliff.converter.unsupported" -> string!
+const CliffFormat.CliffDiagnosticCodes.StatusConsistency = "cliff.entry.status" -> string!
+CliffFormat.CliffDiagnostic.Category.get -> string!
+CliffFormat.CliffFormatException.Category.get -> string?

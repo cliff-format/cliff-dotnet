@@ -1,0 +1,237 @@
+<h1 align="center">CLIFF for .NET</h1>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/cliff-format/cliff-dotnet/main/docs/assets/cliff-wordmark-dark.svg">
+    <img alt="CLIFF — the Contextual Localization Integrated File Format"
+         src="https://raw.githubusercontent.com/cliff-format/cliff-dotnet/main/docs/assets/cliff-wordmark-light.svg"
+         width="420">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://github.com/cliff-format/cliff-dotnet/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/cliff-format/cliff-dotnet/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://www.nuget.org/packages/CliffFormat"><img alt="NuGet" src="https://img.shields.io/nuget/v/CliffFormat"></a>
+  <a href="https://www.nuget.org/packages/CliffFormat"><img alt=".NET Standard 2.0 | .NET 10" src="https://img.shields.io/badge/.NET-netstandard2.0%20%7C%20net10.0-512BD4"></a>
+  <a href="https://github.com/cliff-format/cliff/blob/main/spec/cliff-1.1.0.md"><img alt="CLIFF 1.0 | 1.1" src="https://img.shields.io/badge/CLIFF-1.0%20%7C%201.1-2ea043"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-2ea043"></a>
+</p>
+
+---
+
+CLIFF keeps translation context — namespace, clan, group path, entry ID, type,
+emotion, width — next to every string, in a line-oriented format that stays cheap
+for translators and LLMs alike. **cliff-dotnet** is the .NET implementation of that
+format.
+
+## Packages
+
+| Package                  | Targets                     | Purpose                                                                                                                |
+|--------------------------|-----------------------------|------------------------------------------------------------------------------------------------------------------------|
+| `CliffFormat`            | `netstandard2.0`, `net10.0` | Data model, strict and tolerant parser, canonical serializer, validator with width/style/layout and cross-file checks. |
+| `CliffFormat.Converters` | `netstandard2.0`, `net10.0` | RESX, JSON, YAML, CSV, PO, XLIFF, Fluent, Android and iOS converters.                                                  |
+| `CliffFormat.Cli`        | `net10.0`                   | `dotnet tool` package; installs the `cliff-format` command.                                                            |
+| `CliffFormat.Generators` | `net10.0`                   | Host-neutral C# and JSON catalogs for multi-language translation sets.                                                 |
+| `CliffFormat.MSBuild`    | `netstandard2.0`            | MSBuild task that generates RESX files during Visual Studio or `dotnet` builds.                                        |
+
+All five packages are part of the 1.0.0 release. The core package parses and validates
+the conformance fixtures, applies the tolerant repairs of Appendix C, serializes
+the valid fixtures, and checks width, style, layout and project-level canonical
+ID collisions. The converters, translation-set validation, C#/JSON catalogs and
+the MSBuild task are included in the same release.
+
+## Requirements
+
+| Item                         | Value                                   |
+|------------------------------|-----------------------------------------|
+| Core and converter libraries | `netstandard2.0` and `net10.0`          |
+| CLI and generators           | `net10.0`                               |
+| MSBuild task                 | `netstandard2.0`                        |
+| C# language version          | 14.0, pinned in `Directory.Build.props` |
+| Build SDK                    | .NET 11 SDK, pinned in `global.json`    |
+
+`CliffFormat` and `CliffFormat.Converters` ship both a `netstandard2.0` and a
+`net10.0` assembly. NuGet selects the best match: .NET Framework 4.6.2+ (4.7.2+
+recommended), .NET Core 2.0+ and other `netstandard2.0` runtimes use the
+`netstandard2.0` assembly; .NET 10+ uses the `net10.0` assembly. The CLI and
+generators target `net10.0` only. The MSBuild task targets `netstandard2.0` and
+works with both Visual Studio and `dotnet build`.
+
+## Quick start
+
+```csharp
+using CliffFormat;
+
+var document = Cliff.Load("settings.zh-CN.cliff");
+Console.WriteLine(document.Header.Clan);
+
+foreach (var diagnostic in Cliff.Validate(document))
+{
+    Console.WriteLine(diagnostic);
+}
+
+Console.WriteLine(Cliff.Serialize(document));
+```
+
+`Cliff.Parse` enforces the strict syntax. `Cliff.Validate` reports semantic
+errors and warnings without throwing; use `diagnostics.HasErrors()` for the
+exit condition. `Cliff.Load` reads a UTF-8 file and sets `document.Path`.
+
+## Tolerant parsing
+
+Use `Cliff.ParseTolerant` or `CliffParseOptions { Tolerant = true }` to apply
+the seven relaxations of Appendix C. Every repair is recorded:
+
+```csharp
+var document = Cliff.ParseTolerant(text);
+
+foreach (var repair in document.Repairs)
+{
+    Console.WriteLine(repair);
+}
+```
+
+The CLI exposes the same mode with `--tolerant`:
+
+```bash
+cliff-format validate zh-CN/settings.cliff --tolerant
+cliff-format export zh-CN/settings.cliff --tolerant --format resx --output Resources
+```
+
+Tolerant mode repairs shape, never content: a missing bracketed list, a quoted
+tag or key, a repeated field, an identifier that needs normalization, a
+differently spelled version line, or a collision gets a documented repair.
+Missing data and unknown vocabulary still fail. See [docs/tolerant.md](docs/tolerant.md)
+for the relaxation and repair tables.
+
+## Validation
+
+```csharp
+var diagnostics = Cliff.Validate(document, new CliffValidateOptions
+{
+    CheckWidth = true,
+    CheckStyle = true,
+    CheckLayout = true,
+});
+
+var projectDiagnostics = Cliff.ValidateProject(documents);
+```
+
+Width checks use rendered display cells, style checks are warnings, and
+`ValidateProject` reports canonical IDs duplicated across files. See
+[docs/validation.md](docs/validation.md).
+
+## Translation sets and catalogs
+
+For a multi-language project, one document per target language shares the same
+canonical IDs:
+
+```bash
+cliff-format generate Localization/*/*.cliff \
+  --generator csharp \
+  --namespace Demo.Localization \
+  --class-name ModStrings \
+  --output obj/ModStrings.g.cs
+```
+
+`Cliff.ValidateTranslationSet` checks missing keys, source drift, duplicate
+target languages and placeholder differences. The generated C# catalog is
+host-neutral: culture names stay BCP 47 strings, and a game/mod adapter maps
+them to its own enum or API. See [docs/generators.md](docs/generators.md).
+
+The converter package covers RESX, JSON, YAML, CSV, PO, XLIFF, Fluent,
+Android and iOS; see [docs/converters.md](docs/converters.md).
+
+## RESX export
+
+Generate .NET resource files from a CLIFF document:
+
+```bash
+cliff-format export zh-CN/settings.cliff --format resx --output Resources --base-name Settings
+```
+
+This writes `Resources/Settings.resx` and `Resources/Settings.zh-CN.resx`.
+The canonical entry ID is the default resource key; comments carry source,
+type, status, context and width. See [docs/resx.md](docs/resx.md) for the
+mapping and the `IStringLocalizer<T>` wiring.
+
+To generate the files during a build, reference `CliffFormat.MSBuild` and
+declare the sources:
+
+```xml
+<PackageReference Include="CliffFormat.MSBuild" Version="1.0.0" PrivateAssets="all" />
+
+<ItemGroup>
+  <CliffResource Include="Localization/**/*.cliff" BaseName="Settings" />
+</ItemGroup>
+```
+
+The task writes to `$(CliffResxOutputPath)` (`Resources` by default) and adds
+the generated `.resx` files to `EmbeddedResource`.
+
+## RESX import
+
+Migrate an existing `.resx` pair back to CLIFF:
+
+```bash
+cliff-format import Resources/Settings.resx \
+  --target Resources/Settings.zh-CN.resx \
+  --output zh-CN/settings.cliff \
+  --namespace demo --clan settings \
+  --source-language en-US --target-language zh-CN
+```
+
+The neutral value becomes `source`, the target value becomes `target`, and
+the exporter's metadata comments restore type, status, context, emotion,
+max-width and references. Keys that are not valid CLIFF names are normalized
+with a warning; entries with a target default to `translated`, entries without
+one to `initial`.
+
+## Build and test
+
+```bash
+dotnet restore
+dotnet build -c Release
+dotnet test -c Release
+```
+
+Conformance tests read the fixtures from the sibling `../cliff-test` checkout, or
+from `CLIFF_TEST_ROOT` when it is set. When neither exists, fixture discovery is
+skipped instead of failing a fresh clone; set `CLIFF_REQUIRE_FIXTURES=1` to turn
+a missing checkout into a failure, as CI does.
+
+## Repository layout
+
+```text
+src/CliffFormat/               Core model, parser, serializer, validator
+src/CliffFormat.Converters/    Optional resource-format converters
+src/CliffFormat.Cli/           dotnet tool, command cliff-format
+src/CliffFormat.Generators/    C# and JSON catalog generation
+src/CliffFormat.MSBuild/       MSBuild task for build-time RESX generation
+tests/CliffFormat.Tests/       Unit tests
+tests/CliffFormat.Cli.Tests/   CLI exit-code and command tests
+tests/CliffFormat.Conformance.Tests/  cliff-test fixture harness
+docs/                          Architecture, conformance, API policy, release process
+```
+
+## Design
+
+- The core package has no runtime dependencies; third-party dependencies belong to
+  `CliffFormat.Converters`.
+- The data model follows the specification's JSON-shaped model: one header, an
+  ordered list of groups, and ordered entries inside each group.
+- Identifiers are preserved exactly as written. No parser lowercases, uppercases or
+  kebab-cases an identifier; the identifier is the translation match key.
+- Resource limits are explicit and configurable, because CLIFF documents are
+  untrusted input.
+- Tolerant parsing reports every repair. It never guesses missing data.
+
+## Conformance
+
+The implementation is tested against the pinned `cliff-test` fixtures and the
+CLIFF specification examples. See [docs/conformance.md](docs/conformance.md)
+for coverage and fixture requirements.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

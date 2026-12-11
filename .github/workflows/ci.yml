@@ -1,0 +1,127 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+env:
+  # Pinned conformance inputs: a release must be tested against the exact
+  # fixtures and specification revision it claims.
+  CLIFF_TEST_REF: b7f70642b77e23c4b710e8f4dc9383c843e55534
+  CLIFF_SPEC_REF: d82afc0115f055e1d41d604a07f3889d87fa448d
+  # A run without the pinned inputs would pass every conformance test with
+  # zero assertions, so CI treats a missing checkout as a failure.
+  CLIFF_REQUIRE_FIXTURES: "1"
+
+jobs:
+  build:
+    name: Build and test
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      # actions/checkout@v4 initializes SHA-1 and cannot fetch this SHA-256 repository.
+      - name: Check out the repository
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git clone --no-checkout "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git fetch --no-tags origin "${GITHUB_REF}"
+          git checkout --detach FETCH_HEAD
+          git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Check out the conformance fixtures
+        shell: bash
+        run: |
+          git init ../cliff-test
+          git -C ../cliff-test remote add origin https://github.com/cliff-format/cliff-test.git
+          git -C ../cliff-test fetch --depth 1 origin "$CLIFF_TEST_REF"
+          git -C ../cliff-test checkout --detach FETCH_HEAD
+
+      - name: Check out the specification examples
+        shell: bash
+        run: |
+          git init ../cliff
+          git -C ../cliff remote add origin https://github.com/cliff-format/cliff.git
+          git -C ../cliff fetch --depth 1 origin "$CLIFF_SPEC_REF"
+          git -C ../cliff checkout --detach FETCH_HEAD
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build -c Release --no-restore
+
+      - name: Test
+        run: dotnet test -c Release --no-build --logger "console;verbosity=normal"
+
+      - name: Check formatting
+        if: matrix.os == 'ubuntu-latest'
+        run: dotnet format --verify-no-changes
+
+      - name: Pack
+        if: matrix.os == 'ubuntu-latest'
+        run: dotnet pack -c Release --no-build -o artifacts
+
+      - name: Resolve the package version
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          VERSION=$(dotnet msbuild src/CliffFormat/CliffFormat.csproj -getProperty:VersionPrefix -nologo | tail -n 1)
+          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+
+      - name: Install and smoke-test the CLI tool
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          dotnet tool install --tool-path .tools CliffFormat.Cli --add-source artifacts --version "$VERSION"
+          ./.tools/cliff-format --version
+          ./.tools/cliff-format generate ../cliff-test/tests/fixtures/valid/settings.zh-CN.cliff --generator json --output /tmp/cliff-catalog.json
+          for format in json yaml csv po xliff fluent android ios; do
+            ./.tools/cliff-format export ../cliff-test/tests/fixtures/valid/settings.zh-CN.cliff --format "$format" --output "/tmp/settings.$format"
+            ./.tools/cliff-format import "/tmp/settings.$format" --format "$format" --namespace demo --clan settings --target-language zh-CN --output "/tmp/imported-$format.cliff"
+          done
+
+      - uses: actions/upload-artifact@v4
+        if: matrix.os == 'ubuntu-latest'
+        with:
+          name: packages
+          path: artifacts/
+
+  vs-msbuild:
+    name: Visual Studio MSBuild consumer
+    runs-on: windows-latest
+    steps:
+      # actions/checkout@v4 initializes SHA-1 and cannot fetch this SHA-256 repository.
+      - name: Check out the repository
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git clone --no-checkout "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git fetch --no-tags origin "${GITHUB_REF}"
+          git checkout --detach FETCH_HEAD
+          git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Pack
+        run: dotnet pack -c Release -o artifacts
+
+      - name: Build a net472 consumer with Visual Studio MSBuild
+        shell: pwsh
+        run: ./eng/test-vs-msbuild.ps1

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xliff xmlns="urn:oasis:names:tc:xliff:document:2.0" version="2.1" srcLang="en-US" trgLang="zh-CN">
+  <file id="f1" original="settings">
+    <unit id="demo.settings.video.fullscreen">
+      <segment>
+        <source>Fullscreen</source>
+        <target>全屏</target>
+      </segment>
+    </unit>
+    <unit id="demo.settings.video.resolution">
+      <segment>
+        <source>Resolution</source>
+        <target>分辨率</target>
+      </segment>
+    </unit>
+  </file>
+</xliff>

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <RootNamespace>CliffFormat.Generators</RootNamespace>
+        <AssemblyName>CliffFormat.Generators</AssemblyName>
+        <PackageId>CliffFormat.Generators</PackageId>
+        <Description>Build-time C# and JSON catalog generation for CLIFF translation sets.</Description>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all"/>
+        <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="all"/>
+        <ProjectReference Include="../CliffFormat/CliffFormat.csproj"/>
+    </ItemGroup>
+
+</Project>

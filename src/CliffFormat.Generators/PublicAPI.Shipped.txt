@@ -1,0 +1,49 @@
+#nullable enable
+CliffFormat.Generators.CatalogGenerationOptions
+CliffFormat.Generators.CatalogGenerationOptions.<Clone>$() -> CliffFormat.Generators.CatalogGenerationOptions!
+CliffFormat.Generators.CatalogGenerationOptions.CatalogGenerationOptions() -> void
+CliffFormat.Generators.CatalogGenerationOptions.ClassName.get -> string!
+CliffFormat.Generators.CatalogGenerationOptions.ClassName.init -> void
+CliffFormat.Generators.CatalogGenerationOptions.Equals(CliffFormat.Generators.CatalogGenerationOptions? other) -> bool
+CliffFormat.Generators.CatalogGenerationOptions.FileName.get -> string!
+CliffFormat.Generators.CatalogGenerationOptions.FileName.init -> void
+CliffFormat.Generators.CatalogGenerationOptions.GenerateConstants.get -> bool
+CliffFormat.Generators.CatalogGenerationOptions.GenerateConstants.init -> void
+CliffFormat.Generators.CatalogGenerationOptions.Namespace.get -> string!
+CliffFormat.Generators.CatalogGenerationOptions.Namespace.init -> void
+CliffFormat.Generators.CSharpCatalogGenerator
+CliffFormat.Generators.GeneratedFile
+CliffFormat.Generators.GeneratedFile.<Clone>$() -> CliffFormat.Generators.GeneratedFile!
+CliffFormat.Generators.GeneratedFile.Content.get -> string!
+CliffFormat.Generators.GeneratedFile.Content.init -> void
+CliffFormat.Generators.GeneratedFile.Deconstruct(out string! FileName, out string! Content) -> void
+CliffFormat.Generators.GeneratedFile.Equals(CliffFormat.Generators.GeneratedFile? other) -> bool
+CliffFormat.Generators.GeneratedFile.FileName.get -> string!
+CliffFormat.Generators.GeneratedFile.FileName.init -> void
+CliffFormat.Generators.GeneratedFile.GeneratedFile(string! FileName, string! Content) -> void
+CliffFormat.Generators.JsonCatalogGenerator
+CliffFormat.Generators.JsonCatalogOptions
+CliffFormat.Generators.JsonCatalogOptions.<Clone>$() -> CliffFormat.Generators.JsonCatalogOptions!
+CliffFormat.Generators.JsonCatalogOptions.Equals(CliffFormat.Generators.JsonCatalogOptions? other) -> bool
+CliffFormat.Generators.JsonCatalogOptions.FileName.get -> string!
+CliffFormat.Generators.JsonCatalogOptions.FileName.init -> void
+CliffFormat.Generators.JsonCatalogOptions.Indented.get -> bool
+CliffFormat.Generators.JsonCatalogOptions.Indented.init -> void
+CliffFormat.Generators.JsonCatalogOptions.JsonCatalogOptions() -> void
+override CliffFormat.Generators.CatalogGenerationOptions.Equals(object? obj) -> bool
+override CliffFormat.Generators.CatalogGenerationOptions.GetHashCode() -> int
+override CliffFormat.Generators.CatalogGenerationOptions.ToString() -> string!
+override CliffFormat.Generators.GeneratedFile.Equals(object? obj) -> bool
+override CliffFormat.Generators.GeneratedFile.GetHashCode() -> int
+override CliffFormat.Generators.GeneratedFile.ToString() -> string!
+override CliffFormat.Generators.JsonCatalogOptions.Equals(object? obj) -> bool
+override CliffFormat.Generators.JsonCatalogOptions.GetHashCode() -> int
+override CliffFormat.Generators.JsonCatalogOptions.ToString() -> string!
+static CliffFormat.Generators.CatalogGenerationOptions.operator !=(CliffFormat.Generators.CatalogGenerationOptions? left, CliffFormat.Generators.CatalogGenerationOptions? right) -> bool
+static CliffFormat.Generators.CatalogGenerationOptions.operator ==(CliffFormat.Generators.CatalogGenerationOptions? left, CliffFormat.Generators.CatalogGenerationOptions? right) -> bool
+static CliffFormat.Generators.CSharpCatalogGenerator.Generate(CliffFormat.CliffTranslationSet! set, CliffFormat.Generators.CatalogGenerationOptions? options = null) -> CliffFormat.Generators.GeneratedFile!
+static CliffFormat.Generators.GeneratedFile.operator !=(CliffFormat.Generators.GeneratedFile? left, CliffFormat.Generators.GeneratedFile? right) -> bool
+static CliffFormat.Generators.GeneratedFile.operator ==(CliffFormat.Generators.GeneratedFile? left, CliffFormat.Generators.GeneratedFile? right) -> bool
+static CliffFormat.Generators.JsonCatalogGenerator.Generate(CliffFormat.CliffTranslationSet! set, CliffFormat.Generators.JsonCatalogOptions? options = null) -> CliffFormat.Generators.GeneratedFile!
+static CliffFormat.Generators.JsonCatalogOptions.operator !=(CliffFormat.Generators.JsonCatalogOptions? left, CliffFormat.Generators.JsonCatalogOptions? right) -> bool
+static CliffFormat.Generators.JsonCatalogOptions.operator ==(CliffFormat.Generators.JsonCatalogOptions? left, CliffFormat.Generators.JsonCatalogOptions? right) -> bool

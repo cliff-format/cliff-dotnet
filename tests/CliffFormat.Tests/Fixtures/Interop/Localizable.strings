@@ -1,0 +1,3 @@
+/* An Apple .strings resource produced by Xcode. */
+"demo.settings.video.fullscreen" = "全屏";
+"demo.settings.video.resolution" = "分辨率";

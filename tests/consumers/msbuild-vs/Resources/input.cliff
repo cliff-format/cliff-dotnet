@@ -1,0 +1,13 @@
+CLIFF 1.1
+namespace: consumer
+clan: settings
+source-language: en-US
+target-language: zh-CN
+
+[video]
+type: label
+
+<fullscreen>
+source: "Fullscreen"
+target: "全屏"
+status: final

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <CliffResxOutputPath>Resources</CliffResxOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CliffFormat.MSBuild" Version="1.0.0" PrivateAssets="all" />
+    <CliffResource Include="Resources/input.cliff" />
+  </ItemGroup>
+</Project>

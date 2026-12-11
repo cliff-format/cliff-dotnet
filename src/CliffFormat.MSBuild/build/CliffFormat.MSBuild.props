@@ -1,0 +1,9 @@
+<Project>
+
+    <PropertyGroup>
+        <CliffResxOutputPath Condition="'$(CliffResxOutputPath)' == ''">Resources</CliffResxOutputPath>
+        <CliffResxKeyStyle Condition="'$(CliffResxKeyStyle)' == ''">canonical</CliffResxKeyStyle>
+        <CliffResxIncludeComments Condition="'$(CliffResxIncludeComments)' == ''">true</CliffResxIncludeComments>
+    </PropertyGroup>
+
+</Project>

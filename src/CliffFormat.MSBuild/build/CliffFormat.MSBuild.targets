@@ -1,0 +1,20 @@
+<Project>
+
+    <UsingTask TaskName="CliffFormat.MSBuild.GenerateCliffResx"
+               AssemblyFile="$(MSBuildThisFileDirectory)../tasks/netstandard2.0/CliffFormat.MSBuild.dll"/>
+
+    <Target Name="CliffFormatGenerateResx"
+            BeforeTargets="AssignTargetPaths"
+            Condition="'@(CliffResource)' != ''">
+        <GenerateCliffResx Sources="@(CliffResource)"
+                           OutputDirectory="$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(CliffResxOutputPath)'))"
+                           KeyStyle="$(CliffResxKeyStyle)"
+                           IncludeComments="$(CliffResxIncludeComments)"/>
+
+        <ItemGroup>
+            <EmbeddedResource Remove="$(CliffResxOutputPath)/**/*.resx"/>
+            <EmbeddedResource Include="$(CliffResxOutputPath)/**/*.resx"/>
+        </ItemGroup>
+    </Target>
+
+</Project>

@@ -1,0 +1,20 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+artifacts/
+tests/consumers/msbuild-vs/Resources/*.resx
+TestResults/
+coverage/
+*.nupkg
+*.snupkg
+
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+
+# OS
+.DS_Store
+Thumbs.db

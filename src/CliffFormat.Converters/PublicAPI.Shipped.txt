@@ -1,0 +1,235 @@
+#nullable enable
+CliffFormat.Converters.AndroidResourceConverter
+CliffFormat.Converters.AndroidResourceConverter.AndroidResourceConverter() -> void
+CliffFormat.Converters.AndroidResourceConverter.FileExtension.get -> string!
+CliffFormat.Converters.AndroidResourceConverter.FormatName.get -> string!
+CliffFormat.Converters.AndroidResourceConverter.Read(string! text, CliffFormat.Converters.ResourceReadOptions! options) -> CliffFormat.Converters.ResourceReadResult!
+CliffFormat.Converters.AndroidResourceConverter.Write(CliffFormat.CliffDocument! document, CliffFormat.Converters.ResourceWriteOptions? options = null) -> string!
+CliffFormat.Converters.CsvResourceConverter
+CliffFormat.Converters.CsvResourceConverter.CsvResourceConverter() -> void
+CliffFormat.Converters.CsvResourceConverter.FileExtension.get -> string!
+CliffFormat.Converters.CsvResourceConverter.FormatName.get -> string!
+CliffFormat.Converters.CsvResourceConverter.Read(string! text, CliffFormat.Converters.ResourceReadOptions! options) -> CliffFormat.Converters.ResourceReadResult!
+CliffFormat.Converters.CsvResourceConverter.Write(CliffFormat.CliffDocument! document, CliffFormat.Converters.ResourceWriteOptions? options = null) -> string!
+CliffFormat.Converters.FluentResourceConverter
+CliffFormat.Converters.FluentResourceConverter.FileExtension.get -> string!
+CliffFormat.Converters.FluentResourceConverter.FluentResourceConverter() -> void
+CliffFormat.Converters.FluentResourceConverter.FormatName.get -> string!
+CliffFormat.Converters.FluentResourceConverter.Read(string! text, CliffFormat.Converters.ResourceReadOptions! options) -> CliffFormat.Converters.ResourceReadResult!
+CliffFormat.Converters.FluentResourceConverter.Write(CliffFormat.CliffDocument! document, CliffFormat.Converters.ResourceWriteOptions? options = null) -> string!
+CliffFormat.Converters.IosResourceConverter
+CliffFormat.Converters.IosResourceConverter.FileExtension.get -> string!
+CliffFormat.Converters.IosResourceConverter.FormatName.get -> string!
+CliffFormat.Converters.IosResourceConverter.IosResourceConverter() -> void
+CliffFormat.Converters.IosResourceConverter.Read(string! text, CliffFormat.Converters.ResourceReadOptions! options) -> CliffFormat.Converters.ResourceReadResult!
+CliffFormat.Converters.IosResourceConverter.Write(CliffFormat.CliffDocument! document, CliffFormat.Converters.ResourceWriteOptions? options = null) -> string!
+CliffFormat.Converters.IResourceConverter
+CliffFormat.Converters.IResourceConverter.FileExtension.get -> string!
+CliffFormat.Converters.IResourceConverter.FormatName.get -> string!
+CliffFormat.Converters.IResourceConverter.Read(string! text, CliffFormat.Converters.ResourceReadOptions! options) -> CliffFormat.Converters.ResourceReadResult!
+CliffFormat.Converters.IResourceConverter.Write(CliffFormat.CliffDocument! document, CliffFormat.Converters.ResourceWriteOptions? options = null) -> string!
+CliffFormat.Converters.JsonResourceConverter
+CliffFormat.Converters.JsonResourceConverter.FileExtension.get -> string!
+CliffFormat.Converters.JsonResourceConverter.FormatName.get -> string!
+CliffFormat.Converters.JsonResourceConverter.JsonResourceConverter() -> void
+CliffFormat.Converters.JsonResourceConverter.Read(string! text, CliffFormat.Converters.ResourceReadOptions! options) -> CliffFormat.Converters.ResourceReadResult!
+CliffFormat.Converters.JsonResourceConverter.Write(CliffFormat.CliffDocument! document, CliffFormat.Converters.ResourceWriteOptions? options = null) -> string!
+CliffFormat.Converters.PoResourceConverter
+CliffFormat.Converters.PoResourceConverter.FileExtension.get -> string!
+CliffFormat.Converters.PoResourceConverter.FormatName.get -> string!
+CliffFormat.Converters.PoResourceConverter.PoResourceConverter() -> void
+CliffFormat.Converters.PoResourceConverter.Read(string! text, CliffFormat.Converters.ResourceReadOptions! options) -> CliffFormat.Converters.ResourceReadResult!
+CliffFormat.Converters.PoResourceConverter.Write(CliffFormat.CliffDocument! document, CliffFormat.Converters.ResourceWriteOptions? options = null) -> string!
+CliffFormat.Converters.ResourceEntry
+CliffFormat.Converters.ResourceEntry.<Clone>$() -> CliffFormat.Converters.ResourceEntry!
+CliffFormat.Converters.ResourceEntry.Context.get -> string?
+CliffFormat.Converters.ResourceEntry.Context.init -> void
+CliffFormat.Converters.ResourceEntry.Deconstruct(out string! Key, out string? Source, out string? Target, out string? Status, out string? Type, out string? Context) -> void
+CliffFormat.Converters.ResourceEntry.Equals(CliffFormat.Converters.ResourceEntry? other) -> bool
+CliffFormat.Converters.ResourceEntry.Key.get -> string!
+CliffFormat.Converters.ResourceEntry.Key.init -> void
+CliffFormat.Converters.ResourceEntry.ResourceEntry(string! Key, string? Source, string? Target, string? Status = null, string? Type = null, string? Context = null) -> void
+CliffFormat.Converters.ResourceEntry.Source.get -> string?
+CliffFormat.Converters.ResourceEntry.Source.init -> void
+CliffFormat.Converters.ResourceEntry.Status.get -> string?
+CliffFormat.Converters.ResourceEntry.Status.init -> void
+CliffFormat.Converters.ResourceEntry.Target.get -> string?
+CliffFormat.Converters.ResourceEntry.Target.init -> void
+CliffFormat.Converters.ResourceEntry.Type.get -> string?
+CliffFormat.Converters.ResourceEntry.Type.init -> void
+CliffFormat.Converters.ResourceKeyStyle
+CliffFormat.Converters.ResourceKeyStyle.CanonicalId = 0 -> CliffFormat.Converters.ResourceKeyStyle
+CliffFormat.Converters.ResourceKeyStyle.EntryId = 1 -> CliffFormat.Converters.ResourceKeyStyle
+CliffFormat.Converters.ResourceReadOptions
+CliffFormat.Converters.ResourceReadOptions.<Clone>$() -> CliffFormat.Converters.ResourceReadOptions!
+CliffFormat.Converters.ResourceReadOptions.Clan.get -> string!
+CliffFormat.Converters.ResourceReadOptions.Clan.init -> void
+CliffFormat.Converters.ResourceReadOptions.Equals(CliffFormat.Converters.ResourceReadOptions? other) -> bool
+CliffFormat.Converters.ResourceReadOptions.Group.get -> string!
+CliffFormat.Converters.ResourceReadOptions.Group.init -> void
+CliffFormat.Converters.ResourceReadOptions.Namespace.get -> string!
+CliffFormat.Converters.ResourceReadOptions.Namespace.init -> void
+CliffFormat.Converters.ResourceReadOptions.ResourceReadOptions() -> void
+CliffFormat.Converters.ResourceReadOptions.SourceLanguage.get -> string!
+CliffFormat.Converters.ResourceReadOptions.SourceLanguage.init -> void
+CliffFormat.Converters.ResourceReadOptions.Status.get -> string?
+CliffFormat.Converters.ResourceReadOptions.Status.init -> void
+CliffFormat.Converters.ResourceReadOptions.TargetLanguage.get -> string!
+CliffFormat.Converters.ResourceReadOptions.TargetLanguage.init -> void
+CliffFormat.Converters.ResourceReadOptions.Type.get -> string!
+CliffFormat.Converters.ResourceReadOptions.Type.init -> void
+CliffFormat.Converters.ResourceReadOptions.ValueIsTarget.get -> bool
+CliffFormat.Converters.ResourceReadOptions.ValueIsTarget.init -> void
+CliffFormat.Converters.ResourceReadResult
+CliffFormat.Converters.ResourceReadResult.<Clone>$() -> CliffFormat.Converters.ResourceReadResult!
+CliffFormat.Converters.ResourceReadResult.Deconstruct(out CliffFormat.CliffDocument! Document, out System.Collections.Generic.IReadOnlyList<CliffFormat.CliffDiagnostic!>! Diagnostics) -> void
+CliffFormat.Converters.ResourceReadResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<CliffFormat.CliffDiagnostic!>!
+CliffFormat.Converters.ResourceReadResult.Diagnostics.init -> void
+CliffFormat.Converters.ResourceReadResult.Document.get -> CliffFormat.CliffDocument!
+CliffFormat.Converters.ResourceReadResult.Document.init -> void
+CliffFormat.Converters.ResourceReadResult.Equals(CliffFormat.Converters.ResourceReadResult? other) -> bool
+CliffFormat.Converters.ResourceReadResult.HasErrors.get -> bool
+CliffFormat.Converters.ResourceReadResult.ResourceReadResult(CliffFormat.CliffDocument! Document, System.Collections.Generic.IReadOnlyList<CliffFormat.CliffDiagnostic!>! Diagnostics) -> void
+CliffFormat.Converters.ResourceWriteOptions
+CliffFormat.Converters.ResourceWriteOptions.<Clone>$() -> CliffFormat.Converters.ResourceWriteOptions!
+CliffFormat.Converters.ResourceWriteOptions.Equals(CliffFormat.Converters.ResourceWriteOptions? other) -> bool
+CliffFormat.Converters.ResourceWriteOptions.IncludeMetadata.get -> bool
+CliffFormat.Converters.ResourceWriteOptions.IncludeMetadata.init -> void
+CliffFormat.Converters.ResourceWriteOptions.KeyStyle.get -> CliffFormat.Converters.ResourceKeyStyle
+CliffFormat.Converters.ResourceWriteOptions.KeyStyle.init -> void
+CliffFormat.Converters.ResourceWriteOptions.ResourceWriteOptions() -> void
+CliffFormat.Converters.ResourceWriteOptions.UseTarget.get -> bool
+CliffFormat.Converters.ResourceWriteOptions.UseTarget.init -> void
+CliffFormat.Converters.ResxExporter
+CliffFormat.Converters.ResxExportOptions
+CliffFormat.Converters.ResxExportOptions.<Clone>$() -> CliffFormat.Converters.ResxExportOptions!
+CliffFormat.Converters.ResxExportOptions.BaseName.get -> string?
+CliffFormat.Converters.ResxExportOptions.BaseName.init -> void
+CliffFormat.Converters.ResxExportOptions.Equals(CliffFormat.Converters.ResxExportOptions? other) -> bool
+CliffFormat.Converters.ResxExportOptions.IncludeComments.get -> bool
+CliffFormat.Converters.ResxExportOptions.IncludeComments.init -> void
+CliffFormat.Converters.ResxExportOptions.KeyStyle.get -> CliffFormat.Converters.ResxKeyStyle
+CliffFormat.Converters.ResxExportOptions.KeyStyle.init -> void
+CliffFormat.Converters.ResxExportOptions.ResxExportOptions() -> void
+CliffFormat.Converters.ResxExportOptions.Validate.get -> bool
+CliffFormat.Converters.ResxExportOptions.Validate.init -> void
+CliffFormat.Converters.ResxExportResult
+CliffFormat.Converters.ResxExportResult.<Clone>$() -> CliffFormat.Converters.ResxExportResult!
+CliffFormat.Converters.ResxExportResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<CliffFormat.Converters.ResxFile!>! Files, out System.Collections.Generic.IReadOnlyList<CliffFormat.CliffDiagnostic!>! Diagnostics) -> void
+CliffFormat.Converters.ResxExportResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<CliffFormat.CliffDiagnostic!>!
+CliffFormat.Converters.ResxExportResult.Diagnostics.init -> void
+CliffFormat.Converters.ResxExportResult.Equals(CliffFormat.Converters.ResxExportResult? other) -> bool
+CliffFormat.Converters.ResxExportResult.Files.get -> System.Collections.Generic.IReadOnlyList<CliffFormat.Converters.ResxFile!>!
+CliffFormat.Converters.ResxExportResult.Files.init -> void
+CliffFormat.Converters.ResxExportResult.HasErrors.get -> bool
+CliffFormat.Converters.ResxExportResult.ResxExportResult(System.Collections.Generic.IReadOnlyList<CliffFormat.Converters.ResxFile!>! Files, System.Collections.Generic.IReadOnlyList<CliffFormat.CliffDiagnostic!>! Diagnostics) -> void
+CliffFormat.Converters.ResxFile
+CliffFormat.Converters.ResxFile.<Clone>$() -> CliffFormat.Converters.ResxFile!
+CliffFormat.Converters.ResxFile.Content.get -> string!
+CliffFormat.Converters.ResxFile.Content.init -> void
+CliffFormat.Converters.ResxFile.Culture.get -> string!
+CliffFormat.Converters.ResxFile.Culture.init -> void
+CliffFormat.Converters.ResxFile.Deconstruct(out string! Culture, out string! FileName, out string! Content, out bool IsNeutral) -> void
+CliffFormat.Converters.ResxFile.Equals(CliffFormat.Converters.ResxFile? other) -> bool
+CliffFormat.Converters.ResxFile.FileName.get -> string!
+CliffFormat.Converters.ResxFile.FileName.init -> void
+CliffFormat.Converters.ResxFile.IsNeutral.get -> bool
+CliffFormat.Converters.ResxFile.IsNeutral.init -> void
+CliffFormat.Converters.ResxFile.ResxFile(string! Culture, string! FileName, string! Content, bool IsNeutral) -> void
+CliffFormat.Converters.ResxImporter
+CliffFormat.Converters.ResxImportOptions
+CliffFormat.Converters.ResxImportOptions.<Clone>$() -> CliffFormat.Converters.ResxImportOptions!
+CliffFormat.Converters.ResxImportOptions.Clan.get -> string!
+CliffFormat.Converters.ResxImportOptions.Clan.init -> void
+CliffFormat.Converters.ResxImportOptions.Equals(CliffFormat.Converters.ResxImportOptions? other) -> bool
+CliffFormat.Converters.ResxImportOptions.Group.get -> string!
+CliffFormat.Converters.ResxImportOptions.Group.init -> void
+CliffFormat.Converters.ResxImportOptions.KeyStyle.get -> CliffFormat.Converters.ResxKeyStyle
+CliffFormat.Converters.ResxImportOptions.KeyStyle.init -> void
+CliffFormat.Converters.ResxImportOptions.Namespace.get -> string!
+CliffFormat.Converters.ResxImportOptions.Namespace.init -> void
+CliffFormat.Converters.ResxImportOptions.ParseComments.get -> bool
+CliffFormat.Converters.ResxImportOptions.ParseComments.init -> void
+CliffFormat.Converters.ResxImportOptions.ResxImportOptions() -> void
+CliffFormat.Converters.ResxImportOptions.SourceLanguage.get -> string!
+CliffFormat.Converters.ResxImportOptions.SourceLanguage.init -> void
+CliffFormat.Converters.ResxImportOptions.Status.get -> string?
+CliffFormat.Converters.ResxImportOptions.Status.init -> void
+CliffFormat.Converters.ResxImportOptions.TargetLanguage.get -> string?
+CliffFormat.Converters.ResxImportOptions.TargetLanguage.init -> void
+CliffFormat.Converters.ResxImportOptions.Type.get -> string!
+CliffFormat.Converters.ResxImportOptions.Type.init -> void
+CliffFormat.Converters.ResxImportResult
+CliffFormat.Converters.ResxImportResult.<Clone>$() -> CliffFormat.Converters.ResxImportResult!
+CliffFormat.Converters.ResxImportResult.Deconstruct(out CliffFormat.CliffDocument! Document, out System.Collections.Generic.IReadOnlyList<CliffFormat.CliffDiagnostic!>! Diagnostics) -> void
+CliffFormat.Converters.ResxImportResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<CliffFormat.CliffDiagnostic!>!
+CliffFormat.Converters.ResxImportResult.Diagnostics.init -> void
+CliffFormat.Converters.ResxImportResult.Document.get -> CliffFormat.CliffDocument!
+CliffFormat.Converters.ResxImportResult.Document.init -> void
+CliffFormat.Converters.ResxImportResult.Equals(CliffFormat.Converters.ResxImportResult? other) -> bool
+CliffFormat.Converters.ResxImportResult.HasErrors.get -> bool
+CliffFormat.Converters.ResxImportResult.ResxImportResult(CliffFormat.CliffDocument! Document, System.Collections.Generic.IReadOnlyList<CliffFormat.CliffDiagnostic!>! Diagnostics) -> void
+CliffFormat.Converters.ResxKeyStyle
+CliffFormat.Converters.ResxKeyStyle.CanonicalId = 0 -> CliffFormat.Converters.ResxKeyStyle
+CliffFormat.Converters.ResxKeyStyle.EntryId = 1 -> CliffFormat.Converters.ResxKeyStyle
+CliffFormat.Converters.XliffResourceConverter
+CliffFormat.Converters.XliffResourceConverter.FileExtension.get -> string!
+CliffFormat.Converters.XliffResourceConverter.FormatName.get -> string!
+CliffFormat.Converters.XliffResourceConverter.Read(string! text, CliffFormat.Converters.ResourceReadOptions! options) -> CliffFormat.Converters.ResourceReadResult!
+CliffFormat.Converters.XliffResourceConverter.Write(CliffFormat.CliffDocument! document, CliffFormat.Converters.ResourceWriteOptions? options = null) -> string!
+CliffFormat.Converters.XliffResourceConverter.XliffResourceConverter() -> void
+CliffFormat.Converters.YamlResourceConverter
+CliffFormat.Converters.YamlResourceConverter.FileExtension.get -> string!
+CliffFormat.Converters.YamlResourceConverter.FormatName.get -> string!
+CliffFormat.Converters.YamlResourceConverter.Read(string! text, CliffFormat.Converters.ResourceReadOptions! options) -> CliffFormat.Converters.ResourceReadResult!
+CliffFormat.Converters.YamlResourceConverter.Write(CliffFormat.CliffDocument! document, CliffFormat.Converters.ResourceWriteOptions? options = null) -> string!
+CliffFormat.Converters.YamlResourceConverter.YamlResourceConverter() -> void
+override CliffFormat.Converters.ResourceEntry.Equals(object? obj) -> bool
+override CliffFormat.Converters.ResourceEntry.GetHashCode() -> int
+override CliffFormat.Converters.ResourceEntry.ToString() -> string!
+override CliffFormat.Converters.ResourceReadOptions.Equals(object? obj) -> bool
+override CliffFormat.Converters.ResourceReadOptions.GetHashCode() -> int
+override CliffFormat.Converters.ResourceReadOptions.ToString() -> string!
+override CliffFormat.Converters.ResourceReadResult.Equals(object? obj) -> bool
+override CliffFormat.Converters.ResourceReadResult.GetHashCode() -> int
+override CliffFormat.Converters.ResourceReadResult.ToString() -> string!
+override CliffFormat.Converters.ResourceWriteOptions.Equals(object? obj) -> bool
+override CliffFormat.Converters.ResourceWriteOptions.GetHashCode() -> int
+override CliffFormat.Converters.ResourceWriteOptions.ToString() -> string!
+override CliffFormat.Converters.ResxExportOptions.Equals(object? obj) -> bool
+override CliffFormat.Converters.ResxExportOptions.GetHashCode() -> int
+override CliffFormat.Converters.ResxExportOptions.ToString() -> string!
+override CliffFormat.Converters.ResxExportResult.Equals(object? obj) -> bool
+override CliffFormat.Converters.ResxExportResult.GetHashCode() -> int
+override CliffFormat.Converters.ResxExportResult.ToString() -> string!
+override CliffFormat.Converters.ResxFile.Equals(object? obj) -> bool
+override CliffFormat.Converters.ResxFile.GetHashCode() -> int
+override CliffFormat.Converters.ResxFile.ToString() -> string!
+override CliffFormat.Converters.ResxImportOptions.Equals(object? obj) -> bool
+override CliffFormat.Converters.ResxImportOptions.GetHashCode() -> int
+override CliffFormat.Converters.ResxImportOptions.ToString() -> string!
+override CliffFormat.Converters.ResxImportResult.Equals(object? obj) -> bool
+override CliffFormat.Converters.ResxImportResult.GetHashCode() -> int
+override CliffFormat.Converters.ResxImportResult.ToString() -> string!
+static CliffFormat.Converters.ResourceEntry.operator !=(CliffFormat.Converters.ResourceEntry? left, CliffFormat.Converters.ResourceEntry? right) -> bool
+static CliffFormat.Converters.ResourceEntry.operator ==(CliffFormat.Converters.ResourceEntry? left, CliffFormat.Converters.ResourceEntry? right) -> bool
+static CliffFormat.Converters.ResourceReadOptions.operator !=(CliffFormat.Converters.ResourceReadOptions? left, CliffFormat.Converters.ResourceReadOptions? right) -> bool
+static CliffFormat.Converters.ResourceReadOptions.operator ==(CliffFormat.Converters.ResourceReadOptions? left, CliffFormat.Converters.ResourceReadOptions? right) -> bool
+static CliffFormat.Converters.ResourceReadResult.operator !=(CliffFormat.Converters.ResourceReadResult? left, CliffFormat.Converters.ResourceReadResult? right) -> bool
+static CliffFormat.Converters.ResourceReadResult.operator ==(CliffFormat.Converters.ResourceReadResult? left, CliffFormat.Converters.ResourceReadResult? right) -> bool
+static CliffFormat.Converters.ResourceWriteOptions.operator !=(CliffFormat.Converters.ResourceWriteOptions? left, CliffFormat.Converters.ResourceWriteOptions? right) -> bool
+static CliffFormat.Converters.ResourceWriteOptions.operator ==(CliffFormat.Converters.ResourceWriteOptions? left, CliffFormat.Converters.ResourceWriteOptions? right) -> bool
+static CliffFormat.Converters.ResxExporter.Export(CliffFormat.CliffDocument! document, CliffFormat.Converters.ResxExportOptions? options = null) -> CliffFormat.Converters.ResxExportResult!
+static CliffFormat.Converters.ResxExporter.ExportToDirectory(CliffFormat.CliffDocument! document, string! directory, CliffFormat.Converters.ResxExportOptions? options = null) -> CliffFormat.Converters.ResxExportResult!
+static CliffFormat.Converters.ResxExportOptions.operator !=(CliffFormat.Converters.ResxExportOptions? left, CliffFormat.Converters.ResxExportOptions? right) -> bool
+static CliffFormat.Converters.ResxExportOptions.operator ==(CliffFormat.Converters.ResxExportOptions? left, CliffFormat.Converters.ResxExportOptions? right) -> bool
+static CliffFormat.Converters.ResxExportResult.operator !=(CliffFormat.Converters.ResxExportResult? left, CliffFormat.Converters.ResxExportResult? right) -> bool
+static CliffFormat.Converters.ResxExportResult.operator ==(CliffFormat.Converters.ResxExportResult? left, CliffFormat.Converters.ResxExportResult? right) -> bool
+static CliffFormat.Converters.ResxFile.operator !=(CliffFormat.Converters.ResxFile? left, CliffFormat.Converters.ResxFile? right) -> bool
+static CliffFormat.Converters.ResxFile.operator ==(CliffFormat.Converters.ResxFile? left, CliffFormat.Converters.ResxFile? right) -> bool
+static CliffFormat.Converters.ResxImporter.Import(string! neutralResx, string? targetResx = null, CliffFormat.Converters.ResxImportOptions? options = null) -> CliffFormat.Converters.ResxImportResult!
+static CliffFormat.Converters.ResxImporter.ImportFiles(string! neutralPath, string? targetPath = null, CliffFormat.Converters.ResxImportOptions? options = null) -> CliffFormat.Converters.ResxImportResult!
+static CliffFormat.Converters.ResxImportOptions.operator !=(CliffFormat.Converters.ResxImportOptions? left, CliffFormat.Converters.ResxImportOptions? right) -> bool
+static CliffFormat.Converters.ResxImportOptions.operator ==(CliffFormat.Converters.ResxImportOptions? left, CliffFormat.Converters.ResxImportOptions? right) -> bool
+static CliffFormat.Converters.ResxImportResult.operator !=(CliffFormat.Converters.ResxImportResult? left, CliffFormat.Converters.ResxImportResult? right) -> bool
+static CliffFormat.Converters.ResxImportResult.operator ==(CliffFormat.Converters.ResxImportResult? left, CliffFormat.Converters.ResxImportResult? right) -> bool

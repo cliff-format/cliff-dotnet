@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CliffFormat.Cli/CliffFormat.Cli.csproj" />
+    <Project Path="src/CliffFormat.Converters/CliffFormat.Converters.csproj" />
+    <Project Path="src/CliffFormat.Generators/CliffFormat.Generators.csproj" />
+    <Project Path="src/CliffFormat.MSBuild/CliffFormat.MSBuild.csproj" />
+    <Project Path="src/CliffFormat/CliffFormat.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CliffFormat.Cli.Tests/CliffFormat.Cli.Tests.csproj" />
+    <Project Path="tests/CliffFormat.Conformance.Tests/CliffFormat.Conformance.Tests.csproj" />
+    <Project Path="tests/CliffFormat.Tests/CliffFormat.Tests.csproj" />
+  </Folder>
+</Solution>
