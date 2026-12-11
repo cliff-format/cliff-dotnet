@@ -4,6 +4,14 @@ All notable changes to `cliff-dotnet` are recorded here. Each version lists the 
 changed behaviour, the packaging and documentation work around them, and the notes that matter
 to people building against the library.
 
+## Unreleased
+
+### Changed
+
+- Enlarged the package icon so the mark fills more of the card at NuGet display sizes.
+- Disabled the symbol package for `CliffFormat.MSBuild`; the task has no PDBs, so the empty
+  package was rejected by NuGet.
+
 ## 1.0.1 — 2026-12-12
 
 ### Changed
