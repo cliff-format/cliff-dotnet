@@ -9,6 +9,10 @@ on:
         description: Build and pack without publishing
         type: boolean
         default: true
+      symbol_version:
+        description: Existing version whose missing symbol package should be pushed
+        required: false
+        type: string
 
 concurrency:
   group: publish-${{ github.ref }}
@@ -27,6 +31,7 @@ env:
 jobs:
   pack:
     name: Build and pack
+    if: github.event_name == 'release' || inputs.symbol_version == ''
     runs-on: ubuntu-latest
     steps:
       # actions/checkout@v4 initializes SHA-1 and cannot fetch this SHA-256 repository.
@@ -143,3 +148,49 @@ jobs:
               --source https://api.nuget.org/v3/index.json \
               --skip-duplicate
           done
+
+  publish-symbol:
+    name: Publish a missing symbol package
+    if: github.event_name == 'workflow_dispatch' && inputs.symbol_version != ''
+    runs-on: ubuntu-latest
+    environment: nuget
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ inputs.symbol_version }}
+    steps:
+      - name: Check out the release tag
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "error: symbol_version must be X.Y.Z or X.Y.Z-prerelease" >&2
+            exit 1
+          fi
+          git clone --no-checkout "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git fetch --no-tags origin "v${VERSION}"
+          git checkout --detach FETCH_HEAD
+          git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Build the symbol package
+        run: dotnet pack src/CliffFormat/CliffFormat.csproj -c Release -o artifacts -p:Version="$VERSION"
+
+      - name: NuGet login (OIDC to a short-lived key)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Push the symbol package
+        run: |
+          dotnet nuget push "artifacts/CliffFormat.${VERSION}.snupkg" \
+            --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
