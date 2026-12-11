@@ -7,6 +7,7 @@
         <PackageId>CliffFormat.MSBuild</PackageId>
         <Description>MSBuild task that generates RESX files from CLIFF documents in Visual Studio and dotnet builds.</Description>
         <IncludeBuildOutput>false</IncludeBuildOutput>
+        <IncludeSymbols>false</IncludeSymbols>
         <DevelopmentDependency>true</DevelopmentDependency>
         <NoWarn>$(NoWarn);NU5100</NoWarn>
         <NoPackageAnalysis>true</NoPackageAnalysis>
