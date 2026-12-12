@@ -90,12 +90,31 @@ runs from a branch stay in dry-run mode.
 ## Failures
 
 - A failure before the push is safe. Fix the cause and rerun.
-- A partial push can leave some packages published. Do not reuse the version;
-  publish a new patch with the missing packages.
+- A partial push can leave some packages published. Do not overwrite a package
+  that already exists; `--skip-duplicate` makes reruns safe.
+  If a package ID/version was never published (for example
+  `CliffFormat.MSBuild` was missing after the 1.2.0 push), recover it from the
+  existing tag with the `publish-missing` workflow job. If a package was
+  published with wrong content or metadata, publish a new patch version.
 - A `401` or `403` usually means the trusted publishing policy does not match
   the repository, workflow file or environment, or `NUGET_USER` is not an
   organization member with publish permission.
 - A `409` means the version already exists. Do not reuse it.
+
+## Missing package recovery
+
+Run `publish.yml` with `workflow_dispatch` and set:
+
+| Input | Example | Meaning |
+| --- | --- | --- |
+| `missing_version` | `1.2.0` | Existing tag to publish from |
+| `missing_project` | `src/CliffFormat.MSBuild/CliffFormat.MSBuild.csproj` | Project that produces the package |
+| `missing_package` | `CliffFormat.MSBuild` | Package ID to push |
+
+The job checks out `v<missing_version>`, packs only that project and pushes the
+nupkg with `--skip-duplicate`. Use `symbol_version` for a missing symbol
+package. The workflow file must remain `publish.yml`; NuGet trusted publishing
+is bound to that file name.
 
 ## Symbols and source
 
