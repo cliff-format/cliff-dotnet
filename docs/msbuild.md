@@ -7,7 +7,7 @@ build. It is a build-only package; reference it with `PrivateAssets="all"`.
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="CliffFormat.MSBuild" Version="1.2.1" PrivateAssets="all" />
+  <PackageReference Include="CliffFormat.MSBuild" Version="1.2.0" PrivateAssets="all" />
 </ItemGroup>
 
 <ItemGroup>

@@ -7,8 +7,6 @@
         <PackageId>CliffFormat.I18n.Generators</PackageId>
         <Description>Roslyn generator and analyzer for CliffFormat.I18n: typed entry keys or RESX accessors, and compile-time key validation.</Description>
         <IncludeBuildOutput>false</IncludeBuildOutput>
-        <!-- The analyzer DLL has no PDB payload, so an empty .snupkg is not published. -->
-        <IncludeSymbols>false</IncludeSymbols>
         <IsRoslynComponent>true</IsRoslynComponent>
         <DevelopmentDependency>true</DevelopmentDependency>
         <NoPackageAnalysis>true</NoPackageAnalysis>

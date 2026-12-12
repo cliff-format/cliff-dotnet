@@ -4,19 +4,6 @@ All notable changes to `cliff-dotnet` are recorded here. Each version lists the 
 changed behaviour, the packaging and documentation work around them, and the notes that matter
 to people building against the library.
 
-## 1.2.1 — 2026-12-12
-
-Packaging fix. No API or behavior changes.
-
-### Fixes
-
-- `CliffFormat.I18n.Generators` no longer emits an empty `.snupkg`; the analyzer
-  package publishes only its nupkg.
-- The publish workflow lists symbol entries with `unzip -Z1` and skips symbol
-  packages that contain no PDB files.
-- This release completes the NuGet package set for 1.2.x after the partial
-  1.2.0 publication. `CliffFormat.MSBuild` 1.2.0 was not published.
-
 ## 1.2.0 — 2026-12-12
 
 This release focuses on the code-first authoring to CLIFF to RESX to satellite

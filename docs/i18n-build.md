@@ -10,8 +10,8 @@ The package is build-only; reference it with `PrivateAssets="all"`.
 
 ~~~xml
 <ItemGroup>
-  <PackageReference Include="CliffFormat.I18n" Version="1.2.1" />
-  <PackageReference Include="CliffFormat.I18n.Generators" Version="1.2.1" PrivateAssets="all" />
+  <PackageReference Include="CliffFormat.I18n" Version="1.2.0" />
+  <PackageReference Include="CliffFormat.I18n.Generators" Version="1.2.0" PrivateAssets="all" />
 </ItemGroup>
 ~~~
 
