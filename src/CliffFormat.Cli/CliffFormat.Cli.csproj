@@ -8,15 +8,18 @@
         <PackageId>CliffFormat.Cli</PackageId>
         <PackAsTool>true</PackAsTool>
         <ToolCommandName>cliff-format</ToolCommandName>
-        <Description>Command-line validator, RESX importer/exporter and catalog generator for CLIFF 1.0/1.1.</Description>
+        <Description>Command-line validator, RESX importer/exporter, catalog generator and code-first authoring sync for CLIFF 1.0/1.1.</Description>
     </PropertyGroup>
 
     <ItemGroup>
         <InternalsVisibleTo Include="CliffFormat.Cli.Tests"/>
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp"/>
         <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="all"/>
         <ProjectReference Include="../CliffFormat/CliffFormat.csproj"/>
+        <ProjectReference Include="../CliffFormat.Authoring/CliffFormat.Authoring.csproj"/>
         <ProjectReference Include="../CliffFormat.Converters/CliffFormat.Converters.csproj"/>
         <ProjectReference Include="../CliffFormat.Generators/CliffFormat.Generators.csproj"/>
+        <ProjectReference Include="../CliffFormat.I18n/CliffFormat.I18n.csproj"/>
     </ItemGroup>
 
 </Project>

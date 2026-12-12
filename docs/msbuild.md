@@ -58,4 +58,12 @@ after `AddLocalization(options => options.ResourcesPath = "Resources")`.
   .NET Framework MSBuild and in `dotnet build`; the libraries are also listed
   as dependencies.
 - ICU payloads are preserved in RESX but are not evaluated by
-  `IStringLocalizer`; see [resx.md](resx.md).
+  `IStringLocalizer`. Use `CliffFormat.I18n` for ICU-aware rendering; see
+  [i18n.md](i18n.md).
+
+## Code-first authoring
+
+`CliffFormat.MSBuild` turns existing CLIFF documents into RESX. To derive the
+CLIFF documents from C# declarations instead, run `cliff-format sync` before
+`CoreCompile`; see [authoring.md](authoring.md) for the attributes, the tool
+manifest and the target.

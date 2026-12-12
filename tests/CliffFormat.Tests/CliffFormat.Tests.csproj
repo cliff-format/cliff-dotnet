@@ -22,6 +22,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../../src/CliffFormat.Authoring/CliffFormat.Authoring.csproj" />
     <ProjectReference Include="../../src/CliffFormat/CliffFormat.csproj" />
     <ProjectReference Include="../../src/CliffFormat.Converters/CliffFormat.Converters.csproj" />
     <ProjectReference Include="../../src/CliffFormat.Generators/CliffFormat.Generators.csproj" />

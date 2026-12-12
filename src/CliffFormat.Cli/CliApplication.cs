@@ -7,7 +7,7 @@ namespace CliffFormat.Cli;
 
 internal static class CliApplication
 {
-    private const string Usage = """
+    internal const string Usage = """
                      Usage: cliff-format <command> [options]
 
                      Commands:
@@ -15,6 +15,7 @@ internal static class CliApplication
                        generate <file>... [options]   Generate a C# or JSON catalog
                        export <file> [--tolerant]     Export a CLIFF document to another resource format
                        import <file>                  Import RESX files into a CLIFF document
+                       sync <path>...                 Generate and merge CLIFF files from C# declarations
                        --help                         Show this help
                        --version                      Show the tool version
 
@@ -52,6 +53,15 @@ internal static class CliApplication
                        --type <tag>               Default type; default sentence
                        --status <tag>             Status override
                        --key-style <style>        canonical (default) or entry
+
+                     Sync options:
+                       --root <dir>               Localization root; default Localization
+                       --target-language <tag>    Add a target language; repeatable
+                       --output <file>            Generated C# accessor catalog
+                       --catalog-namespace <ns>   C# namespace; default CliffFormat.Generated
+                       --class-name <name>        C# class name; default CliffStrings
+                       --prune                    Remove entries and groups no longer declared
+                       --dry-run                  Report changes without writing files
                      """;
 
     public static int Run(string[] args)
@@ -83,6 +93,9 @@ internal static class CliApplication
 
             case "import":
                 return Import(args);
+
+            case "sync":
+                return SyncCommand.Run(args);
 
             default:
                 Console.Error.WriteLine($"error: unknown command '{args[0]}'.");

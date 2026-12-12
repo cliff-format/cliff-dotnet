@@ -1,0 +1,323 @@
+#nullable enable
+CliffFormat.I18n.CliffAmbiguousEntryException
+CliffFormat.I18n.CliffAmbiguousEntryException.Candidates.get -> System.Collections.Generic.IReadOnlyList<string!>!
+CliffFormat.I18n.CliffAmbiguousEntryException.CliffAmbiguousEntryException(string! entryId, System.Collections.Generic.IReadOnlyList<string!>! candidates) -> void
+CliffFormat.I18n.CliffAmbiguousEntryException.EntryId.get -> string!
+CliffFormat.I18n.CliffCatalogBuilder
+CliffFormat.I18n.CliffCatalogBuilder.Build() -> CliffFormat.CliffDocument!
+CliffFormat.I18n.CliffCatalogBuilder.BuildValidated() -> CliffFormat.CliffDocument!
+CliffFormat.I18n.CliffCatalogBuilder.CliffCatalogBuilder(string! namespace, string! clan, string! sourceLanguage = "en-US", string? targetLanguage = null) -> void
+CliffFormat.I18n.CliffCatalogBuilder.Dependency(string! path) -> CliffFormat.I18n.CliffCatalogBuilder!
+CliffFormat.I18n.CliffCatalogBuilder.Document.get -> CliffFormat.CliffDocument!
+CliffFormat.I18n.CliffCatalogBuilder.Extension(string! name, string! value) -> CliffFormat.I18n.CliffCatalogBuilder!
+CliffFormat.I18n.CliffCatalogBuilder.Group(string! path) -> CliffFormat.I18n.CliffGroupBuilder!
+CliffFormat.I18n.CliffCatalogBuilder.Group(string! path, System.Action<CliffFormat.I18n.CliffGroupBuilder!>! configure) -> CliffFormat.I18n.CliffCatalogBuilder!
+CliffFormat.I18n.CliffCatalogBuilder.Info(string? info) -> CliffFormat.I18n.CliffCatalogBuilder!
+CliffFormat.I18n.CliffCatalogBuilder.MergeInto(CliffFormat.CliffDocument! existing, CliffFormat.I18n.CliffCatalogMergeOptions? options = null) -> CliffFormat.I18n.CliffCatalogMergeResult!
+CliffFormat.I18n.CliffCatalogBuilder.Standard(string? standard) -> CliffFormat.I18n.CliffCatalogBuilder!
+CliffFormat.I18n.CliffCatalogBuilder.Title(string? title) -> CliffFormat.I18n.CliffCatalogBuilder!
+CliffFormat.I18n.CliffCatalogBuilder.Variant(CliffFormat.CliffVariant variant) -> CliffFormat.I18n.CliffCatalogBuilder!
+CliffFormat.I18n.CliffCatalogBuilder.WriteTo(string! root, CliffFormat.I18n.CliffCatalogMergeOptions? options = null) -> CliffFormat.I18n.CliffCatalogMergeResult!
+CliffFormat.I18n.CliffCatalogFile
+CliffFormat.I18n.CliffCatalogMergeOptions
+CliffFormat.I18n.CliffCatalogMergeOptions.AddNew.get -> bool
+CliffFormat.I18n.CliffCatalogMergeOptions.AddNew.set -> void
+CliffFormat.I18n.CliffCatalogMergeOptions.CliffCatalogMergeOptions() -> void
+CliffFormat.I18n.CliffCatalogMergeOptions.KeepMissing.get -> bool
+CliffFormat.I18n.CliffCatalogMergeOptions.KeepMissing.set -> void
+CliffFormat.I18n.CliffCatalogMergeOptions.OverwriteReviewed.get -> bool
+CliffFormat.I18n.CliffCatalogMergeOptions.OverwriteReviewed.set -> void
+CliffFormat.I18n.CliffCatalogMergeOptions.UpdateSource.get -> bool
+CliffFormat.I18n.CliffCatalogMergeOptions.UpdateSource.set -> void
+CliffFormat.I18n.CliffCatalogMergeOptions.Validate.get -> bool
+CliffFormat.I18n.CliffCatalogMergeOptions.Validate.set -> void
+CliffFormat.I18n.CliffCatalogMergeResult
+CliffFormat.I18n.CliffCatalogMergeResult.Added.get -> int
+CliffFormat.I18n.CliffCatalogMergeResult.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<CliffFormat.I18n.CliffI18nDiagnostic!>!
+CliffFormat.I18n.CliffCatalogMergeResult.Document.get -> CliffFormat.CliffDocument!
+CliffFormat.I18n.CliffCatalogMergeResult.HasConflicts.get -> bool
+CliffFormat.I18n.CliffCatalogMergeResult.Kept.get -> int
+CliffFormat.I18n.CliffCatalogMergeResult.Updated.get -> int
+CliffFormat.I18n.CliffCatalogSetBuilder
+CliffFormat.I18n.CliffCatalogSetBuilder.BuildDocument(string! targetLanguage) -> CliffFormat.CliffDocument!
+CliffFormat.I18n.CliffCatalogSetBuilder.BuildDocuments() -> System.Collections.Generic.IReadOnlyList<CliffFormat.CliffDocument!>!
+CliffFormat.I18n.CliffCatalogSetBuilder.CliffCatalogSetBuilder(string! namespace, string! clan, string! sourceLanguage = "en-US") -> void
+CliffFormat.I18n.CliffCatalogSetBuilder.Dependency(string! path) -> CliffFormat.I18n.CliffCatalogSetBuilder!
+CliffFormat.I18n.CliffCatalogSetBuilder.Extension(string! name, string! value) -> CliffFormat.I18n.CliffCatalogSetBuilder!
+CliffFormat.I18n.CliffCatalogSetBuilder.Group(string! path) -> CliffFormat.I18n.CliffCatalogSetGroupBuilder!
+CliffFormat.I18n.CliffCatalogSetBuilder.Group(string! path, System.Action<CliffFormat.I18n.CliffCatalogSetGroupBuilder!>! configure) -> CliffFormat.I18n.CliffCatalogSetBuilder!
+CliffFormat.I18n.CliffCatalogSetBuilder.Info(string? info) -> CliffFormat.I18n.CliffCatalogSetBuilder!
+CliffFormat.I18n.CliffCatalogSetBuilder.Standard(string? standard) -> CliffFormat.I18n.CliffCatalogSetBuilder!
+CliffFormat.I18n.CliffCatalogSetBuilder.TargetLanguage(string! language) -> CliffFormat.I18n.CliffCatalogSetBuilder!
+CliffFormat.I18n.CliffCatalogSetBuilder.Title(string? title) -> CliffFormat.I18n.CliffCatalogSetBuilder!
+CliffFormat.I18n.CliffCatalogSetBuilder.Variant(CliffFormat.CliffVariant variant) -> CliffFormat.I18n.CliffCatalogSetBuilder!
+CliffFormat.I18n.CliffCatalogSetBuilder.WriteTo(string! root, CliffFormat.I18n.CliffCatalogMergeOptions? options = null) -> System.Collections.Generic.IReadOnlyList<CliffFormat.I18n.CliffCatalogMergeResult!>!
+CliffFormat.I18n.CliffCatalogSetEntryBuilder
+CliffFormat.I18n.CliffCatalogSetEntryBuilder.Context(string? context) -> CliffFormat.I18n.CliffCatalogSetEntryBuilder!
+CliffFormat.I18n.CliffCatalogSetEntryBuilder.Emotion(params string![]! emotions) -> CliffFormat.I18n.CliffCatalogSetEntryBuilder!
+CliffFormat.I18n.CliffCatalogSetEntryBuilder.End() -> CliffFormat.I18n.CliffCatalogSetGroupBuilder!
+CliffFormat.I18n.CliffCatalogSetEntryBuilder.Extension(string! name, string! value) -> CliffFormat.I18n.CliffCatalogSetEntryBuilder!
+CliffFormat.I18n.CliffCatalogSetEntryBuilder.MaxWidth(int? cells) -> CliffFormat.I18n.CliffCatalogSetEntryBuilder!
+CliffFormat.I18n.CliffCatalogSetEntryBuilder.Reference(params string![]! paths) -> CliffFormat.I18n.CliffCatalogSetEntryBuilder!
+CliffFormat.I18n.CliffCatalogSetEntryBuilder.Reviewer(string? reviewer) -> CliffFormat.I18n.CliffCatalogSetEntryBuilder!
+CliffFormat.I18n.CliffCatalogSetEntryBuilder.Source(string! source) -> CliffFormat.I18n.CliffCatalogSetEntryBuilder!
+CliffFormat.I18n.CliffCatalogSetEntryBuilder.Target(string! language, string! target) -> CliffFormat.I18n.CliffCatalogSetEntryBuilder!
+CliffFormat.I18n.CliffCatalogSetEntryBuilder.Type(string? type) -> CliffFormat.I18n.CliffCatalogSetEntryBuilder!
+CliffFormat.I18n.CliffCatalogSetGroupBuilder
+CliffFormat.I18n.CliffCatalogSetGroupBuilder.Context(string? context) -> CliffFormat.I18n.CliffCatalogSetGroupBuilder!
+CliffFormat.I18n.CliffCatalogSetGroupBuilder.Emotion(params string![]! emotions) -> CliffFormat.I18n.CliffCatalogSetGroupBuilder!
+CliffFormat.I18n.CliffCatalogSetGroupBuilder.End() -> CliffFormat.I18n.CliffCatalogSetBuilder!
+CliffFormat.I18n.CliffCatalogSetGroupBuilder.Entry(string! id) -> CliffFormat.I18n.CliffCatalogSetEntryBuilder!
+CliffFormat.I18n.CliffCatalogSetGroupBuilder.Extension(string! name, string! value) -> CliffFormat.I18n.CliffCatalogSetGroupBuilder!
+CliffFormat.I18n.CliffCatalogSetGroupBuilder.MaxWidth(int? cells) -> CliffFormat.I18n.CliffCatalogSetGroupBuilder!
+CliffFormat.I18n.CliffCatalogSetGroupBuilder.Type(string? type) -> CliffFormat.I18n.CliffCatalogSetGroupBuilder!
+CliffFormat.I18n.CliffEntryBuilder
+CliffFormat.I18n.CliffEntryBuilder.Context(string? context) -> CliffFormat.I18n.CliffEntryBuilder!
+CliffFormat.I18n.CliffEntryBuilder.Emotion(params string![]! emotions) -> CliffFormat.I18n.CliffEntryBuilder!
+CliffFormat.I18n.CliffEntryBuilder.End() -> CliffFormat.I18n.CliffGroupBuilder!
+CliffFormat.I18n.CliffEntryBuilder.Entry.get -> CliffFormat.CliffEntry!
+CliffFormat.I18n.CliffEntryBuilder.Extension(string! name, string! value) -> CliffFormat.I18n.CliffEntryBuilder!
+CliffFormat.I18n.CliffEntryBuilder.MaxWidth(int? cells) -> CliffFormat.I18n.CliffEntryBuilder!
+CliffFormat.I18n.CliffEntryBuilder.Reference(params string![]! paths) -> CliffFormat.I18n.CliffEntryBuilder!
+CliffFormat.I18n.CliffEntryBuilder.Reviewer(string? reviewer) -> CliffFormat.I18n.CliffEntryBuilder!
+CliffFormat.I18n.CliffEntryBuilder.Source(string! source) -> CliffFormat.I18n.CliffEntryBuilder!
+CliffFormat.I18n.CliffEntryBuilder.Status(string? status) -> CliffFormat.I18n.CliffEntryBuilder!
+CliffFormat.I18n.CliffEntryBuilder.Target(string? target) -> CliffFormat.I18n.CliffEntryBuilder!
+CliffFormat.I18n.CliffEntryBuilder.Type(string? type) -> CliffFormat.I18n.CliffEntryBuilder!
+CliffFormat.I18n.CliffEntryQuery
+CliffFormat.I18n.CliffEntryQuery.Clan.get -> string?
+CliffFormat.I18n.CliffEntryQuery.Clan.set -> void
+CliffFormat.I18n.CliffEntryQuery.CliffEntryQuery() -> void
+CliffFormat.I18n.CliffEntryQuery.Group.get -> string?
+CliffFormat.I18n.CliffEntryQuery.Group.set -> void
+CliffFormat.I18n.CliffEntryQuery.Locale.get -> string!
+CliffFormat.I18n.CliffEntryQuery.Locale.set -> void
+CliffFormat.I18n.CliffEntryQuery.Namespace.get -> string?
+CliffFormat.I18n.CliffEntryQuery.Namespace.set -> void
+CliffFormat.I18n.CliffEntryQuery.Statuses.get -> System.Collections.Generic.IList<string!>!
+CliffFormat.I18n.CliffEntryQuery.Target.get -> CliffFormat.I18n.CliffTargetPresence
+CliffFormat.I18n.CliffEntryQuery.Target.set -> void
+CliffFormat.I18n.CliffFile
+CliffFormat.I18n.CliffFile.Clan.get -> string!
+CliffFormat.I18n.CliffFile.Document.get -> CliffFormat.CliffDocument!
+CliffFormat.I18n.CliffFile.FilePath.get -> string?
+CliffFormat.I18n.CliffFile.Locale.get -> string!
+CliffFormat.I18n.CliffFile.Namespace.get -> string!
+CliffFormat.I18n.CliffFile.SourceLanguage.get -> string!
+CliffFormat.I18n.CliffFile.Text.get -> string!
+CliffFormat.I18n.CliffGroupBuilder
+CliffFormat.I18n.CliffGroupBuilder.Context(string? context) -> CliffFormat.I18n.CliffGroupBuilder!
+CliffFormat.I18n.CliffGroupBuilder.Emotion(params string![]! emotions) -> CliffFormat.I18n.CliffGroupBuilder!
+CliffFormat.I18n.CliffGroupBuilder.End() -> CliffFormat.I18n.CliffCatalogBuilder!
+CliffFormat.I18n.CliffGroupBuilder.Entry(string! id) -> CliffFormat.I18n.CliffEntryBuilder!
+CliffFormat.I18n.CliffGroupBuilder.Extension(string! name, string! value) -> CliffFormat.I18n.CliffGroupBuilder!
+CliffFormat.I18n.CliffGroupBuilder.Group.get -> CliffFormat.CliffGroup!
+CliffFormat.I18n.CliffGroupBuilder.MaxWidth(int? cells) -> CliffFormat.I18n.CliffGroupBuilder!
+CliffFormat.I18n.CliffGroupBuilder.Type(string? type) -> CliffFormat.I18n.CliffGroupBuilder!
+CliffFormat.I18n.CliffI18n
+CliffFormat.I18n.CliffI18n.Add(CliffFormat.CliffDocument! document) -> void
+CliffFormat.I18n.CliffI18n.Add(string! text, bool tolerant = false) -> void
+CliffFormat.I18n.CliffI18n.AddDirectory(string! root, bool tolerant = false) -> void
+CliffFormat.I18n.CliffI18n.AddFile(string! path, bool tolerant = false) -> void
+CliffFormat.I18n.CliffI18n.ByStatus(string! status, CliffFormat.I18n.CliffScope? scope = null) -> System.Collections.Generic.IReadOnlyList<CliffFormat.I18n.CliffMessageRecord!>!
+CliffFormat.I18n.CliffI18n.CliffI18n(CliffFormat.I18n.CliffI18nOptions! options) -> void
+CliffFormat.I18n.CliffI18n.Diagnostics() -> System.Collections.Generic.IReadOnlyList<CliffFormat.I18n.CliffI18nDiagnostic!>!
+CliffFormat.I18n.CliffI18n.Documents.get -> System.Collections.Generic.IReadOnlyList<CliffFormat.CliffDocument!>!
+CliffFormat.I18n.CliffI18n.EntryIds(CliffFormat.I18n.CliffScope! scope) -> System.Collections.Generic.IReadOnlyList<string!>!
+CliffFormat.I18n.CliffI18n.FallbackLocale.get -> string?
+CliffFormat.I18n.CliffI18n.Files() -> System.Collections.Generic.IReadOnlyList<CliffFormat.I18n.CliffFile!>!
+CliffFormat.I18n.CliffI18n.Format(string! message, System.Collections.Generic.IReadOnlyDictionary<string!, object?>? parameters = null, string? locale = null) -> string!
+CliffFormat.I18n.CliffI18n.Format(string! message, System.Collections.Generic.IReadOnlyDictionary<string!, object?>? parameters, CliffFormat.I18n.IcuFormatOptions! options) -> string!
+CliffFormat.I18n.CliffI18n.FormatToParts(string! message, System.Collections.Generic.IReadOnlyDictionary<string!, object?>? parameters = null, string? locale = null) -> System.Collections.Generic.IReadOnlyList<CliffFormat.I18n.MessagePart!>!
+CliffFormat.I18n.CliffI18n.FormatToParts(string! message, System.Collections.Generic.IReadOnlyDictionary<string!, object?>? parameters, CliffFormat.I18n.IcuFormatOptions! options) -> System.Collections.Generic.IReadOnlyList<CliffFormat.I18n.MessagePart!>!
+CliffFormat.I18n.CliffI18n.Locale.get -> string!
+CliffFormat.I18n.CliffI18n.Query(CliffFormat.I18n.CliffEntryQuery! query) -> System.Collections.Generic.IReadOnlyList<CliffFormat.I18n.CliffMessageRecord!>!
+CliffFormat.I18n.CliffI18n.RecordFor(CliffFormat.I18n.CliffResolvedEntryId! resolved) -> CliffFormat.I18n.CliffMessageRecord?
+CliffFormat.I18n.CliffI18n.Resolve(string! entryId, CliffFormat.I18n.CliffScope? scope = null) -> CliffFormat.I18n.CliffResolvedEntryId!
+CliffFormat.I18n.CliffI18n.Scope(string! namespace, string! clan, string? group = null) -> CliffFormat.I18n.CliffScope!
+CliffFormat.I18n.CliffI18n.SetLocale(string! locale) -> void
+CliffFormat.I18n.CliffI18n.StatusCounts(CliffFormat.I18n.CliffScope? scope = null) -> CliffFormat.I18n.CliffStatusCounts!
+CliffFormat.I18n.CliffI18n.ToCliff(string? locale = null) -> string!
+CliffFormat.I18n.CliffI18n.Untranslated(CliffFormat.I18n.CliffScope? scope = null) -> System.Collections.Generic.IReadOnlyList<CliffFormat.I18n.CliffMessageRecord!>!
+CliffFormat.I18n.CliffI18nDiagnostic
+CliffFormat.I18n.CliffI18nDiagnostic.Clan.get -> string?
+CliffFormat.I18n.CliffI18nDiagnostic.CliffI18nDiagnostic(CliffFormat.CliffSeverity severity, string! code, string! message, string? entryId = null, string? locale = null, string? namespace = null, string? clan = null, string? group = null) -> void
+CliffFormat.I18n.CliffI18nDiagnostic.Code.get -> string!
+CliffFormat.I18n.CliffI18nDiagnostic.EntryId.get -> string?
+CliffFormat.I18n.CliffI18nDiagnostic.Group.get -> string?
+CliffFormat.I18n.CliffI18nDiagnostic.Locale.get -> string?
+CliffFormat.I18n.CliffI18nDiagnostic.Message.get -> string!
+CliffFormat.I18n.CliffI18nDiagnostic.Namespace.get -> string?
+CliffFormat.I18n.CliffI18nDiagnostic.Severity.get -> CliffFormat.CliffSeverity
+CliffFormat.I18n.CliffI18nDiagnosticCodes
+CliffFormat.I18n.CliffI18nException
+CliffFormat.I18n.CliffI18nException.CliffI18nException(string! message) -> void
+CliffFormat.I18n.CliffI18nException.CliffI18nException(string! message, System.Exception! innerException) -> void
+CliffFormat.I18n.CliffI18nOptions
+CliffFormat.I18n.CliffI18nOptions.Aliases.get -> System.Collections.Generic.IDictionary<string!, string!>!
+CliffFormat.I18n.CliffI18nOptions.BidiIsolation.get -> bool
+CliffFormat.I18n.CliffI18nOptions.BidiIsolation.set -> void
+CliffFormat.I18n.CliffI18nOptions.CliffI18nOptions() -> void
+CliffFormat.I18n.CliffI18nOptions.DefaultParameters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object?>?
+CliffFormat.I18n.CliffI18nOptions.DefaultParameters.set -> void
+CliffFormat.I18n.CliffI18nOptions.EnforceMaxWidth.get -> bool
+CliffFormat.I18n.CliffI18nOptions.EnforceMaxWidth.set -> void
+CliffFormat.I18n.CliffI18nOptions.FallbackLocale.get -> string?
+CliffFormat.I18n.CliffI18nOptions.FallbackLocale.set -> void
+CliffFormat.I18n.CliffI18nOptions.IcuFunctions.get -> CliffFormat.I18n.IcuFunctionRegistry?
+CliffFormat.I18n.CliffI18nOptions.IcuFunctions.set -> void
+CliffFormat.I18n.CliffI18nOptions.Locale.get -> string!
+CliffFormat.I18n.CliffI18nOptions.Locale.set -> void
+CliffFormat.I18n.CliffI18nOptions.Missing.get -> CliffFormat.I18n.CliffMissingBehavior
+CliffFormat.I18n.CliffI18nOptions.Missing.set -> void
+CliffFormat.I18n.CliffI18nOptions.OnDiagnostic.get -> System.Action<CliffFormat.I18n.CliffI18nDiagnostic!>?
+CliffFormat.I18n.CliffI18nOptions.OnDiagnostic.set -> void
+CliffFormat.I18n.CliffI18nOptions.Resources.get -> System.Collections.Generic.IList<CliffFormat.CliffDocument!>!
+CliffFormat.I18n.CliffI18nOptions.StrictEntryIds.get -> bool
+CliffFormat.I18n.CliffI18nOptions.StrictEntryIds.set -> void
+CliffFormat.I18n.CliffI18nOptions.Tolerant.get -> bool
+CliffFormat.I18n.CliffI18nOptions.Tolerant.set -> void
+CliffFormat.I18n.CliffMessageBuilder
+CliffFormat.I18n.CliffMessageBuilder.Entry() -> CliffFormat.CliffEntry?
+CliffFormat.I18n.CliffMessageBuilder.EntryId.get -> string!
+CliffFormat.I18n.CliffMessageBuilder.Fits(System.Collections.Generic.IReadOnlyDictionary<string!, object?>? parameters = null) -> bool
+CliffFormat.I18n.CliffMessageBuilder.I18n.get -> CliffFormat.I18n.CliffI18n!
+CliffFormat.I18n.CliffMessageBuilder.Meta() -> CliffFormat.I18n.CliffMessageMetadata!
+CliffFormat.I18n.CliffMessageBuilder.Render(System.Collections.Generic.IReadOnlyDictionary<string!, object?>? parameters = null) -> string!
+CliffFormat.I18n.CliffMessageBuilder.RenderToParts(System.Collections.Generic.IReadOnlyDictionary<string!, object?>? parameters = null) -> System.Collections.Generic.IReadOnlyList<CliffFormat.I18n.MessagePart!>!
+CliffFormat.I18n.CliffMessageBuilder.Resolve() -> CliffFormat.I18n.CliffResolvedEntryId!
+CliffFormat.I18n.CliffMessageBuilder.Scope.get -> CliffFormat.I18n.CliffScope!
+CliffFormat.I18n.CliffMessageBuilder.Width(System.Collections.Generic.IReadOnlyDictionary<string!, object?>? parameters = null) -> int
+CliffFormat.I18n.CliffMessageMetadata
+CliffFormat.I18n.CliffMessageMetadata.Clan.get -> string!
+CliffFormat.I18n.CliffMessageMetadata.Context.get -> string?
+CliffFormat.I18n.CliffMessageMetadata.Emotions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+CliffFormat.I18n.CliffMessageMetadata.EntryId.get -> string!
+CliffFormat.I18n.CliffMessageMetadata.Extensions.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+CliffFormat.I18n.CliffMessageMetadata.Group.get -> string!
+CliffFormat.I18n.CliffMessageMetadata.Id.get -> string!
+CliffFormat.I18n.CliffMessageMetadata.Locale.get -> string!
+CliffFormat.I18n.CliffMessageMetadata.MaxWidth.get -> int?
+CliffFormat.I18n.CliffMessageMetadata.Namespace.get -> string!
+CliffFormat.I18n.CliffMessageMetadata.References.get -> System.Collections.Generic.IReadOnlyList<string!>!
+CliffFormat.I18n.CliffMessageMetadata.Reviewer.get -> string?
+CliffFormat.I18n.CliffMessageMetadata.Source.get -> string?
+CliffFormat.I18n.CliffMessageMetadata.SourceLanguage.get -> string!
+CliffFormat.I18n.CliffMessageMetadata.Status.get -> string?
+CliffFormat.I18n.CliffMessageMetadata.Target.get -> string?
+CliffFormat.I18n.CliffMessageMetadata.TargetLanguage.get -> string!
+CliffFormat.I18n.CliffMessageMetadata.Type.get -> string?
+CliffFormat.I18n.CliffMessageMetadata.Variant.get -> string!
+CliffFormat.I18n.CliffMessageRecord
+CliffFormat.I18n.CliffMessageRecord.CanonicalId.get -> string!
+CliffFormat.I18n.CliffMessageRecord.Clan.get -> string!
+CliffFormat.I18n.CliffMessageRecord.Document.get -> CliffFormat.CliffDocument!
+CliffFormat.I18n.CliffMessageRecord.Entry.get -> CliffFormat.CliffEntry!
+CliffFormat.I18n.CliffMessageRecord.Group.get -> string!
+CliffFormat.I18n.CliffMessageRecord.GroupRef.get -> CliffFormat.CliffGroup!
+CliffFormat.I18n.CliffMessageRecord.Id.get -> string!
+CliffFormat.I18n.CliffMessageRecord.Locale.get -> string!
+CliffFormat.I18n.CliffMessageRecord.Namespace.get -> string!
+CliffFormat.I18n.CliffMessageRecord.SourceLanguage.get -> string!
+CliffFormat.I18n.CliffMessageRecord.Variant.get -> string!
+CliffFormat.I18n.CliffMissingBehavior
+CliffFormat.I18n.CliffMissingBehavior.Empty = 1 -> CliffFormat.I18n.CliffMissingBehavior
+CliffFormat.I18n.CliffMissingBehavior.Key = 0 -> CliffFormat.I18n.CliffMissingBehavior
+CliffFormat.I18n.CliffMissingBehavior.Source = 2 -> CliffFormat.I18n.CliffMissingBehavior
+CliffFormat.I18n.CliffMissingBehavior.Throw = 3 -> CliffFormat.I18n.CliffMissingBehavior
+CliffFormat.I18n.CliffMissingEntryException
+CliffFormat.I18n.CliffMissingEntryException.CliffMissingEntryException(string! entryId, string! locale) -> void
+CliffFormat.I18n.CliffMissingEntryException.EntryId.get -> string!
+CliffFormat.I18n.CliffMissingEntryException.Locale.get -> string!
+CliffFormat.I18n.CliffResolvedEntryId
+CliffFormat.I18n.CliffResolvedEntryId.Candidates.get -> System.Collections.Generic.IReadOnlyList<string!>!
+CliffFormat.I18n.CliffResolvedEntryId.CanonicalId.get -> string!
+CliffFormat.I18n.CliffResolvedEntryId.Clan.get -> string!
+CliffFormat.I18n.CliffResolvedEntryId.Exists.get -> bool
+CliffFormat.I18n.CliffResolvedEntryId.Group.get -> string!
+CliffFormat.I18n.CliffResolvedEntryId.Id.get -> string!
+CliffFormat.I18n.CliffResolvedEntryId.IsAmbiguous.get -> bool
+CliffFormat.I18n.CliffResolvedEntryId.Namespace.get -> string!
+CliffFormat.I18n.CliffScope
+CliffFormat.I18n.CliffScope.Clan.get -> string!
+CliffFormat.I18n.CliffScope.Entry(string! entryId) -> CliffFormat.CliffEntry?
+CliffFormat.I18n.CliffScope.EntryIds() -> System.Collections.Generic.IReadOnlyList<string!>!
+CliffFormat.I18n.CliffScope.Group.get -> string?
+CliffFormat.I18n.CliffScope.Has(string! entryId) -> bool
+CliffFormat.I18n.CliffScope.I18n.get -> CliffFormat.I18n.CliffI18n!
+CliffFormat.I18n.CliffScope.Meta(string! entryId) -> CliffFormat.I18n.CliffMessageMetadata!
+CliffFormat.I18n.CliffScope.Namespace.get -> string!
+CliffFormat.I18n.CliffScope.Render(string! entryId, System.Collections.Generic.IReadOnlyDictionary<string!, object?>? parameters = null) -> string!
+CliffFormat.I18n.CliffScope.this[string! entryId].get -> CliffFormat.I18n.CliffMessageBuilder!
+CliffFormat.I18n.CliffStatusCounts
+CliffFormat.I18n.CliffStatusCounts.Final.get -> int
+CliffFormat.I18n.CliffStatusCounts.Get(string! status) -> int
+CliffFormat.I18n.CliffStatusCounts.Initial.get -> int
+CliffFormat.I18n.CliffStatusCounts.Reviewed.get -> int
+CliffFormat.I18n.CliffStatusCounts.Total.get -> int
+CliffFormat.I18n.CliffStatusCounts.Translated.get -> int
+CliffFormat.I18n.CliffTargetPresence
+CliffFormat.I18n.CliffTargetPresence.Any = 0 -> CliffFormat.I18n.CliffTargetPresence
+CliffFormat.I18n.CliffTargetPresence.Missing = 2 -> CliffFormat.I18n.CliffTargetPresence
+CliffFormat.I18n.CliffTargetPresence.Present = 1 -> CliffFormat.I18n.CliffTargetPresence
+CliffFormat.I18n.IcuDialect
+CliffFormat.I18n.IcuDialect.MessageFormat1 = 1 -> CliffFormat.I18n.IcuDialect
+CliffFormat.I18n.IcuDialect.MessageFormat2 = 2 -> CliffFormat.I18n.IcuDialect
+CliffFormat.I18n.IcuDialect.Plain = 0 -> CliffFormat.I18n.IcuDialect
+CliffFormat.I18n.IcuFormatException
+CliffFormat.I18n.IcuFormatException.IcuFormatException(string! message, int? position = null) -> void
+CliffFormat.I18n.IcuFormatException.Position.get -> int?
+CliffFormat.I18n.IcuFormatOptions
+CliffFormat.I18n.IcuFormatOptions.BidiIsolation.get -> bool
+CliffFormat.I18n.IcuFormatOptions.BidiIsolation.set -> void
+CliffFormat.I18n.IcuFormatOptions.Functions.get -> CliffFormat.I18n.IcuFunctionRegistry!
+CliffFormat.I18n.IcuFormatOptions.Functions.set -> void
+CliffFormat.I18n.IcuFormatOptions.IcuFormatOptions() -> void
+CliffFormat.I18n.IcuFormatOptions.Locale.get -> string!
+CliffFormat.I18n.IcuFormatOptions.Locale.set -> void
+CliffFormat.I18n.IcuFunctionFormatter
+CliffFormat.I18n.IcuFunctionRegistry
+CliffFormat.I18n.IcuFunctionRegistry.Contains(string! name) -> bool
+CliffFormat.I18n.IcuFunctionRegistry.IcuFunctionRegistry() -> void
+CliffFormat.I18n.IcuFunctionRegistry.Register(string! name, CliffFormat.I18n.IcuFunctionFormatter! formatter, CliffFormat.I18n.IcuFunctionSelector? selector = null) -> void
+CliffFormat.I18n.IcuFunctionSelector
+CliffFormat.I18n.IcuMessageFormat
+CliffFormat.I18n.MessagePart
+CliffFormat.I18n.MessagePart.Kind.get -> CliffFormat.I18n.MessagePartKind
+CliffFormat.I18n.MessagePart.MessagePart(CliffFormat.I18n.MessagePartKind kind, string! value, string? source = null, string? name = null) -> void
+CliffFormat.I18n.MessagePart.Name.get -> string?
+CliffFormat.I18n.MessagePart.Source.get -> string?
+CliffFormat.I18n.MessagePart.Value.get -> string!
+CliffFormat.I18n.MessagePartKind
+CliffFormat.I18n.MessagePartKind.Expression = 1 -> CliffFormat.I18n.MessagePartKind
+CliffFormat.I18n.MessagePartKind.Literal = 0 -> CliffFormat.I18n.MessagePartKind
+CliffFormat.I18n.MessagePartKind.Markup = 2 -> CliffFormat.I18n.MessagePartKind
+const CliffFormat.I18n.CliffI18nDiagnosticCodes.AmbiguousKey = "cliff.i18n.ambiguous-key" -> string!
+const CliffFormat.I18n.CliffI18nDiagnosticCodes.DuplicateEntry = "cliff.i18n.duplicate-entry" -> string!
+const CliffFormat.I18n.CliffI18nDiagnosticCodes.FallbackUsed = "cliff.i18n.fallback-used" -> string!
+const CliffFormat.I18n.CliffI18nDiagnosticCodes.FormatError = "cliff.i18n.format-error" -> string!
+const CliffFormat.I18n.CliffI18nDiagnosticCodes.FormatUnsupported = "cliff.i18n.format-unsupported" -> string!
+const CliffFormat.I18n.CliffI18nDiagnosticCodes.InvalidEntryId = "cliff.i18n.invalid-entry-id" -> string!
+const CliffFormat.I18n.CliffI18nDiagnosticCodes.MergeAdded = "cliff.i18n.merge-added" -> string!
+const CliffFormat.I18n.CliffI18nDiagnosticCodes.MergeConflict = "cliff.i18n.merge-conflict" -> string!
+const CliffFormat.I18n.CliffI18nDiagnosticCodes.MergeUpdated = "cliff.i18n.merge-updated" -> string!
+const CliffFormat.I18n.CliffI18nDiagnosticCodes.MissingKey = "cliff.i18n.missing-key" -> string!
+const CliffFormat.I18n.CliffI18nDiagnosticCodes.SourceFallback = "cliff.i18n.source-fallback" -> string!
+const CliffFormat.I18n.CliffI18nDiagnosticCodes.WidthExceeded = "cliff.i18n.width-exceeded" -> string!
+override CliffFormat.I18n.CliffI18nDiagnostic.ToString() -> string!
+override CliffFormat.I18n.CliffMessageBuilder.ToString() -> string!
+override CliffFormat.I18n.MessagePart.ToString() -> string!
+static CliffFormat.I18n.CliffCatalogFile.Merge(CliffFormat.CliffDocument! existing, CliffFormat.CliffDocument! incoming, CliffFormat.I18n.CliffCatalogMergeOptions? options = null) -> CliffFormat.I18n.CliffCatalogMergeResult!
+static CliffFormat.I18n.CliffCatalogFile.PathFor(string! root, CliffFormat.CliffDocument! document) -> string!
+static CliffFormat.I18n.CliffCatalogFile.Write(string! root, CliffFormat.CliffDocument! document, CliffFormat.I18n.CliffCatalogMergeOptions? options = null) -> CliffFormat.I18n.CliffCatalogMergeResult!
+static CliffFormat.I18n.CliffI18n.Create(CliffFormat.I18n.CliffI18nOptions! options) -> CliffFormat.I18n.CliffI18n!
+static CliffFormat.I18n.IcuFormatOptions.ForLocale(string! locale) -> CliffFormat.I18n.IcuFormatOptions!
+static CliffFormat.I18n.IcuFunctionRegistry.CreateDefault() -> CliffFormat.I18n.IcuFunctionRegistry!
+static CliffFormat.I18n.IcuMessageFormat.ArgumentNames(string! message, CliffFormat.I18n.IcuDialect dialect) -> System.Collections.Generic.IReadOnlyList<string!>!
+static CliffFormat.I18n.IcuMessageFormat.DetectDialect(string! message) -> CliffFormat.I18n.IcuDialect
+static CliffFormat.I18n.IcuMessageFormat.Format(string! message, System.Collections.Generic.IReadOnlyDictionary<string!, object?>? parameters = null, string! locale = "en-US") -> string!
+static CliffFormat.I18n.IcuMessageFormat.Format(string! message, System.Collections.Generic.IReadOnlyDictionary<string!, object?>? parameters, CliffFormat.I18n.IcuFormatOptions! options) -> string!
+static CliffFormat.I18n.IcuMessageFormat.FormatToParts(string! message, System.Collections.Generic.IReadOnlyDictionary<string!, object?>? parameters = null, string! locale = "en-US") -> System.Collections.Generic.IReadOnlyList<CliffFormat.I18n.MessagePart!>!
+static CliffFormat.I18n.IcuMessageFormat.FormatToParts(string! message, System.Collections.Generic.IReadOnlyDictionary<string!, object?>? parameters, CliffFormat.I18n.IcuFormatOptions! options) -> System.Collections.Generic.IReadOnlyList<CliffFormat.I18n.MessagePart!>!
+virtual CliffFormat.I18n.IcuFunctionFormatter.Invoke(object? value, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! options, System.Globalization.CultureInfo! culture) -> string!
+virtual CliffFormat.I18n.IcuFunctionSelector.Invoke(object? value, System.Globalization.CultureInfo! culture) -> System.Collections.Generic.IReadOnlyList<string!>!

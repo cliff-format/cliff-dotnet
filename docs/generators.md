@@ -77,6 +77,27 @@ The generated file uses a block-scoped namespace and no C# 10+ syntax, so it can
 be compiled by older Unity/mod toolchains. Culture names remain BCP 47 strings;
 mapping them to `SystemLanguage` or an engine enum belongs to the host adapter.
 
+### Nested accessors
+
+`sync` generates the catalog with nesting enabled. Each group path becomes a
+static class and each entry gets a key constant and an accessor:
+
+~~~csharp
+public static class CliffStrings
+{
+    public static class Notices
+    {
+        public const string MissingDependencyKey = "rider-test.strings.notices.missing-dependency";
+        public static string MissingDependency(string culture) => Get(MissingDependencyKey, culture);
+    }
+}
+~~~
+
+Set `CatalogGenerationOptions.Nested` to get the same shape from the library
+API. The flat `Key...` constants are independent of nesting; `sync` disables
+them. If the set contains more than one clan, the clan becomes the first nested
+class.
+
 ## JSON output
 
 ```json
@@ -93,5 +114,5 @@ mapping them to `SystemLanguage` or an engine enum belongs to the host adapter.
 
 This package is build-time and host-neutral. It does not reference Unity,
 Godot, Unreal, BepInEx or a game API. A host adapter maps cultures and keys and
-calls its own runtime API. A runtime `.cliff` loader is a separate, optional
-package and is not required for generated catalogs.
+calls its own runtime API. `CliffFormat.I18n` provides the runtime reader;
+generated catalogs stay optional and do not require it.

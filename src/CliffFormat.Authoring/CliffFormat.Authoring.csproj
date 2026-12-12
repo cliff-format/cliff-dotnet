@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>netstandard2.0</TargetFramework>
+        <RootNamespace>CliffFormat.Authoring</RootNamespace>
+        <AssemblyName>CliffFormat.Authoring</AssemblyName>
+        <PackageId>CliffFormat.Authoring</PackageId>
+        <Description>Source-level authoring attributes for CLIFF: declare keys and metadata in C# and generate CLIFF documents during the build.</Description>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all"/>
+        <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="all"/>
+    </ItemGroup>
+
+</Project>
