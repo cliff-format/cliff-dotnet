@@ -20,7 +20,7 @@ the input for translators and for the merge on the next build.
 ## Install
 
 ~~~xml
-<PackageReference Include="CliffFormat.Authoring" Version="1.2.0" />
+<PackageReference Include="CliffFormat.Authoring" Version="1.2.1" />
 ~~~
 
 The package contains the attributes and the naming helpers. It targets

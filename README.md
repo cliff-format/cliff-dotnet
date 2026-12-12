@@ -39,6 +39,8 @@ format.
 
 See [CHANGELOG.md](CHANGELOG.md) for details.
 
+1.2.1 is a packaging-only follow-up and is the recommended version.
+
 ## Packages
 
 | Package                       | Targets                     | Purpose                                                                                                                |
@@ -52,7 +54,7 @@ See [CHANGELOG.md](CHANGELOG.md) for details.
 | `CliffFormat.I18n.Generators` | `netstandard2.0` (analyzer) | Roslyn generator for typed keys or RESX accessors, plus an analyzer for unknown keys.                                  |
 | `CliffFormat.MSBuild`         | `netstandard2.0`            | MSBuild task that generates RESX files during Visual Studio or `dotnet` builds.                                        |
 
-All packages share version 1.2.0. The core package parses and validates
+All packages share version 1.2.1. The core package parses and validates
 the conformance fixtures, applies the tolerant repairs of Appendix C, serializes
 the valid fixtures, and checks width, style, layout and project-level canonical
 ID collisions. The converters, translation-set validation, C#/JSON catalogs, the
@@ -268,7 +270,7 @@ To generate the files during a build, reference `CliffFormat.MSBuild` and
 declare the sources:
 
 ```xml
-<PackageReference Include="CliffFormat.MSBuild" Version="1.2.0" PrivateAssets="all" />
+<PackageReference Include="CliffFormat.MSBuild" Version="1.2.1" PrivateAssets="all" />
 
 <ItemGroup>
   <CliffResource Include="Localization/**/*.cliff" BaseName="Settings" />
