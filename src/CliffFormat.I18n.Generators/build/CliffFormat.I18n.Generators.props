@@ -1,16 +1,27 @@
 <Project>
 
-  <PropertyGroup>
-    <!-- Namespace and class name of the generated key catalog. -->
-    <CliffI18nNamespace Condition="'$(CliffI18nNamespace)' == ''">CliffFormat.Generated</CliffI18nNamespace>
-    <CliffI18nClassName Condition="'$(CliffI18nClassName)' == ''">CliffKeys</CliffI18nClassName>
-    <CliffI18nNestedClass Condition="'$(CliffI18nNestedClass)' == ''">true</CliffI18nNestedClass>
-  </PropertyGroup>
+    <PropertyGroup>
+        <!-- Namespace and class name of the generated key catalog. -->
+        <CliffI18nNamespace Condition="'$(CliffI18nNamespace)' == ''">CliffFormat.Generated</CliffI18nNamespace>
+        <CliffI18nClassName Condition="'$(CliffI18nClassName)' == ''">CliffKeys</CliffI18nClassName>
+        <CliffI18nNestedClass Condition="'$(CliffI18nNestedClass)' == ''">true</CliffI18nNestedClass>
+        <!-- keys: typed constants; resources: RESX-backed strongly typed accessors. -->
+        <CliffI18nAccessorStyle Condition="'$(CliffI18nAccessorStyle)' == ''">keys</CliffI18nAccessorStyle>
+        <CliffI18nResourceBaseName Condition="'$(CliffI18nResourceBaseName)' == ''"></CliffI18nResourceBaseName>
+        <CliffI18nCultureProperty Condition="'$(CliffI18nCultureProperty)' == ''">true</CliffI18nCultureProperty>
+        <CliffI18nResourceKeyConstants Condition="'$(CliffI18nResourceKeyConstants)' == ''">false</CliffI18nResourceKeyConstants>
+        <CliffI18nAccessibility Condition="'$(CliffI18nAccessibility)' == ''">public</CliffI18nAccessibility>
+    </PropertyGroup>
 
-  <ItemGroup>
-    <CompilerVisibleProperty Include="CliffI18nNamespace"/>
-    <CompilerVisibleProperty Include="CliffI18nClassName"/>
-    <CompilerVisibleProperty Include="CliffI18nNestedClass"/>
-  </ItemGroup>
+    <ItemGroup>
+        <CompilerVisibleProperty Include="CliffI18nNamespace"/>
+        <CompilerVisibleProperty Include="CliffI18nClassName"/>
+        <CompilerVisibleProperty Include="CliffI18nNestedClass"/>
+        <CompilerVisibleProperty Include="CliffI18nAccessorStyle"/>
+        <CompilerVisibleProperty Include="CliffI18nResourceBaseName"/>
+        <CompilerVisibleProperty Include="CliffI18nCultureProperty"/>
+        <CompilerVisibleProperty Include="CliffI18nResourceKeyConstants"/>
+        <CompilerVisibleProperty Include="CliffI18nAccessibility"/>
+    </ItemGroup>
 
 </Project>

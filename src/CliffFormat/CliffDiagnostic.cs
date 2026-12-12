@@ -35,6 +35,11 @@ public sealed record CliffDiagnostic(
     /// <summary>
     ///     Creates an informational diagnostic.
     /// </summary>
+    /// <param name="code">A stable code from <see cref="CliffDiagnosticCodes" />.</param>
+    /// <param name="message">The human-readable message.</param>
+    /// <param name="line">The one-based source line, when known.</param>
+    /// <param name="column">The one-based source column, when known.</param>
+    /// <returns>The diagnostic.</returns>
     public static CliffDiagnostic Info(string code, string message, int? line = null, int? column = null)
     {
         return new CliffDiagnostic(CliffSeverity.Info, code, message, line, column);
@@ -43,6 +48,11 @@ public sealed record CliffDiagnostic(
     /// <summary>
     ///     Creates a warning diagnostic.
     /// </summary>
+    /// <param name="code">A stable code from <see cref="CliffDiagnosticCodes" />.</param>
+    /// <param name="message">The human-readable message.</param>
+    /// <param name="line">The one-based source line, when known.</param>
+    /// <param name="column">The one-based source column, when known.</param>
+    /// <returns>The diagnostic.</returns>
     public static CliffDiagnostic Warning(string code, string message, int? line = null, int? column = null)
     {
         return new CliffDiagnostic(CliffSeverity.Warning, code, message, line, column);
@@ -51,6 +61,11 @@ public sealed record CliffDiagnostic(
     /// <summary>
     ///     Creates an error diagnostic.
     /// </summary>
+    /// <param name="code">A stable code from <see cref="CliffDiagnosticCodes" />.</param>
+    /// <param name="message">The human-readable message.</param>
+    /// <param name="line">The one-based source line, when known.</param>
+    /// <param name="column">The one-based source column, when known.</param>
+    /// <returns>The diagnostic.</returns>
     public static CliffDiagnostic Error(string code, string message, int? line = null, int? column = null)
     {
         return new CliffDiagnostic(CliffSeverity.Error, code, message, line, column);

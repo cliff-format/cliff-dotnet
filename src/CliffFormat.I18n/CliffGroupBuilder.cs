@@ -6,18 +6,17 @@ namespace CliffFormat.I18n;
 public sealed class CliffGroupBuilder
 {
     private readonly CliffCatalogBuilder _catalog;
-    private readonly CliffGroup _group;
 
     internal CliffGroupBuilder(CliffCatalogBuilder catalog, CliffGroup group)
     {
         _catalog = catalog;
-        _group = group;
+        Group = group;
     }
 
     /// <summary>
     ///     Gets the group being built.
     /// </summary>
-    public CliffGroup Group => _group;
+    public CliffGroup Group { get; }
 
     /// <summary>
     ///     Sets the inherited entry type.
@@ -25,7 +24,7 @@ public sealed class CliffGroupBuilder
     /// <param name="type">A CLIFF type tag.</param>
     public CliffGroupBuilder Type(string? type)
     {
-        _group.Type = type;
+        Group.Type = type;
         return this;
     }
 
@@ -35,9 +34,14 @@ public sealed class CliffGroupBuilder
     /// <param name="emotions">The emotion tags.</param>
     public CliffGroupBuilder Emotion(params string[] emotions)
     {
+        if (emotions is null)
+        {
+            throw new ArgumentNullException(nameof(emotions));
+        }
+
         foreach (string emotion in emotions)
         {
-            _group.Emotions.Add(emotion);
+            Group.Emotions.Add(emotion);
         }
 
         return this;
@@ -49,7 +53,7 @@ public sealed class CliffGroupBuilder
     /// <param name="context">The context text.</param>
     public CliffGroupBuilder Context(string? context)
     {
-        _group.Context = context;
+        Group.Context = context;
         return this;
     }
 
@@ -59,7 +63,7 @@ public sealed class CliffGroupBuilder
     /// <param name="cells">The maximum width in cells.</param>
     public CliffGroupBuilder MaxWidth(int? cells)
     {
-        _group.MaxWidth = cells;
+        Group.MaxWidth = cells;
         return this;
     }
 
@@ -70,12 +74,22 @@ public sealed class CliffGroupBuilder
     /// <param name="value">The extension value.</param>
     public CliffGroupBuilder Extension(string name, string value)
     {
+        if (name is null)
+        {
+            throw new ArgumentNullException(nameof(name));
+        }
+
+        if (value is null)
+        {
+            throw new ArgumentNullException(nameof(value));
+        }
+
         if (!name.StartsWith("x-", StringComparison.Ordinal))
         {
             throw new ArgumentException($"Extension name '{name}' must start with 'x-'.", nameof(name));
         }
 
-        _group.Extensions[name] = value;
+        Group.Extensions[name] = value;
         return this;
     }
 
@@ -85,16 +99,22 @@ public sealed class CliffGroupBuilder
     /// <param name="id">The entry ID.</param>
     public CliffEntryBuilder Entry(string id)
     {
+        if (id is null)
+        {
+            throw new ArgumentNullException(nameof(id));
+        }
+
         if (!CliffIdentifier.IsValidName(id))
         {
             throw new ArgumentException($"'{id}' is not a valid CLIFF entry ID.", nameof(id));
         }
 
-        CliffEntry? existing = _group.Entries.FirstOrDefault(entry => string.Equals(entry.Id, id, StringComparison.Ordinal));
+        CliffEntry? existing =
+            Group.Entries.FirstOrDefault(entry => string.Equals(entry.Id, id, StringComparison.Ordinal));
         if (existing is null)
         {
             existing = new CliffEntry { Id = id };
-            _group.Entries.Add(existing);
+            Group.Entries.Add(existing);
         }
 
         return new CliffEntryBuilder(this, existing);

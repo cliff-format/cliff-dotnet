@@ -32,6 +32,9 @@ public static class IcuMessageFormat
         @"\{\s*\$([A-Za-z_][A-Za-z0-9_-]*)",
         RegexOptions.CultureInvariant);
 
+    private static readonly IReadOnlyDictionary<string, object?> EmptyParameters =
+        new Dictionary<string, object?>(StringComparer.Ordinal);
+
     /// <summary>
     ///     Detects the dialect of a message.
     /// </summary>
@@ -133,7 +136,7 @@ public static class IcuMessageFormat
             IcuDialect.Plain => message,
             IcuDialect.MessageFormat1 => Mf1Formatter.Format(message, values, culture),
             IcuDialect.MessageFormat2 => Mf2Formatter.Format(message, values, options),
-            _ => message,
+            _ => message
         };
     }
 
@@ -179,10 +182,7 @@ public static class IcuMessageFormat
             IcuDialect.Plain => [new MessagePart(MessagePartKind.Literal, message)],
             IcuDialect.MessageFormat1 => Mf1Formatter.FormatToParts(message, values, culture),
             IcuDialect.MessageFormat2 => Mf2Formatter.FormatToParts(message, values, options),
-            _ => [new MessagePart(MessagePartKind.Literal, message)],
+            _ => [new MessagePart(MessagePartKind.Literal, message)]
         };
     }
-
-    private static readonly IReadOnlyDictionary<string, object?> EmptyParameters =
-        new Dictionary<string, object?>(StringComparer.Ordinal);
 }

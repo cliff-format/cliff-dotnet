@@ -317,3 +317,7 @@ const CliffFormat.CliffDiagnosticCodes.UnsupportedFeature = "cliff.converter.uns
 const CliffFormat.CliffDiagnosticCodes.StatusConsistency = "cliff.entry.status" -> string!
 CliffFormat.CliffDiagnostic.Category.get -> string!
 CliffFormat.CliffFormatException.Category.get -> string?
+static CliffFormat.Cliff.LoadAll(System.Collections.Generic.IEnumerable<string!>! paths, CliffFormat.CliffParseOptions? options = null) -> System.Collections.Generic.IReadOnlyList<CliffFormat.CliffDocument!>!
+static CliffFormat.Cliff.LoadDirectory(string! directory, string! searchPattern = "*.cliff", System.IO.SearchOption searchOption = System.IO.SearchOption.AllDirectories, CliffFormat.CliffParseOptions? options = null) -> System.Collections.Generic.IReadOnlyList<CliffFormat.CliffDocument!>!
+static CliffFormat.CliffTranslationSet.Load(System.Collections.Generic.IEnumerable<string!>! paths) -> CliffFormat.CliffTranslationSet!
+static CliffFormat.CliffTranslationSet.LoadDirectory(string! directory, string! searchPattern = "*.cliff", System.IO.SearchOption searchOption = System.IO.SearchOption.AllDirectories) -> CliffFormat.CliffTranslationSet!

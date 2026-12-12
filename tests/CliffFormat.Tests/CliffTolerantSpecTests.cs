@@ -3,25 +3,25 @@ namespace CliffFormat.Tests;
 public sealed class CliffTolerantSpecTests
 {
     private const string BaseDocument = """
-        CLIFF 1.1
-        namespace: demo
-        clan: settings
-        source-language: en-US
-        target-language: zh-CN
+                                        CLIFF 1.1
+                                        namespace: demo
+                                        clan: settings
+                                        source-language: en-US
+                                        target-language: zh-CN
 
-        [video]
-        type: label
+                                        [video]
+                                        type: label
 
-        <fullscreen>
-        source: "Fullscreen"
-        target: "全屏"
-        status: final
-        """;
+                                        <fullscreen>
+                                        source: "Fullscreen"
+                                        target: "全屏"
+                                        status: final
+                                        """;
 
     [Fact]
     public void Tolerant_rejects_a_missing_version_line()
     {
-        var text = BaseDocument.Replace("CLIFF 1.1\n", string.Empty);
+        string text = BaseDocument.Replace("CLIFF 1.1\n", string.Empty);
 
         Assert.Throws<CliffFormatException>(() => Cliff.ParseTolerant(text));
     }
@@ -29,7 +29,7 @@ public sealed class CliffTolerantSpecTests
     [Fact]
     public void Tolerant_rejects_tag_case_folding()
     {
-        var text = BaseDocument.Replace("status: final", "status: Final");
+        string text = BaseDocument.Replace("status: final", "status: Final");
 
         Assert.Throws<CliffFormatException>(() => Cliff.ParseTolerant(text));
     }
@@ -37,7 +37,7 @@ public sealed class CliffTolerantSpecTests
     [Fact]
     public void Tolerant_rejects_a_nested_list()
     {
-        var text = BaseDocument.Replace("type: label", "type: label\nemotion: [[calm]]");
+        string text = BaseDocument.Replace("type: label", "type: label\nemotion: [[calm]]");
 
         Assert.Throws<CliffFormatException>(() => Cliff.ParseTolerant(text));
     }
@@ -45,7 +45,7 @@ public sealed class CliffTolerantSpecTests
     [Fact]
     public void Tolerant_rejects_a_missing_source()
     {
-        var text = BaseDocument.Replace("source: \"Fullscreen\"\n", string.Empty);
+        string text = BaseDocument.Replace("source: \"Fullscreen\"\n", string.Empty);
 
         Assert.Throws<CliffFormatException>(() => Cliff.ParseTolerant(text));
     }
@@ -53,8 +53,8 @@ public sealed class CliffTolerantSpecTests
     [Fact]
     public void Tolerant_normalizes_a_header_name()
     {
-        var text = BaseDocument.Replace("namespace: demo", "namespace: My Namespace");
-        var document = Cliff.ParseTolerant(text);
+        string text = BaseDocument.Replace("namespace: demo", "namespace: My Namespace");
+        CliffDocument document = Cliff.ParseTolerant(text);
 
         Assert.Equal("My-Namespace", document.Header.Namespace);
         Assert.Contains(document.Repairs, repair => repair.Category == "name-normalized");
@@ -63,21 +63,21 @@ public sealed class CliffTolerantSpecTests
     [Fact]
     public void Tolerant_rejects_a_repeated_extension_field()
     {
-        var text = BaseDocument.Replace("type: label", "type: label\nx-note: \"one\"\nx-note: \"two\"");
+        string text = BaseDocument.Replace("type: label", "type: label\nx-note: \"one\"\nx-note: \"two\"");
 
-        var exception = Assert.Throws<CliffFormatException>(() => Cliff.ParseTolerant(text));
+        CliffFormatException exception = Assert.Throws<CliffFormatException>(() => Cliff.ParseTolerant(text));
         Assert.Equal(CliffDiagnosticCodes.DuplicateField, exception.Code);
     }
 
     [Fact]
     public void Tolerant_can_reject_instead_of_disambiguating_collisions()
     {
-        var text = BaseDocument.Replace("<fullscreen>", "<fullscreen>\n\n<fullscreen>");
+        string text = BaseDocument.Replace("<fullscreen>", "<fullscreen>\n\n<fullscreen>");
 
-        var exception = Assert.Throws<CliffFormatException>(() =>
+        CliffFormatException exception = Assert.Throws<CliffFormatException>(() =>
             Cliff.ParseTolerant(text, new CliffParseOptions
             {
-                CollisionBehavior = CliffCollisionBehavior.Reject,
+                CollisionBehavior = CliffCollisionBehavior.Reject
             }));
         Assert.Contains("Duplicate identifier", exception.Message, StringComparison.Ordinal);
     }
@@ -85,11 +85,11 @@ public sealed class CliffTolerantSpecTests
     [Fact]
     public void Tolerant_validation_error_carries_the_repairs_already_applied()
     {
-        var text = BaseDocument
+        string text = BaseDocument
             .Replace("CLIFF 1.1", "cliff 1.1.0")
             .Replace("source: \"Fullscreen\"\n", string.Empty);
 
-        var exception = Assert.Throws<CliffFormatException>(() => Cliff.ParseTolerant(text));
+        CliffFormatException exception = Assert.Throws<CliffFormatException>(() => Cliff.ParseTolerant(text));
 
         Assert.Contains(exception.Repairs, repair => repair.Category == "version");
     }
@@ -97,11 +97,11 @@ public sealed class CliffTolerantSpecTests
     [Fact]
     public void Tolerant_parser_error_carries_the_repairs_already_applied()
     {
-        var text = BaseDocument
+        string text = BaseDocument
             .Replace("CLIFF 1.1", "cliff 1.1.0")
             .Replace("clan: settings", "clan: settings\nunknown: value");
 
-        var exception = Assert.Throws<CliffFormatException>(() => Cliff.ParseTolerant(text));
+        CliffFormatException exception = Assert.Throws<CliffFormatException>(() => Cliff.ParseTolerant(text));
 
         Assert.Contains(exception.Repairs, repair => repair.Category == "version");
     }

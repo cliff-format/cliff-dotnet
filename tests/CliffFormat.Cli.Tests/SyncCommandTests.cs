@@ -4,11 +4,110 @@ namespace CliffFormat.Cli.Tests;
 
 public sealed class SyncCommandTests : IDisposable
 {
-    private readonly TextWriter originalOutput = Console.Out;
-    private readonly TextWriter originalError = Console.Error;
-    private readonly StringWriter output = new();
-    private readonly StringWriter error = new();
+    private const string Declaration = """
+                                       using CliffFormat.Authoring;
+
+                                       namespace Demo;
+
+                                       [CliffCatalog("rider-test", "strings")]
+                                       internal static class Strings
+                                       {
+                                           /// <summary>Shown when a required dependency mod is missing.</summary>
+                                           [CliffGroup(Type = "sentence")]
+                                           internal static class Notices
+                                           {
+                                               [CliffMessage(MaxWidth = 80)]
+                                               public const string MissingDependency = "Missing required dependency:\n{0}\nRestart.";
+                                           }
+                                       }
+                                       """;
+
+    private const string HeaderDeclaration = """
+                                             using CliffFormat.Authoring;
+
+                                             [CliffCatalog(
+                                                 "rider-test",
+                                                 "strings",
+                                                 Title = "Demo strings",
+                                                 Info = "Strings shown by the demo mod.",
+                                                 Standard = "Keep UI labels short.",
+                                                 Dependencies = ["terms.cliff"])]
+                                             internal static class Strings
+                                             {
+                                                 internal static class Notices
+                                                 {
+                                                     [CliffMessage]
+                                                     public const string MissingDependency = "Missing required dependency.";
+                                                 }
+                                             }
+                                             """;
+
+    private const string TwoMessages = """
+                                       using CliffFormat.Authoring;
+
+                                       [CliffCatalog("rider-test", "strings")]
+                                       internal static class Strings
+                                       {
+                                           internal static class Notices
+                                           {
+                                               public const string MissingDependency = "Missing required dependency.";
+
+                                               [CliffMessage]
+                                               public const string Second = "Second.";
+
+                                               public const string Unrelated = "Not a CLIFF message.";
+                                           }
+                                       }
+                                       """;
+
+    private const string NestedDeclaration = """
+                                             using CliffFormat.Authoring;
+
+                                             [CliffCatalog("rider-test", "strings")]
+                                             internal static class Strings
+                                             {
+                                                 [CliffGroup(Type = "label")]
+                                                 internal static class Video
+                                                 {
+                                                     internal static class Advanced
+                                                     {
+                                                         [CliffMessage]
+                                                         public const string Title = "Title";
+                                                     }
+                                                 }
+                                             }
+                                             """;
+
+    private const string InvalidDeclaration = """
+                                              using CliffFormat.Authoring;
+
+                                              [CliffCatalog("rider-test", "strings")]
+                                              internal static class Strings
+                                              {
+                                                  internal static class Notices
+                                                  {
+                                                      [CliffMessage]
+                                                      public static readonly string MissingDependency = "Missing required dependency.";
+                                                  }
+                                              }
+                                              """;
+
+    private const string DirectDeclaration = """
+                                             using CliffFormat.Authoring;
+
+                                             [CliffCatalog("rider-test", "strings")]
+                                             internal static class Strings
+                                             {
+                                                 [CliffMessage]
+                                                 public const string MissingDependency = "Missing required dependency.";
+                                             }
+                                             """;
+
     private readonly string directory;
+    private readonly StringWriter error = new();
+    private readonly TextWriter originalError = Console.Error;
+    private readonly TextWriter originalOutput = Console.Out;
+    private readonly StringWriter output = new();
 
     public SyncCommandTests()
     {
@@ -18,13 +117,17 @@ public sealed class SyncCommandTests : IDisposable
         Console.SetError(error);
     }
 
+    private string RootPath => Path.Combine(directory, "Localization");
+
+    private string OutputPath => Path.Combine(directory, "Strings.g.cs");
+
     public void Dispose()
     {
         Console.SetOut(originalOutput);
         Console.SetError(originalError);
         try
         {
-            Directory.Delete(directory, recursive: true);
+            Directory.Delete(directory, true);
         }
         catch (IOException)
         {
@@ -134,6 +237,27 @@ public sealed class SyncCommandTests : IDisposable
     }
 
     [Fact]
+    public void Sync_writes_and_updates_header_metadata()
+    {
+        WriteSource(HeaderDeclaration);
+
+        Assert.Equal(0, RunSync("--target-language", "zh-CN"));
+
+        string source = ReadCliff("en-US");
+        Assert.Contains("title: \"Demo strings\"", source, StringComparison.Ordinal);
+        Assert.Contains("info: \"Strings shown by the demo mod.\"", source, StringComparison.Ordinal);
+        Assert.Contains("standard: \"Keep UI labels short.\"", source, StringComparison.Ordinal);
+        Assert.Contains("dependency: [\"terms.cliff\"]", source, StringComparison.Ordinal);
+
+        WriteSource(HeaderDeclaration.Replace(
+            "Title = \"Demo strings\",",
+            string.Empty,
+            StringComparison.Ordinal));
+        Assert.Equal(0, RunSync("--target-language", "zh-CN"));
+        Assert.DoesNotContain("title:", ReadCliff("en-US"), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Sync_keeps_entries_that_are_no_longer_declared_unless_pruned()
     {
         WriteSource(TwoMessages);
@@ -187,16 +311,16 @@ public sealed class SyncCommandTests : IDisposable
     public void Sync_reports_a_catalog_without_messages()
     {
         WriteSource("""
-            using CliffFormat.Authoring;
+                    using CliffFormat.Authoring;
 
-            [CliffCatalog("rider-test", "strings")]
-            internal static class Strings
-            {
-                internal static class Empty
-                {
-                }
-            }
-            """);
+                    [CliffCatalog("rider-test", "strings")]
+                    internal static class Strings
+                    {
+                        internal static class Empty
+                        {
+                        }
+                    }
+                    """);
 
         Assert.Equal(1, RunSync("--target-language", "zh-CN"));
         Assert.Contains("declares no messages", error.ToString(), StringComparison.Ordinal);
@@ -232,10 +356,6 @@ public sealed class SyncCommandTests : IDisposable
         return Run(all.ToArray());
     }
 
-    private string RootPath => Path.Combine(directory, "Localization");
-
-    private string OutputPath => Path.Combine(directory, "Strings.g.cs");
-
     private void WriteSource(string text)
     {
         File.WriteAllText(
@@ -248,83 +368,4 @@ public sealed class SyncCommandTests : IDisposable
     {
         return File.ReadAllText(Path.Combine(directory, "Localization", language, "strings.cliff"));
     }
-
-    private const string Declaration = """
-        using CliffFormat.Authoring;
-
-        namespace Demo;
-
-        [CliffCatalog("rider-test", "strings")]
-        internal static class Strings
-        {
-            /// <summary>Shown when a required dependency mod is missing.</summary>
-            [CliffGroup(Type = "sentence")]
-            internal static class Notices
-            {
-                [CliffMessage(MaxWidth = 80)]
-                public const string MissingDependency = "Missing required dependency:\n{0}\nRestart.";
-            }
-        }
-        """;
-
-    private const string TwoMessages = """
-        using CliffFormat.Authoring;
-
-        [CliffCatalog("rider-test", "strings")]
-        internal static class Strings
-        {
-            internal static class Notices
-            {
-                public const string MissingDependency = "Missing required dependency.";
-
-                [CliffMessage]
-                public const string Second = "Second.";
-
-                public const string Unrelated = "Not a CLIFF message.";
-            }
-        }
-        """;
-
-    private const string NestedDeclaration = """
-        using CliffFormat.Authoring;
-
-        [CliffCatalog("rider-test", "strings")]
-        internal static class Strings
-        {
-            [CliffGroup(Type = "label")]
-            internal static class Video
-            {
-                internal static class Advanced
-                {
-                    [CliffMessage]
-                    public const string Title = "Title";
-                }
-            }
-        }
-        """;
-
-    private const string InvalidDeclaration = """
-        using CliffFormat.Authoring;
-
-        [CliffCatalog("rider-test", "strings")]
-        internal static class Strings
-        {
-            internal static class Notices
-            {
-                [CliffMessage]
-                public static readonly string MissingDependency = "Missing required dependency.";
-            }
-        }
-        """;
-
-    private const string DirectDeclaration = """
-        using CliffFormat.Authoring;
-
-        [CliffCatalog("rider-test", "strings")]
-        internal static class Strings
-        {
-            [CliffMessage]
-            public const string MissingDependency = "Missing required dependency.";
-        }
-        """;
 }

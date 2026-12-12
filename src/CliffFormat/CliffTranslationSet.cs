@@ -43,6 +43,8 @@ public sealed class CliffTranslationSet
     ///     Builds a translation set and reports key, source, culture and placeholder
     ///     mismatches.
     /// </summary>
+    /// <param name="documents">The documents that form one translation set.</param>
+    /// <returns>The merged units, cultures and cross-document diagnostics.</returns>
     public static CliffTranslationSet Create(IEnumerable<CliffDocument> documents)
     {
         Guard.NotNull(documents, nameof(documents));
@@ -80,15 +82,16 @@ public sealed class CliffTranslationSet
                         {
                             diagnostics.Add(CliffDiagnostic.Error(
                                 CliffDiagnosticCodes.TranslationSet,
-                                $"Source text for '{canonical}' differs between documents.",
+                                $"Source text for '{canonical}' differs in '{document.Path ?? "(in-memory)"}'.",
                                 entry.Line));
                         }
 
-                        if (!string.Equals(unit.SourceLanguage, header.SourceLanguage, StringComparison.OrdinalIgnoreCase))
+                        if (!string.Equals(unit.SourceLanguage, header.SourceLanguage,
+                                StringComparison.OrdinalIgnoreCase))
                         {
                             diagnostics.Add(CliffDiagnostic.Error(
                                 CliffDiagnosticCodes.TranslationSet,
-                                $"Source language for '{canonical}' differs between documents.",
+                                $"Source language for '{canonical}' differs in '{document.Path ?? "(in-memory)"}'.",
                                 entry.Line));
                         }
                     }
@@ -107,7 +110,7 @@ public sealed class CliffTranslationSet
                     {
                         diagnostics.Add(CliffDiagnostic.Error(
                             CliffDiagnosticCodes.TranslationSet,
-                            $"Target language '{targetLanguage}' appears more than once for '{canonical}'.",
+                            $"Target language '{targetLanguage}' appears more than once for '{canonical}' in '{document.Path ?? "(in-memory)"}'.",
                             entry.Line));
                     }
                     else if (entry.Target is not null)
@@ -161,9 +164,16 @@ public sealed class CliffTranslationSet
                 HashSet<string> targetPlaceholders = CliffPlaceholders.Extract(target.Value);
                 if (!sourcePlaceholders.SetEquals(targetPlaceholders))
                 {
+                    string? path = documentInfos
+                        .FirstOrDefault(info =>
+                            string.Equals(info.Namespace, unit.Namespace, StringComparison.Ordinal) &&
+                            string.Equals(info.Clan, unit.Clan, StringComparison.Ordinal) &&
+                            string.Equals(info.TargetLanguage, target.Key, StringComparison.OrdinalIgnoreCase))
+                        ?.Path;
                     diagnostics.Add(CliffDiagnostic.Error(
                         CliffDiagnosticCodes.TranslationSet,
-                        $"Placeholders for '{unit.CanonicalId}' differ in '{target.Key}'."));
+                        $"Placeholders for '{unit.CanonicalId}' differ in '{target.Key}'" +
+                        (string.IsNullOrEmpty(path) ? "." : $" ({path}).")));
                 }
             }
 
@@ -183,6 +193,32 @@ public sealed class CliffTranslationSet
         }
 
         return new CliffTranslationSet(list, unitList, cultures, diagnostics);
+    }
+
+    /// <summary>
+    ///     Loads CLIFF files and builds their translation set.
+    /// </summary>
+    /// <param name="paths">The file paths.</param>
+    /// <returns>The translation set and its diagnostics.</returns>
+    public static CliffTranslationSet Load(IEnumerable<string> paths)
+    {
+        return Create(Cliff.LoadAll(paths));
+    }
+
+    /// <summary>
+    ///     Loads every matching CLIFF file under a directory and builds their
+    ///     translation set.
+    /// </summary>
+    /// <param name="directory">The root directory.</param>
+    /// <param name="searchPattern">The file pattern. The default is <c>*.cliff</c>.</param>
+    /// <param name="searchOption">Whether to search subdirectories.</param>
+    /// <returns>The translation set and its diagnostics.</returns>
+    public static CliffTranslationSet LoadDirectory(
+        string directory,
+        string searchPattern = "*.cliff",
+        SearchOption searchOption = SearchOption.AllDirectories)
+    {
+        return Create(Cliff.LoadDirectory(directory, searchPattern, searchOption));
     }
 
     private sealed class UnitBuilder(

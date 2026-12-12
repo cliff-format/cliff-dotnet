@@ -4,7 +4,7 @@ namespace CliffFormat.Authoring;
 ///     Overrides the group metadata derived from a nested class name and its
 ///     XML documentation.
 /// </summary>
-[AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = false)]
+[AttributeUsage(AttributeTargets.Class, Inherited = false)]
 public sealed class CliffGroupAttribute : Attribute
 {
     /// <summary>

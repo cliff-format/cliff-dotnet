@@ -4,6 +4,63 @@ All notable changes to `cliff-dotnet` are recorded here. Each version lists the 
 changed behaviour, the packaging and documentation work around them, and the notes that matter
 to people building against the library.
 
+## 1.2.0 — 2026-12-12
+
+This release focuses on the code-first authoring to CLIFF to RESX to satellite
+assembly path, plus public API documentation and design-rule enforcement.
+
+### New Features
+
+- `CliffFormat.MSBuild` now treats every `CliffResource` item that shares a
+  `BaseName` as one translation set. The neutral RESX comes from the
+  source-language document, each target RESX from its own document, and
+  cross-language errors stop the build. This removes item-order dependence and
+  repeated neutral writes.
+- `CliffResxLogicalNamePrefix` keeps the manifest resource name stable when the
+  generated `.resx` files live in `obj`; `CliffResxRemoveStale` optionally
+  removes RESX files that the current build did not generate.
+- `CliffFormat.I18n.Generators` can emit `ResourceManager` accessors
+  (`CliffI18nAccessorStyle=resources`) with a shared `CultureInfo`, nested
+  group classes and one property per entry. The default remains typed key
+  constants.
+- `[CliffCatalog]` accepts `Title`, `Info`, `Standard` and `Dependencies`; `sync`
+  writes them to every language document and clears values that the
+  declaration no longer sets. `CliffCatalogFile.Merge` preserves incoming
+  header metadata.
+- `Cliff.LoadAll`, `Cliff.LoadDirectory`, `CliffTranslationSet.Load` and
+  `CliffTranslationSet.LoadDirectory` load a translation project in one call.
+- `CliffCatalogSetBuilder.Targets`, `Entry(group, id, source)` and
+  `Entry(group, id, configure)` reduce per-entry boilerplate.
+- `ResxExportOptions.Role` selects the neutral file, the target file or both,
+  so a build can write each culture exactly once.
+
+### Changes
+
+- `CliffMessageAttribute.Reviewer` is obsolete and `sync` no longer copies it:
+  reviewer is translation data and belongs in the CLIFF document.
+- The MSBuild task validates the whole base-name set, including missing keys,
+  source drift and placeholder differences, before it writes any RESX.
+  `CliffResxRemoveStale` defaults to `false` because an output directory may
+  also contain hand-written resources.
+- Public builder methods now reject null arguments with `ArgumentNullException`.
+- XML documentation is enforced for every shipped public API (`CS1591` is no
+  longer suppressed globally; test projects suppress it). The generator and
+  analyzer types, and the converter interface members, now have complete tags.
+- Added the parameterless `CliffI18nException` constructor. Specialized I18n
+  exceptions keep their required-state constructors and justify the exception
+  with `SuppressMessage`.
+- `.editorconfig` enables the actionable Framework Design Guidelines analyzers:
+  `CA1001`, `CA1002`, `CA1032`, `CA1040`, `CA1051`, `CA1062`, `CA1063`,
+  `CA1716`, `CA1720`, `CA1724`, `CA1815` and `CA1819`.
+- Removed the unused XLIFF 1.2 namespace field and the unused `required`-member
+  compatibility attributes.
+
+### Tests
+
+- Added tests for RESX roles, header metadata merging and clearing, resource
+  accessor generation, missing or ambiguous resource base names, load helpers
+  and builder conveniences.
+
 ## 1.1.0 — 2026-12-12
 
 ### New Features

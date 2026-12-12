@@ -220,7 +220,7 @@ internal static class SyncCommand
             return 0;
         }
 
-        CliffTranslationSet set = CliffTranslationSet.Create(generationDocuments);
+        var set = CliffTranslationSet.Create(generationDocuments);
         foreach (CliffDiagnostic diagnostic in set.Diagnostics)
         {
             Console.Error.WriteLine(diagnostic);
@@ -240,7 +240,7 @@ internal static class SyncCommand
             ClassName = className,
             Nested = true,
             GenerateConstants = false,
-            FileName = Path.GetFileName(path),
+            FileName = Path.GetFileName(path)
         });
 
         if (!dryRun)
@@ -278,6 +278,13 @@ internal static class SyncCommand
         document.Header.SourceLanguage = catalog.SourceLanguage ?? "en-US";
         document.Header.TargetLanguage = language;
         document.Header.VariantTag = "standard";
+        document.Header.Title = catalog.Title;
+        document.Header.Info = catalog.Info;
+        document.Header.Standard = catalog.Standard;
+        foreach (string dependency in catalog.Dependencies)
+        {
+            document.Header.Dependencies.Add(dependency);
+        }
 
         foreach (GroupDeclaration groupDeclaration in catalog.Groups)
         {
@@ -291,7 +298,7 @@ internal static class SyncCommand
                 Path = groupDeclaration.Path,
                 Type = groupDeclaration.Type ?? catalog.DefaultType ?? "sentence",
                 Context = groupDeclaration.Context,
-                MaxWidth = groupDeclaration.MaxWidth,
+                MaxWidth = groupDeclaration.MaxWidth
             };
             foreach (string emotion in groupDeclaration.Emotions)
             {
@@ -306,8 +313,7 @@ internal static class SyncCommand
                     Source = message.Source,
                     Type = message.Type,
                     Context = message.Context,
-                    MaxWidth = message.MaxWidth,
-                    Reviewer = message.Reviewer,
+                    MaxWidth = message.MaxWidth
                 };
                 foreach (string emotion in message.Emotions)
                 {
@@ -385,8 +391,8 @@ internal static class SyncCommand
             }
 
             IReadOnlyList<CliffDiagnostic> existingValidation = Cliff.Validate(existing);
-            foreach (CliffDiagnostic diagnostic in existingValidation.Where(
-                         diagnostic => diagnostic.Severity == CliffSeverity.Error))
+            foreach (CliffDiagnostic diagnostic in existingValidation.Where(diagnostic =>
+                         diagnostic.Severity == CliffSeverity.Error))
             {
                 Console.Error.WriteLine($"{path}: {diagnostic}");
             }
@@ -408,7 +414,7 @@ internal static class SyncCommand
                         AddNew = true,
                         UpdateSource = true,
                         OverwriteReviewed = false,
-                        Validate = false,
+                        Validate = false
                     });
             }
             catch (CliffI18nException exception)
@@ -423,6 +429,7 @@ internal static class SyncCommand
             kept = merge.Kept;
 
             ApplyDeclaredMetadata(result, incoming);
+            ApplyDeclaredHeader(result, incoming);
             if (prune)
             {
                 RemoveUndeclaredGroups(result, incoming);
@@ -439,8 +446,8 @@ internal static class SyncCommand
 
         ReconcileStatuses(result);
         IReadOnlyList<CliffDiagnostic> validation = Cliff.Validate(result);
-        foreach (CliffDiagnostic diagnostic in validation.Where(
-                     diagnostic => diagnostic.Severity == CliffSeverity.Error))
+        foreach (CliffDiagnostic diagnostic in
+                 validation.Where(diagnostic => diagnostic.Severity == CliffSeverity.Error))
         {
             Console.Error.WriteLine(diagnostic);
         }
@@ -541,6 +548,22 @@ internal static class SyncCommand
     }
 
     /// <summary>
+    ///     Makes header metadata follow the declaration, including clearing values
+    ///     that the declaration no longer sets.
+    /// </summary>
+    private static void ApplyDeclaredHeader(CliffDocument target, CliffDocument declared)
+    {
+        target.Header.Title = declared.Header.Title;
+        target.Header.Info = declared.Header.Info;
+        target.Header.Standard = declared.Header.Standard;
+        target.Header.Dependencies.Clear();
+        foreach (string dependency in declared.Header.Dependencies)
+        {
+            target.Header.Dependencies.Add(dependency);
+        }
+    }
+
+    /// <summary>
     ///     Derives <c>initial</c> and <c>translated</c> from target presence.
     ///     Reviewed and final states are left alone.
     /// </summary>
@@ -601,7 +624,7 @@ internal static class SyncCommand
                 Path = declaredGroup.Path,
                 Type = declaredGroup.Type,
                 Context = declaredGroup.Context,
-                MaxWidth = declaredGroup.MaxWidth,
+                MaxWidth = declaredGroup.MaxWidth
             };
             foreach (string emotion in declaredGroup.Emotions)
             {
@@ -621,7 +644,7 @@ internal static class SyncCommand
                     MaxWidth = mergedEntry?.MaxWidth ?? declaredEntry.MaxWidth,
                     Target = mergedEntry?.Target,
                     Status = mergedEntry?.Status,
-                    Reviewer = mergedEntry?.Reviewer,
+                    Reviewer = mergedEntry?.Reviewer
                 };
                 foreach (string emotion in declaredEntry.Emotions)
                 {

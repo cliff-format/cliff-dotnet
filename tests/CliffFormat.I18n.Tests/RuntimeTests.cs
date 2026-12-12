@@ -22,9 +22,12 @@ public sealed class RuntimeTests
         CliffI18n i18n = CreateRuntime();
         CliffScope scope = i18n.Scope("demo", "settings", "video");
 
-        Assert.Equal("demo.settings.video.resolution", i18n.Resolve("demo.settings.video.resolution", scope).CanonicalId);
-        Assert.Equal("demo.settings.video.resolution", i18n.Resolve("demo:settings.video.resolution", scope).CanonicalId);
-        Assert.Equal("demo.settings.video.resolution", i18n.Resolve("demo/settings/video/resolution", scope).CanonicalId);
+        Assert.Equal("demo.settings.video.resolution",
+            i18n.Resolve("demo.settings.video.resolution", scope).CanonicalId);
+        Assert.Equal("demo.settings.video.resolution",
+            i18n.Resolve("demo:settings.video.resolution", scope).CanonicalId);
+        Assert.Equal("demo.settings.video.resolution",
+            i18n.Resolve("demo/settings/video/resolution", scope).CanonicalId);
         Assert.Equal("demo.settings.video.resolution", i18n.Resolve("video.resolution", scope).CanonicalId);
         Assert.Equal("demo.settings.video.resolution", i18n.Resolve("resolution", scope).CanonicalId);
     }
@@ -45,8 +48,10 @@ public sealed class RuntimeTests
     [Fact]
     public void UsesFallbackLocaleBeforeSource()
     {
-        CliffDocument source = TestCatalog.Document("demo", "settings", "en-US", "en-US", new EntrySpec("video", "resolution", "Resolution"));
-        CliffDocument translated = TestCatalog.Document("demo", "settings", "en-US", "zh-CN", new EntrySpec("video", "resolution", "Resolution", "分辨率"));
+        CliffDocument source = TestCatalog.Document("demo", "settings", "en-US", "en-US",
+            new EntrySpec("video", "resolution", "Resolution"));
+        CliffDocument translated = TestCatalog.Document("demo", "settings", "en-US", "zh-CN",
+            new EntrySpec("video", "resolution", "Resolution", "分辨率"));
         var options = new CliffI18nOptions { Locale = "ja-JP", FallbackLocale = "zh-CN" };
         options.Resources.Add(source);
         options.Resources.Add(translated);
@@ -60,7 +65,8 @@ public sealed class RuntimeTests
     [Fact]
     public void AppliesMissingBehavior()
     {
-        CliffDocument document = TestCatalog.Document("demo", "settings", "en-US", "en-US", new EntrySpec("video", "resolution", "Resolution"));
+        CliffDocument document = TestCatalog.Document("demo", "settings", "en-US", "en-US",
+            new EntrySpec("video", "resolution", "Resolution"));
         var keyOptions = new CliffI18nOptions { Locale = "en-US", Missing = CliffMissingBehavior.Key };
         keyOptions.Resources.Add(document);
         Assert.Equal("missing", new CliffI18n(keyOptions).Scope("demo", "settings", "video")["missing"].Render());
@@ -106,12 +112,15 @@ public sealed class RuntimeTests
     [Fact]
     public void ReportsDuplicateCanonicalIdsForTheSameLocale()
     {
-        CliffDocument first = TestCatalog.Document("demo", "settings", "en-US", "zh-CN", new EntrySpec("video", "resolution", "Resolution", "分辨率"));
-        CliffDocument second = TestCatalog.Document("demo", "settings", "en-US", "zh-CN", new EntrySpec("video", "resolution", "Resolution", "分辨率2"));
+        CliffDocument first = TestCatalog.Document("demo", "settings", "en-US", "zh-CN",
+            new EntrySpec("video", "resolution", "Resolution", "分辨率"));
+        CliffDocument second = TestCatalog.Document("demo", "settings", "en-US", "zh-CN",
+            new EntrySpec("video", "resolution", "Resolution", "分辨率2"));
         CliffI18n i18n = TestCatalog.Runtime("zh-CN", first, second);
 
         Assert.Contains(i18n.Diagnostics(), diagnostic => diagnostic.Code == CliffI18nDiagnosticCodes.DuplicateEntry);
     }
+
     [Fact]
     public void UsesCustomIcuFunctionsAndBidiIsolation()
     {
@@ -119,14 +128,15 @@ public sealed class RuntimeTests
             "demo", "settings", "en-US", "en-US",
             new EntrySpec("chat", "greeting", "Hello {$name :upper}"));
 
-        IcuFunctionRegistry functions = IcuFunctionRegistry.CreateDefault();
-        functions.Register("upper", static (value, _, _) => (Convert.ToString(value) ?? string.Empty).ToUpperInvariant());
+        var functions = IcuFunctionRegistry.CreateDefault();
+        functions.Register("upper",
+            static (value, _, _) => (Convert.ToString(value) ?? string.Empty).ToUpperInvariant());
 
         var options = new CliffI18nOptions
         {
             Locale = "en-US",
             BidiIsolation = true,
-            IcuFunctions = functions,
+            IcuFunctions = functions
         };
         options.Resources.Add(document);
         var i18n = new CliffI18n(options);
@@ -140,10 +150,12 @@ public sealed class RuntimeTests
     [Fact]
     public void MatchesMessageFormat2OffsetSelectors()
     {
-        const string message = ".input {$count :number}\n.match {$count :offset add=1}\none {{next one}}\n* {{next many}}";
+        const string message =
+            ".input {$count :number}\n.match {$count :offset add=1}\none {{next one}}\n* {{next many}}";
         var parameters = new Dictionary<string, object?> { ["count"] = 0 };
-        Assert.Equal("next one", IcuMessageFormat.Format(message, parameters, "en-US"));
+        Assert.Equal("next one", IcuMessageFormat.Format(message, parameters));
     }
+
     [Fact]
     public void ReportsInvalidIcuAndReturnsTheRawText()
     {

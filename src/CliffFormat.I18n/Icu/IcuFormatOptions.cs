@@ -24,15 +24,6 @@ public sealed class IcuFormatOptions
     /// </summary>
     public IcuFunctionRegistry Functions { get; set; } = IcuFunctionRegistry.CreateDefault();
 
-    /// <summary>
-    ///     Creates options for a locale.
-    /// </summary>
-    /// <param name="locale">The BCP 47 language tag.</param>
-    public static IcuFormatOptions ForLocale(string locale)
-    {
-        return new IcuFormatOptions { Locale = locale };
-    }
-
     internal CultureInfo Culture
     {
         get
@@ -46,5 +37,14 @@ public sealed class IcuFormatOptions
                 throw new IcuFormatException("Unknown locale '" + Locale + "'.");
             }
         }
+    }
+
+    /// <summary>
+    ///     Creates options for a locale.
+    /// </summary>
+    /// <param name="locale">The BCP 47 language tag.</param>
+    public static IcuFormatOptions ForLocale(string locale)
+    {
+        return new IcuFormatOptions { Locale = locale };
     }
 }

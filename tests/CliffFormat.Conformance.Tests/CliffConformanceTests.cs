@@ -5,15 +5,15 @@ public sealed class CliffConformanceTests
     [Fact]
     public void Valid_fixtures_parse_and_validate_without_errors()
     {
-        if (!FixtureLocator.RequireOrSkip(out var root))
+        if (!FixtureLocator.RequireOrSkip(out string root))
         {
             return;
         }
 
-        foreach (var path in Directory.EnumerateFiles(Path.Combine(root, "valid"), "*.cliff"))
+        foreach (string path in Directory.EnumerateFiles(Path.Combine(root, "valid"), "*.cliff"))
         {
-            var document = Cliff.Load(path);
-            var errors = Cliff.Validate(document)
+            CliffDocument document = Cliff.Load(path);
+            CliffDiagnostic[] errors = Cliff.Validate(document)
                 .Where(diagnostic => diagnostic.Severity == CliffSeverity.Error)
                 .ToArray();
 
@@ -26,17 +26,17 @@ public sealed class CliffConformanceTests
     [Fact]
     public void Valid_fixtures_round_trip_through_serialization()
     {
-        if (!FixtureLocator.RequireOrSkip(out var root))
+        if (!FixtureLocator.RequireOrSkip(out string root))
         {
             return;
         }
 
-        foreach (var path in Directory.EnumerateFiles(Path.Combine(root, "valid"), "*.cliff"))
+        foreach (string path in Directory.EnumerateFiles(Path.Combine(root, "valid"), "*.cliff"))
         {
-            var document = Cliff.Load(path);
-            var serialized = Cliff.Serialize(document);
-            var reparsed = Cliff.Parse(serialized);
-            var errors = Cliff.Validate(reparsed)
+            CliffDocument document = Cliff.Load(path);
+            string serialized = Cliff.Serialize(document);
+            CliffDocument reparsed = Cliff.Parse(serialized);
+            CliffDiagnostic[] errors = Cliff.Validate(reparsed)
                 .Where(diagnostic => diagnostic.Severity == CliffSeverity.Error)
                 .ToArray();
 
@@ -49,18 +49,18 @@ public sealed class CliffConformanceTests
     [Fact]
     public void Layout_fixture_reports_a_warning_by_default_and_an_error_when_enabled()
     {
-        if (!FixtureLocator.RequireOrSkip(out var root))
+        if (!FixtureLocator.RequireOrSkip(out string root))
         {
             return;
         }
 
-        var document = Cliff.Load(Path.Combine(root, "layout", "filename-mismatch.zh-CN.cliff"));
-        var warning = Assert.Single(
+        CliffDocument document = Cliff.Load(Path.Combine(root, "layout", "filename-mismatch.zh-CN.cliff"));
+        CliffDiagnostic warning = Assert.Single(
             Cliff.Validate(document),
             diagnostic => diagnostic.Code == CliffDiagnosticCodes.LayoutMismatch);
         Assert.Equal(CliffSeverity.Warning, warning.Severity);
 
-        var error = Assert.Single(
+        CliffDiagnostic error = Assert.Single(
             Cliff.Validate(document, new CliffValidateOptions { CheckLayout = true }),
             diagnostic => diagnostic.Code == CliffDiagnosticCodes.LayoutMismatch);
         Assert.Equal(CliffSeverity.Error, error.Severity);
@@ -73,12 +73,12 @@ public sealed class CliffConformanceTests
     [InlineData("ja-JP/settings_bad.cliff", "file name 'settings_bad' does not match clan", 1)]
     public void Every_layout_fixture_reports_its_mismatch(string name, string message, int count)
     {
-        if (!FixtureLocator.RequireOrSkip(out var root))
+        if (!FixtureLocator.RequireOrSkip(out string root))
         {
             return;
         }
 
-        var document = Cliff.Load(Path.Combine(root, "layout", name));
+        CliffDocument document = Cliff.Load(Path.Combine(root, "layout", name));
         var warnings = Cliff.Validate(document)
             .Where(diagnostic => diagnostic.Code == CliffDiagnosticCodes.LayoutMismatch)
             .ToList();
@@ -97,15 +97,15 @@ public sealed class CliffConformanceTests
     [Fact]
     public void Style_fixtures_report_style_warnings_without_errors()
     {
-        if (!FixtureLocator.RequireOrSkip(out var root))
+        if (!FixtureLocator.RequireOrSkip(out string root))
         {
             return;
         }
 
-        foreach (var name in new[] { "identifier-shapes.zh-CN.cliff", "terminators.zh-CN.cliff" })
+        foreach (string name in new[] { "identifier-shapes.zh-CN.cliff", "terminators.zh-CN.cliff" })
         {
-            var document = Cliff.Load(Path.Combine(root, "style", name));
-            var diagnostics = Cliff.Validate(
+            CliffDocument document = Cliff.Load(Path.Combine(root, "style", name));
+            IReadOnlyList<CliffDiagnostic> diagnostics = Cliff.Validate(
                 document,
                 new CliffValidateOptions { CheckStyle = true });
 
@@ -118,17 +118,17 @@ public sealed class CliffConformanceTests
     [Fact]
     public void Invalid_fixtures_are_rejected()
     {
-        if (!FixtureLocator.RequireOrSkip(out var root))
+        if (!FixtureLocator.RequireOrSkip(out string root))
         {
             return;
         }
 
-        foreach (var path in Directory.EnumerateFiles(Path.Combine(root, "invalid"), "*.cliff"))
+        foreach (string path in Directory.EnumerateFiles(Path.Combine(root, "invalid"), "*.cliff"))
         {
-            var rejected = false;
+            bool rejected = false;
             try
             {
-                var document = Cliff.Load(path);
+                CliffDocument document = Cliff.Load(path);
                 rejected = Cliff.Validate(document)
                     .Any(diagnostic => diagnostic.Severity == CliffSeverity.Error);
             }
@@ -144,7 +144,7 @@ public sealed class CliffConformanceTests
     [Fact]
     public void Invalid_fixtures_report_the_intended_error_class()
     {
-        if (!FixtureLocator.RequireOrSkip(out var root))
+        if (!FixtureLocator.RequireOrSkip(out string root))
         {
             return;
         }
@@ -177,10 +177,10 @@ public sealed class CliffConformanceTests
             ["unclosed-string.zh-CN.cliff"] = CliffDiagnosticCodes.Syntax,
             ["unknown-entry-key.zh-CN.cliff"] = CliffDiagnosticCodes.UnknownField,
             ["unknown-escape.zh-CN.cliff"] = CliffDiagnosticCodes.InvalidString,
-            ["unknown-key.zh-CN.cliff"] = CliffDiagnosticCodes.UnknownField,
+            ["unknown-key.zh-CN.cliff"] = CliffDiagnosticCodes.UnknownField
         };
 
-        foreach (var path in Directory.EnumerateFiles(Path.Combine(root, "invalid"), "*.cliff"))
+        foreach (string path in Directory.EnumerateFiles(Path.Combine(root, "invalid"), "*.cliff"))
         {
             string name = Path.GetFileName(path);
             Assert.True(expected.ContainsKey(name), $"Unexpected invalid fixture '{name}'.");
@@ -190,7 +190,7 @@ public sealed class CliffConformanceTests
 
             try
             {
-                var document = Cliff.Load(path);
+                CliffDocument document = Cliff.Load(path);
                 var errors = Cliff.Validate(document)
                     .Where(diagnostic => diagnostic.Severity == CliffSeverity.Error)
                     .ToList();
@@ -215,15 +215,15 @@ public sealed class CliffConformanceTests
     [Fact]
     public void Specification_examples_validate_without_errors()
     {
-        if (!FixtureLocator.RequireOrSkipExamples(out var root))
+        if (!FixtureLocator.RequireOrSkipExamples(out string root))
         {
             return;
         }
 
-        foreach (var path in Directory.EnumerateFiles(root, "*.cliff", SearchOption.AllDirectories))
+        foreach (string path in Directory.EnumerateFiles(root, "*.cliff", SearchOption.AllDirectories))
         {
-            var document = Cliff.Load(path);
-            var errors = Cliff.Validate(document)
+            CliffDocument document = Cliff.Load(path);
+            CliffDiagnostic[] errors = Cliff.Validate(document)
                 .Where(diagnostic => diagnostic.Severity == CliffSeverity.Error)
                 .ToArray();
 
@@ -236,16 +236,16 @@ public sealed class CliffConformanceTests
     [Fact]
     public void Tolerant_mode_reproduces_the_strict_model_for_valid_fixtures()
     {
-        if (!FixtureLocator.RequireOrSkip(out var root))
+        if (!FixtureLocator.RequireOrSkip(out string root))
         {
             return;
         }
 
-        foreach (var path in Directory.EnumerateFiles(Path.Combine(root, "valid"), "*.cliff"))
+        foreach (string path in Directory.EnumerateFiles(Path.Combine(root, "valid"), "*.cliff"))
         {
-            var text = File.ReadAllText(path);
-            var strict = Cliff.Parse(text);
-            var tolerant = Cliff.ParseTolerant(text);
+            string text = File.ReadAllText(path);
+            CliffDocument strict = Cliff.Parse(text);
+            CliffDocument tolerant = Cliff.ParseTolerant(text);
 
             Assert.Equal(Cliff.Serialize(strict), Cliff.Serialize(tolerant));
             Assert.Empty(tolerant.Repairs);

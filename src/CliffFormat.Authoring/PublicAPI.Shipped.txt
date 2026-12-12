@@ -36,3 +36,11 @@ CliffFormat.Authoring.CliffMessageAttribute.Type.set -> void
 CliffFormat.Authoring.CliffNaming
 static CliffFormat.Authoring.CliffNaming.ToKebabCase(string! name) -> string!
 static CliffFormat.Authoring.CliffNaming.ToPascalCase(string! name) -> string!
+CliffFormat.Authoring.CliffCatalogAttribute.Dependencies.get -> string![]?
+CliffFormat.Authoring.CliffCatalogAttribute.Dependencies.set -> void
+CliffFormat.Authoring.CliffCatalogAttribute.Info.get -> string?
+CliffFormat.Authoring.CliffCatalogAttribute.Info.set -> void
+CliffFormat.Authoring.CliffCatalogAttribute.Standard.get -> string?
+CliffFormat.Authoring.CliffCatalogAttribute.Standard.set -> void
+CliffFormat.Authoring.CliffCatalogAttribute.Title.get -> string?
+CliffFormat.Authoring.CliffCatalogAttribute.Title.set -> void

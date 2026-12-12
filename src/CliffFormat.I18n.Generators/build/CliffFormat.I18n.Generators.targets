@@ -1,16 +1,19 @@
 <Project>
 
-  <PropertyGroup>
-    <CliffI18nDefaultTranslationPath Condition="'$(CliffI18nDefaultTranslationPath)' == ''">Localization/**/*.cliff</CliffI18nDefaultTranslationPath>
-  </PropertyGroup>
+    <PropertyGroup>
+        <CliffI18nDefaultTranslationPath Condition="'$(CliffI18nDefaultTranslationPath)' == ''">Localization/**/*.cliff</CliffI18nDefaultTranslationPath>
+        <!-- Match the manifest prefix used by CliffFormat.MSBuild when it is set. -->
+        <CliffI18nResourceBaseName Condition="'$(CliffI18nResourceBaseName)' == '' and '$(CliffI18nAccessorStyle)' == 'resources' and '$(CliffResxLogicalNamePrefix)' != ''">$(CliffResxLogicalNamePrefix).{clan}</CliffI18nResourceBaseName>
+        <CliffI18nResourceBaseName Condition="'$(CliffI18nResourceBaseName)' == '' and '$(CliffI18nAccessorStyle)' == 'resources' and '$(RootNamespace)' != ''">$(RootNamespace).Resources.{clan}</CliffI18nResourceBaseName>
+    </PropertyGroup>
 
-  <Target Name="CliffI18nAddAdditionalFiles" BeforeTargets="CoreCompile">
-    <ItemGroup Condition="'@(CliffTranslation)' == ''">
-      <CliffTranslation Include="$(MSBuildProjectDirectory)/$(CliffI18nDefaultTranslationPath)"/>
-    </ItemGroup>
-    <ItemGroup>
-      <AdditionalFiles Include="@(CliffTranslation)"/>
-    </ItemGroup>
-  </Target>
+    <Target Name="CliffI18nAddAdditionalFiles" BeforeTargets="CoreCompile">
+        <ItemGroup Condition="'@(CliffTranslation)' == ''">
+            <CliffTranslation Include="$(MSBuildProjectDirectory)/$(CliffI18nDefaultTranslationPath)"/>
+        </ItemGroup>
+        <ItemGroup>
+            <AdditionalFiles Include="@(CliffTranslation)"/>
+        </ItemGroup>
+    </Target>
 
 </Project>

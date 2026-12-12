@@ -11,7 +11,7 @@ internal enum IcuNumberStyle
     Currency,
     CurrencyMajor,
     Percent,
-    Unit,
+    Unit
 }
 
 internal static class IcuNumberFormatter
@@ -44,7 +44,7 @@ internal static class IcuNumberFormatter
         ["megabyte"] = "MB",
         ["gigabyte"] = "GB",
         ["terabyte"] = "TB",
-        ["percent"] = "%",
+        ["percent"] = "%"
     };
 
     public static string Format(
@@ -199,7 +199,8 @@ internal static class IcuNumberFormatter
             end = text.Length;
         }
 
-        string integer = text.Substring(signIndex, end - signIndex).Replace(culture.NumberFormat.NumberGroupSeparator, string.Empty);
+        string integer = text.Substring(signIndex, end - signIndex)
+            .Replace(culture.NumberFormat.NumberGroupSeparator, string.Empty);
         if (integer.Length >= minimumDigits)
         {
             return text;
@@ -272,7 +273,7 @@ internal static class IcuNumberFormatter
             13 => sign + digits + symbol,
             14 => "(" + symbol + " " + digits + ")",
             15 => "(" + digits + " " + symbol + ")",
-            _ => sign + symbol + digits,
+            _ => sign + symbol + digits
         };
     }
 
@@ -336,7 +337,7 @@ internal static class IcuNumberFormatter
         {
             "JPY" or "KRW" or "VND" or "CLP" or "ISK" => 0,
             "BHD" or "KWD" or "OMR" or "TND" => 3,
-            _ => 2,
+            _ => 2
         };
     }
 

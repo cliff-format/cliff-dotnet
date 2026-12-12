@@ -106,27 +106,32 @@ internal static class IcuBuiltInFunctions
         registry.Register("string", static (value, _, culture) => Convert.ToString(value, culture) ?? string.Empty);
         registry.Register(
             "number",
-            static (value, options, culture) => IcuNumberFormatter.Format(value, options, culture, IcuNumberStyle.Decimal),
-            static (value, culture) => [PluralRules.Select(culture.Name, Mf1Formatter.ToDecimal(value), ordinal: false)]);
+            static (value, options, culture) =>
+                IcuNumberFormatter.Format(value, options, culture, IcuNumberStyle.Decimal),
+            static (value, culture) => [PluralRules.Select(culture.Name, Mf1Formatter.ToDecimal(value), false)]);
         registry.Register(
             "integer",
-            static (value, options, culture) => IcuNumberFormatter.Format(value, options, culture, IcuNumberStyle.Integer),
-            static (value, culture) => [PluralRules.Select(culture.Name, Mf1Formatter.ToDecimal(value), ordinal: false)]);
+            static (value, options, culture) =>
+                IcuNumberFormatter.Format(value, options, culture, IcuNumberStyle.Integer),
+            static (value, culture) => [PluralRules.Select(culture.Name, Mf1Formatter.ToDecimal(value), false)]);
         registry.Register(
             "offset",
-            static (value, options, culture) => IcuNumberFormatter.Format(value, options, culture, IcuNumberStyle.Offset),
-            static (value, culture) => [PluralRules.Select(culture.Name, Mf1Formatter.ToDecimal(value), ordinal: false)]);
+            static (value, options, culture) =>
+                IcuNumberFormatter.Format(value, options, culture, IcuNumberStyle.Offset),
+            static (value, culture) => [PluralRules.Select(culture.Name, Mf1Formatter.ToDecimal(value), false)]);
         registry.Register(
             "currency",
-            static (value, options, culture) => IcuNumberFormatter.Format(value, options, culture, IcuNumberStyle.Currency));
+            static (value, options, culture) =>
+                IcuNumberFormatter.Format(value, options, culture, IcuNumberStyle.Currency));
         registry.Register(
             "percent",
-            static (value, options, culture) => IcuNumberFormatter.Format(value, options, culture, IcuNumberStyle.Percent),
-            static (value, culture) => [PluralRules.Select(culture.Name, Mf1Formatter.ToDecimal(value), ordinal: false)]);
+            static (value, options, culture) =>
+                IcuNumberFormatter.Format(value, options, culture, IcuNumberStyle.Percent),
+            static (value, culture) => [PluralRules.Select(culture.Name, Mf1Formatter.ToDecimal(value), false)]);
         registry.Register(
             "unit",
             static (value, options, culture) => IcuNumberFormatter.Format(value, options, culture, IcuNumberStyle.Unit),
-            static (value, culture) => [PluralRules.Select(culture.Name, Mf1Formatter.ToDecimal(value), ordinal: false)]);
+            static (value, culture) => [PluralRules.Select(culture.Name, Mf1Formatter.ToDecimal(value), false)]);
         registry.Register(
             "date",
             static (value, options, culture) => IcuDateFormatter.Format(value, options, culture, IcuDateStyle.Date),

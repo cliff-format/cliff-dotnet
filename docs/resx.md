@@ -37,6 +37,27 @@ Use `--base-name` to choose a name that matches the marker class used with
 `ResourcesPath = "Resources"`, generate `Resources/Settings.resx` and
 `Resources/Settings.zh-CN.resx`.
 
+## Roles
+
+A single export writes both sides by default. Set `ResxExportOptions.Role` to
+`Neutral` or `Target` when a build writes each culture once:
+
+```csharp
+ResxExporter.Export(sourceDocument, new ResxExportOptions
+{
+    Role = ResxExportRole.Neutral,
+});
+
+ResxExporter.Export(targetDocument, new ResxExportOptions
+{
+    Role = ResxExportRole.Target,
+});
+```
+
+`Target` produces no file when the document's target language equals its
+source language. The MSBuild task uses these roles to build one consistent
+neutral file and one file per target language.
+
 ## CLI
 
 ```bash

@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace CliffFormat.I18n;
 
 /// <summary>
@@ -5,6 +7,13 @@ namespace CliffFormat.I18n;
 /// </summary>
 public class CliffI18nException : Exception
 {
+    /// <summary>
+    ///     Initializes a new instance without a message.
+    /// </summary>
+    public CliffI18nException()
+    {
+    }
+
     /// <summary>
     ///     Initializes a new instance with a message.
     /// </summary>
@@ -28,6 +37,10 @@ public class CliffI18nException : Exception
 /// <summary>
 ///     Represents a missing catalog entry.
 /// </summary>
+[SuppressMessage(
+    "Design",
+    "CA1032:Implement standard exception constructors",
+    Justification = "An entry ID and locale are required for a useful exception.")]
 public sealed class CliffMissingEntryException : CliffI18nException
 {
     /// <summary>
@@ -38,6 +51,16 @@ public sealed class CliffMissingEntryException : CliffI18nException
     public CliffMissingEntryException(string entryId, string locale)
         : base($"Missing CLIFF entry '{entryId}' for locale '{locale}'.")
     {
+        if (entryId is null)
+        {
+            throw new ArgumentNullException(nameof(entryId));
+        }
+
+        if (locale is null)
+        {
+            throw new ArgumentNullException(nameof(locale));
+        }
+
         EntryId = entryId;
         Locale = locale;
     }
@@ -56,6 +79,10 @@ public sealed class CliffMissingEntryException : CliffI18nException
 /// <summary>
 ///     Represents an entry ID that matches more than one catalog entry.
 /// </summary>
+[SuppressMessage(
+    "Design",
+    "CA1032:Implement standard exception constructors",
+    Justification = "An entry ID and candidate list are required for a useful exception.")]
 public sealed class CliffAmbiguousEntryException : CliffI18nException
 {
     /// <summary>
@@ -66,6 +93,16 @@ public sealed class CliffAmbiguousEntryException : CliffI18nException
     public CliffAmbiguousEntryException(string entryId, IReadOnlyList<string> candidates)
         : base($"Entry ID '{entryId}' is ambiguous: {string.Join(", ", candidates)}.")
     {
+        if (entryId is null)
+        {
+            throw new ArgumentNullException(nameof(entryId));
+        }
+
+        if (candidates is null)
+        {
+            throw new ArgumentNullException(nameof(candidates));
+        }
+
         EntryId = entryId;
         Candidates = candidates;
     }

@@ -40,8 +40,10 @@ public static class CliffGlossaryMerger
 
         if (!string.Equals(existing.Header.Namespace, incoming.Header.Namespace, StringComparison.Ordinal) ||
             !string.Equals(existing.Header.Clan, incoming.Header.Clan, StringComparison.Ordinal) ||
-            !string.Equals(existing.Header.SourceLanguage, incoming.Header.SourceLanguage, StringComparison.OrdinalIgnoreCase) ||
-            !string.Equals(existing.Header.TargetLanguage, incoming.Header.TargetLanguage, StringComparison.OrdinalIgnoreCase))
+            !string.Equals(existing.Header.SourceLanguage, incoming.Header.SourceLanguage,
+                StringComparison.OrdinalIgnoreCase) ||
+            !string.Equals(existing.Header.TargetLanguage, incoming.Header.TargetLanguage,
+                StringComparison.OrdinalIgnoreCase))
         {
             throw new ArgumentException(
                 "Glossary headers must agree on namespace, clan, source language and target language.",
@@ -64,14 +66,14 @@ public static class CliffGlossaryMerger
         {
             if (!groups.TryGetValue(incomingGroup.Path, out CliffGroup? group))
             {
-                group = CloneGroup(incomingGroup, includeEntries: false);
+                group = CloneGroup(incomingGroup, false);
                 merged.Groups.Add(group);
                 groups.Add(group.Path, group);
             }
 
             foreach (CliffEntry incomingEntry in incomingGroup.Entries)
             {
-                if (!entries.TryGetValue(incomingEntry.Id, out var existingEntry))
+                if (!entries.TryGetValue(incomingEntry.Id, out (CliffGroup Group, CliffEntry Entry) existingEntry))
                 {
                     CliffEntry added = CloneEntry(incomingEntry);
                     group.Entries.Add(added);
@@ -194,8 +196,8 @@ public static class CliffGlossaryMerger
                (incoming.Context is not null && incoming.Context != target.Context) ||
                (incoming.MaxWidth is not null && incoming.MaxWidth != target.MaxWidth) ||
                (incoming.Reviewer is not null && incoming.Reviewer != target.Reviewer) ||
-               incoming.Emotions.Count > 0 && !incoming.Emotions.SequenceEqual(target.Emotions) ||
-               incoming.References.Count > 0 && !incoming.References.SequenceEqual(target.References) ||
+               (incoming.Emotions.Count > 0 && !incoming.Emotions.SequenceEqual(target.Emotions)) ||
+               (incoming.References.Count > 0 && !incoming.References.SequenceEqual(target.References)) ||
                incoming.Extensions.Any(extension =>
                    !target.Extensions.TryGetValue(extension.Key, out string? value) ||
                    value != extension.Value);
@@ -206,13 +208,13 @@ public static class CliffGlossaryMerger
         var clone = new CliffDocument
         {
             SpecVersion = source.SpecVersion,
-            Path = source.Path,
+            Path = source.Path
         };
 
         CopyHeader(source.Header, clone.Header);
         foreach (CliffGroup group in source.Groups)
         {
-            clone.Groups.Add(CloneGroup(group, includeEntries: true));
+            clone.Groups.Add(CloneGroup(group, true));
         }
 
         return clone;
@@ -253,7 +255,7 @@ public static class CliffGlossaryMerger
             Line = source.Line,
             Context = source.Context,
             Type = source.Type,
-            MaxWidth = source.MaxWidth,
+            MaxWidth = source.MaxWidth
         };
 
         foreach (string emotion in source.Emotions)
@@ -289,7 +291,7 @@ public static class CliffGlossaryMerger
             Status = source.Status,
             Context = source.Context,
             MaxWidth = source.MaxWidth,
-            Reviewer = source.Reviewer,
+            Reviewer = source.Reviewer
         };
 
         foreach (string emotion in source.Emotions)

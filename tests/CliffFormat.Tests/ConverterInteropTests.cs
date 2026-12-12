@@ -9,16 +9,16 @@ public sealed class ConverterInteropTests
         Namespace = "demo",
         Clan = "settings",
         SourceLanguage = "en-US",
-        TargetLanguage = "zh-CN",
+        TargetLanguage = "zh-CN"
     };
 
     [Fact]
     public void Xliff_21_from_a_cat_tool_is_imported()
     {
-        var result = new XliffResourceConverter().Read(Fixture("settings.xlf"), Options);
+        ResourceReadResult result = new XliffResourceConverter().Read(Fixture("settings.xlf"), Options);
 
         Assert.False(result.HasErrors);
-        var group = Assert.Single(result.Document.Groups);
+        CliffGroup group = Assert.Single(result.Document.Groups);
         Assert.Equal("video", group.Path);
         Assert.Equal(2, group.Entries.Count);
         Assert.Equal("全屏", group.Entries[0].Target);
@@ -28,13 +28,13 @@ public sealed class ConverterInteropTests
     [Fact]
     public void Gettext_po_from_a_standard_tool_is_imported()
     {
-        var result = new PoResourceConverter().Read(Fixture("settings.po"), Options);
+        ResourceReadResult result = new PoResourceConverter().Read(Fixture("settings.po"), Options);
 
         Assert.False(result.HasErrors);
         var entries = result.Document.Groups.SelectMany(group => group.Entries).ToList();
         Assert.Equal(3, entries.Count);
         Assert.Contains(entries, entry => entry.Target == "分辨率");
-        var untranslated = Assert.Single(entries, entry => entry.Target is null);
+        CliffEntry untranslated = Assert.Single(entries, entry => entry.Target is null);
         Assert.Equal("initial", untranslated.Status);
         AssertValid(result.Document);
     }
@@ -42,7 +42,7 @@ public sealed class ConverterInteropTests
     [Fact]
     public void Fluent_resource_from_a_standard_tool_is_imported()
     {
-        var result = new FluentResourceConverter().Read(Fixture("settings.ftl"), Options);
+        ResourceReadResult result = new FluentResourceConverter().Read(Fixture("settings.ftl"), Options);
 
         Assert.False(result.HasErrors);
         Assert.Equal(2, result.Document.Groups.SelectMany(group => group.Entries).Count());
@@ -55,7 +55,7 @@ public sealed class ConverterInteropTests
     [Fact]
     public void Android_aapt_resource_is_imported()
     {
-        var result = new AndroidResourceConverter().Read(Fixture("strings-android.xml"), Options);
+        ResourceReadResult result = new AndroidResourceConverter().Read(Fixture("strings-android.xml"), Options);
 
         Assert.False(result.HasErrors);
         Assert.Equal(2, result.Document.Groups.SelectMany(group => group.Entries).Count());
@@ -68,18 +68,20 @@ public sealed class ConverterInteropTests
     [Fact]
     public void Apple_strings_resource_is_imported()
     {
-        var result = new IosResourceConverter().Read(Fixture("Localizable.strings"), Options);
+        ResourceReadResult result = new IosResourceConverter().Read(Fixture("Localizable.strings"), Options);
 
         Assert.False(result.HasErrors);
-        var group = Assert.Single(result.Document.Groups);
+        CliffGroup group = Assert.Single(result.Document.Groups);
         Assert.Equal("video", group.Path);
         Assert.Equal(2, group.Entries.Count);
         Assert.Equal("分辨率", group.Entries[1].Target);
         AssertValid(result.Document);
     }
 
-    private static string Fixture(string name) =>
-        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Interop", name));
+    private static string Fixture(string name)
+    {
+        return File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Interop", name));
+    }
 
     private static void AssertValid(CliffDocument document)
     {

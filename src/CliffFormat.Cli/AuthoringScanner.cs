@@ -48,9 +48,9 @@ internal static class AuthoringScanner
             SyntaxTree tree = CSharpSyntaxTree.ParseText(
                 SourceText.From(text, Encoding.UTF8),
                 ParseOptions,
-                path: file);
-            foreach (Diagnostic diagnostic in tree.GetDiagnostics().Where(
-                         diagnostic => diagnostic.Severity == DiagnosticSeverity.Error))
+                file);
+            foreach (Diagnostic diagnostic in tree.GetDiagnostics()
+                         .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error))
             {
                 result.Diagnostics.Add(new ScanDiagnostic(
                     file,
@@ -68,8 +68,8 @@ internal static class AuthoringScanner
             }
         }
 
-        foreach (CatalogDeclaration catalog in result.Catalogs.Where(
-                     catalog => catalog.Groups.All(group => group.Messages.Count == 0)))
+        foreach (CatalogDeclaration catalog in result.Catalogs.Where(catalog =>
+                     catalog.Groups.All(group => group.Messages.Count == 0)))
         {
             result.Diagnostics.Add(new ScanDiagnostic(
                 catalog.File ?? "(unknown)",
@@ -140,7 +140,22 @@ internal static class AuthoringScanner
         }
 
         catalog.DefaultType ??= defaultType;
-        ReadMembers(declaration, file, catalog, parentPath: null, result);
+        catalog.Title ??= ReadString(attribute, "Title", result, file, attribute);
+        catalog.Info ??= ReadString(attribute, "Info", result, file, attribute);
+        catalog.Standard ??= ReadString(attribute, "Standard", result, file, attribute);
+        IReadOnlyList<string>? dependencies = ReadStringArray(attribute, "Dependencies", result, file, attribute);
+        if (dependencies is not null)
+        {
+            foreach (string dependency in dependencies)
+            {
+                if (!catalog.Dependencies.Contains(dependency))
+                {
+                    catalog.Dependencies.Add(dependency);
+                }
+            }
+        }
+
+        ReadMembers(declaration, file, catalog, null, result);
     }
 
     private static void ReadMembers(
@@ -252,7 +267,8 @@ internal static class AuthoringScanner
         }
 
         if (parentPath is null ||
-            catalog.Groups.FirstOrDefault(item => string.Equals(item.Path, parentPath, StringComparison.Ordinal)) is not { } parent)
+            catalog.Groups.FirstOrDefault(item => string.Equals(item.Path, parentPath, StringComparison.Ordinal)) is not
+            { } parent)
         {
             return;
         }
@@ -350,10 +366,9 @@ internal static class AuthoringScanner
                     Context = ReadString(attribute, "Context", result, file, attribute) ?? Summary(field),
                     MaxWidth = maxWidth,
                     Emotions = ReadStringArray(attribute, "Emotions", result, file, attribute)?.ToList() ?? [],
-                    Reviewer = ReadString(attribute, "Reviewer", result, file, attribute),
                     Reference = RelativePath(file),
                     File = file,
-                    Line = variable.Identifier.GetLocation().GetLineSpan().StartLinePosition.Line + 1,
+                    Line = variable.Identifier.GetLocation().GetLineSpan().StartLinePosition.Line + 1
                 });
             }
         }
@@ -491,6 +506,38 @@ internal static class AuthoringScanner
             return null;
         }
 
+        if (expression is CollectionExpressionSyntax collection)
+        {
+            var collectionValues = new List<string>();
+            foreach (CollectionElementSyntax element in collection.Elements)
+            {
+                if (element is not ExpressionElementSyntax item)
+                {
+                    AddError(
+                        result,
+                        file,
+                        location,
+                        $"'{SimpleName(attribute!.Name)}.{name}' does not support spread elements.");
+                    return null;
+                }
+
+                string? value = StringValue(item.Expression);
+                if (value is null)
+                {
+                    AddError(
+                        result,
+                        file,
+                        location,
+                        $"'{SimpleName(attribute!.Name)}.{name}' must contain string literals.");
+                    return null;
+                }
+
+                collectionValues.Add(value);
+            }
+
+            return collectionValues;
+        }
+
         InitializerExpressionSyntax? initializer = expression switch
         {
             ArrayCreationExpressionSyntax array => array.Initializer,
@@ -570,9 +617,9 @@ internal sealed class ScanResult
 
     public CatalogDeclaration GetOrAddCatalog(string @namespace, string clan)
     {
-        CatalogDeclaration? existing = Catalogs.FirstOrDefault(
-            catalog => string.Equals(catalog.Namespace, @namespace, StringComparison.Ordinal) &&
-                       string.Equals(catalog.Clan, clan, StringComparison.Ordinal));
+        CatalogDeclaration? existing = Catalogs.FirstOrDefault(catalog =>
+            string.Equals(catalog.Namespace, @namespace, StringComparison.Ordinal) &&
+            string.Equals(catalog.Clan, clan, StringComparison.Ordinal));
         if (existing is not null)
         {
             return existing;
@@ -612,12 +659,20 @@ internal sealed class CatalogDeclaration(string @namespace, string clan)
 
     public string? DefaultType { get; set; }
 
+    public string? Title { get; set; }
+
+    public string? Info { get; set; }
+
+    public string? Standard { get; set; }
+
+    public List<string> Dependencies { get; } = [];
+
     public List<GroupDeclaration> Groups { get; } = [];
 
     public GroupDeclaration GetOrAddGroup(string path)
     {
-        GroupDeclaration? existing = Groups.FirstOrDefault(
-            group => string.Equals(group.Path, path, StringComparison.Ordinal));
+        GroupDeclaration? existing =
+            Groups.FirstOrDefault(group => string.Equals(group.Path, path, StringComparison.Ordinal));
         if (existing is not null)
         {
             return existing;
@@ -661,8 +716,6 @@ internal sealed class MessageDeclaration
     public int? MaxWidth { get; init; }
 
     public List<string> Emotions { get; init; } = [];
-
-    public string? Reviewer { get; init; }
 
     public string Reference { get; init; } = string.Empty;
 }

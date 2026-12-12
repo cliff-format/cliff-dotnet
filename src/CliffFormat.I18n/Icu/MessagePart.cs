@@ -18,7 +18,7 @@ public enum MessagePartKind
     /// <summary>
     ///     A markup tag.
     /// </summary>
-    Markup = 2,
+    Markup = 2
 }
 
 /// <summary>

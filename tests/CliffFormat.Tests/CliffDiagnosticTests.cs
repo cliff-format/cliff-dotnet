@@ -40,12 +40,12 @@ public sealed class CliffDiagnosticTests
     [Fact]
     public void Exception_category_matches_the_diagnostic_category()
     {
-        var duplicate = Assert.Throws<CliffFormatException>(() => Cliff.Parse(
+        CliffFormatException duplicate = Assert.Throws<CliffFormatException>(() => Cliff.Parse(
             "CLIFF 1.1\nnamespace: demo\nclan: s\nsource-language: en-US\ntarget-language: zh-CN\n" +
             "[main]\n\n<a>\nsource: \"A\"\nsource: \"B\"\nstatus: initial\ntype: label\n"));
         Assert.Equal("semantic", duplicate.Category);
 
-        var name = Assert.Throws<CliffFormatException>(() => Cliff.Parse(
+        CliffFormatException name = Assert.Throws<CliffFormatException>(() => Cliff.Parse(
             "CLIFF 1.1\nnamespace: demo\nclan: s\nsource-language: en-US\ntarget-language: zh-CN\n" +
             "[main]\n\n<a.b>\nsource: \"A\"\nstatus: initial\ntype: label\n"));
         Assert.Equal("id", name.Category);

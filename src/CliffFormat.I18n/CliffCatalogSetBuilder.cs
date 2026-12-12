@@ -8,18 +8,18 @@ namespace CliffFormat.I18n;
 /// </summary>
 public sealed class CliffCatalogSetBuilder
 {
-    private readonly string _namespace;
     private readonly string _clan;
-    private readonly string _sourceLanguage;
-    private readonly Dictionary<string, GroupDefinition> _groups = new(StringComparer.Ordinal);
-    private readonly List<GroupDefinition> _groupOrder = [];
-    private readonly SortedSet<string> _targetLanguages = new(StringComparer.OrdinalIgnoreCase);
-    private string? _title;
-    private string? _info;
-    private string? _standard;
-    private CliffVariant _variant = CliffVariant.Standard;
     private readonly List<string> _dependencies = [];
     private readonly Dictionary<string, string> _extensions = new(StringComparer.Ordinal);
+    private readonly List<GroupDefinition> _groupOrder = [];
+    private readonly Dictionary<string, GroupDefinition> _groups = new(StringComparer.Ordinal);
+    private readonly string _namespace;
+    private readonly string _sourceLanguage;
+    private readonly SortedSet<string> _targetLanguages = new(StringComparer.OrdinalIgnoreCase);
+    private string? _info;
+    private string? _standard;
+    private string? _title;
+    private CliffVariant _variant = CliffVariant.Standard;
 
     /// <summary>
     ///     Initializes a new set builder.
@@ -29,6 +29,16 @@ public sealed class CliffCatalogSetBuilder
     /// <param name="sourceLanguage">The source language. The default is <c>en-US</c>.</param>
     public CliffCatalogSetBuilder(string @namespace, string clan, string sourceLanguage = "en-US")
     {
+        if (@namespace is null)
+        {
+            throw new ArgumentNullException(nameof(@namespace));
+        }
+
+        if (clan is null)
+        {
+            throw new ArgumentNullException(nameof(clan));
+        }
+
         if (!CliffIdentifier.IsValidName(@namespace))
         {
             throw new ArgumentException($"'{@namespace}' is not a valid CLIFF namespace.", nameof(@namespace));
@@ -90,6 +100,11 @@ public sealed class CliffCatalogSetBuilder
     /// <param name="path">The relative dependency path.</param>
     public CliffCatalogSetBuilder Dependency(string path)
     {
+        if (path is null)
+        {
+            throw new ArgumentNullException(nameof(path));
+        }
+
         _dependencies.Add(path);
         return this;
     }
@@ -101,6 +116,16 @@ public sealed class CliffCatalogSetBuilder
     /// <param name="value">The extension value.</param>
     public CliffCatalogSetBuilder Extension(string name, string value)
     {
+        if (name is null)
+        {
+            throw new ArgumentNullException(nameof(name));
+        }
+
+        if (value is null)
+        {
+            throw new ArgumentNullException(nameof(value));
+        }
+
         if (!name.StartsWith("x-", StringComparison.Ordinal))
         {
             throw new ArgumentException($"Extension name '{name}' must start with 'x-'.", nameof(name));
@@ -127,6 +152,11 @@ public sealed class CliffCatalogSetBuilder
     /// <param name="path">The group path.</param>
     public CliffCatalogSetGroupBuilder Group(string path)
     {
+        if (path is null)
+        {
+            throw new ArgumentNullException(nameof(path));
+        }
+
         if (_groups.TryGetValue(path, out GroupDefinition? existing))
         {
             return new CliffCatalogSetGroupBuilder(this, existing);
@@ -153,7 +183,68 @@ public sealed class CliffCatalogSetBuilder
     /// <param name="configure">The group configuration.</param>
     public CliffCatalogSetBuilder Group(string path, Action<CliffCatalogSetGroupBuilder> configure)
     {
+        if (configure is null)
+        {
+            throw new ArgumentNullException(nameof(configure));
+        }
+
         configure(Group(path));
+        return this;
+    }
+
+    /// <summary>
+    ///     Declares target languages in one call.
+    /// </summary>
+    /// <param name="languages">The BCP 47 language tags.</param>
+    public CliffCatalogSetBuilder Targets(params string[] languages)
+    {
+        if (languages is null)
+        {
+            throw new ArgumentNullException(nameof(languages));
+        }
+
+        foreach (string language in languages)
+        {
+            TargetLanguage(language);
+        }
+
+        return this;
+    }
+
+    /// <summary>
+    ///     Creates an entry with source text in one call.
+    /// </summary>
+    /// <param name="groupPath">The group path.</param>
+    /// <param name="id">The entry ID.</param>
+    /// <param name="source">The source text.</param>
+    public CliffCatalogSetBuilder Entry(string groupPath, string id, string source)
+    {
+        if (source is null)
+        {
+            throw new ArgumentNullException(nameof(source));
+        }
+
+        Group(groupPath).Entry(id).Source(source);
+        return this;
+    }
+
+    /// <summary>
+    ///     Creates and configures an entry in one call.
+    /// </summary>
+    /// <param name="groupPath">The group path.</param>
+    /// <param name="id">The entry ID.</param>
+    /// <param name="configure">The entry configuration.</param>
+    public CliffCatalogSetBuilder Entry(
+        string groupPath,
+        string id,
+        Action<CliffCatalogSetEntryBuilder> configure)
+    {
+        if (configure is null)
+        {
+            throw new ArgumentNullException(nameof(configure));
+        }
+
+        configure(Group(groupPath).Entry(id));
         return this;
     }
 
@@ -207,7 +298,7 @@ public sealed class CliffCatalogSetBuilder
                 Path = definition.Path,
                 Type = definition.Type,
                 Context = definition.Context,
-                MaxWidth = definition.MaxWidth,
+                MaxWidth = definition.MaxWidth
             };
             foreach (string emotion in definition.Emotions)
             {
@@ -236,7 +327,7 @@ public sealed class CliffCatalogSetBuilder
                     Context = entryDefinition.Context,
                     MaxWidth = entryDefinition.MaxWidth,
                     Reviewer = entryDefinition.Reviewer,
-                    Status = target is null ? "initial" : "translated",
+                    Status = target is null ? "initial" : "translated"
                 };
                 foreach (string emotion in entryDefinition.Emotions)
                 {
@@ -285,6 +376,11 @@ public sealed class CliffCatalogSetBuilder
 
     private static string RequireCulture(string culture, string parameterName)
     {
+        if (culture is null)
+        {
+            throw new ArgumentNullException(parameterName);
+        }
+
         if (string.IsNullOrWhiteSpace(culture))
         {
             throw new ArgumentException("A language tag cannot be empty.", parameterName);
@@ -320,7 +416,8 @@ public sealed class CliffCatalogSetBuilder
 
         public EntryDefinition GetEntry(string id)
         {
-            EntryDefinition? existing = Entries.FirstOrDefault(entry => string.Equals(entry.Id, id, StringComparison.Ordinal));
+            EntryDefinition? existing =
+                Entries.FirstOrDefault(entry => string.Equals(entry.Id, id, StringComparison.Ordinal));
             if (existing is null)
             {
                 existing = new EntryDefinition(id);
@@ -385,6 +482,11 @@ public sealed class CliffCatalogSetGroupBuilder
     /// <param name="emotions">The emotion tags.</param>
     public CliffCatalogSetGroupBuilder Emotion(params string[] emotions)
     {
+        if (emotions is null)
+        {
+            throw new ArgumentNullException(nameof(emotions));
+        }
+
         foreach (string emotion in emotions)
         {
             _group.Emotions.Add(emotion);
@@ -420,6 +522,16 @@ public sealed class CliffCatalogSetGroupBuilder
     /// <param name="value">The extension value.</param>
     public CliffCatalogSetGroupBuilder Extension(string name, string value)
     {
+        if (name is null)
+        {
+            throw new ArgumentNullException(nameof(name));
+        }
+
+        if (value is null)
+        {
+            throw new ArgumentNullException(nameof(value));
+        }
+
         if (!name.StartsWith("x-", StringComparison.Ordinal))
         {
             throw new ArgumentException($"Extension name '{name}' must start with 'x-'.", nameof(name));
@@ -435,6 +547,11 @@ public sealed class CliffCatalogSetGroupBuilder
     /// <param name="id">The entry ID.</param>
     public CliffCatalogSetEntryBuilder Entry(string id)
     {
+        if (id is null)
+        {
+            throw new ArgumentNullException(nameof(id));
+        }
+
         if (!CliffIdentifier.IsValidName(id))
         {
             throw new ArgumentException($"'{id}' is not a valid CLIFF entry ID.", nameof(id));
@@ -458,8 +575,8 @@ public sealed class CliffCatalogSetGroupBuilder
 public sealed class CliffCatalogSetEntryBuilder
 {
     private readonly CliffCatalogSetBuilder _catalog;
-    private readonly CliffCatalogSetBuilder.GroupDefinition _group;
     private readonly CliffCatalogSetBuilder.EntryDefinition _entry;
+    private readonly CliffCatalogSetBuilder.GroupDefinition _group;
 
     internal CliffCatalogSetEntryBuilder(
         CliffCatalogSetBuilder catalog,
@@ -477,6 +594,11 @@ public sealed class CliffCatalogSetEntryBuilder
     /// <param name="source">The source text.</param>
     public CliffCatalogSetEntryBuilder Source(string source)
     {
+        if (source is null)
+        {
+            throw new ArgumentNullException(nameof(source));
+        }
+
         _entry.Source = source;
         return this;
     }
@@ -488,6 +610,11 @@ public sealed class CliffCatalogSetEntryBuilder
     /// <param name="target">The target text.</param>
     public CliffCatalogSetEntryBuilder Target(string language, string target)
     {
+        if (target is null)
+        {
+            throw new ArgumentNullException(nameof(target));
+        }
+
         _catalog.AddTargetLanguage(language);
         _entry.Targets[language] = target;
         return this;
@@ -509,6 +636,11 @@ public sealed class CliffCatalogSetEntryBuilder
     /// <param name="emotions">The emotion tags.</param>
     public CliffCatalogSetEntryBuilder Emotion(params string[] emotions)
     {
+        if (emotions is null)
+        {
+            throw new ArgumentNullException(nameof(emotions));
+        }
+
         foreach (string emotion in emotions)
         {
             _entry.Emotions.Add(emotion);
@@ -543,6 +675,11 @@ public sealed class CliffCatalogSetEntryBuilder
     /// <param name="paths">The reference paths or URLs.</param>
     public CliffCatalogSetEntryBuilder Reference(params string[] paths)
     {
+        if (paths is null)
+        {
+            throw new ArgumentNullException(nameof(paths));
+        }
+
         foreach (string path in paths)
         {
             _entry.References.Add(path);
@@ -568,6 +705,16 @@ public sealed class CliffCatalogSetEntryBuilder
     /// <param name="value">The extension value.</param>
     public CliffCatalogSetEntryBuilder Extension(string name, string value)
     {
+        if (name is null)
+        {
+            throw new ArgumentNullException(nameof(name));
+        }
+
+        if (value is null)
+        {
+            throw new ArgumentNullException(nameof(value));
+        }
+
         if (!name.StartsWith("x-", StringComparison.Ordinal))
         {
             throw new ArgumentException($"Extension name '{name}' must start with 'x-'.", nameof(name));

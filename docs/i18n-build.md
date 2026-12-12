@@ -10,8 +10,8 @@ The package is build-only; reference it with `PrivateAssets="all"`.
 
 ~~~xml
 <ItemGroup>
-  <PackageReference Include="CliffFormat.I18n" Version="1.1.0" />
-  <PackageReference Include="CliffFormat.I18n.Generators" Version="1.1.0" PrivateAssets="all" />
+  <PackageReference Include="CliffFormat.I18n" Version="1.2.0" />
+  <PackageReference Include="CliffFormat.I18n.Generators" Version="1.2.0" PrivateAssets="all" />
 </ItemGroup>
 ~~~
 
@@ -77,6 +77,68 @@ Generated code is not analyzed.
 | `CliffI18nClassName` | `CliffKeys` | Name of the generated class |
 | `CliffI18nNestedClass` | `true` | Emit nested group classes next to flat constants |
 | `CliffI18nDefaultTranslationPath` | `Localization/**/*.cliff` | Default additional-file glob |
+| `CliffI18nAccessorStyle` | `keys` | `keys` for constants, `resources` for RESX accessors |
+| `CliffI18nResourceBaseName` | empty | RESX manifest base name; supports `{clan}` and `{namespace}` |
+| `CliffI18nCultureProperty` | `true` | Emit the shared `Culture` property in resource mode |
+| `CliffI18nResourceKeyConstants` | `false` | Also emit key constants in resource mode |
+| `CliffI18nAccessibility` | `public` | `public` or `internal` for the generated classes |
+
+## RESX accessors
+
+The generator can emit `ResourceManager` accessors instead of key constants.
+This is the closest .NET equivalent to a Designer resource class and is the
+recommended mode for desktop, game and mod projects:
+
+```xml
+<PropertyGroup>
+  <CliffI18nAccessorStyle>resources</CliffI18nAccessorStyle>
+  <CliffI18nResourceBaseName>$(RootNamespace).Resources.{clan}</CliffI18nResourceBaseName>
+  <CliffI18nCultureProperty>true</CliffI18nCultureProperty>
+  <CliffI18nResourceKeyConstants>false</CliffI18nResourceKeyConstants>
+  <CliffI18nAccessibility>internal</CliffI18nAccessibility>
+</PropertyGroup>
+```
+
+`CliffI18nResourceBaseName` must match the embedded RESX manifest name. It may
+contain `{clan}` and `{namespace}`. The default is
+`$(CliffResxLogicalNamePrefix).{clan}` when that property is set, otherwise
+`$(RootNamespace).Resources.{clan}`.
+
+The generated shape is:
+
+```csharp
+internal static class CliffResources
+{
+    public static CultureInfo? Culture { get; set; }
+
+    internal static class Settings
+    {
+        public static class Video
+        {
+            public static string Resolution =>
+                __GetString("demo.settings.video.resolution");
+        }
+    }
+}
+```
+
+Set `Culture` once, and update it when the host language changes. A `null`
+`Culture` uses `CultureInfo.CurrentUICulture`. A missing key or a missing
+resource manifest returns the key instead of throwing.
+
+Resource accessors are always nested by clan and group;
+`CliffI18nNestedClass` only affects the key-constant mode.
+
+Diagnostics:
+
+| Code | Meaning |
+| --- | --- |
+| `CLF2001` | A `.cliff` file could not be read for generation |
+| `CLF2002` | `CliffI18nAccessorStyle` is `resources` but the base name is empty |
+| `CLF2003` | The base name collides for two catalogs; add `{clan}` or `{namespace}` |
+
+The `CLF1001` analyzer still applies to literal keys on `CliffScope`; it does
+not analyze the generated resource accessors.
 
 ~~~xml
 <PropertyGroup>
@@ -87,7 +149,7 @@ Generated code is not analyzed.
 
 ## Build behavior
 
-- Keys are generated from the `.cliff` files that MSBuild passes as
+- Keys or accessors are generated from the `.cliff` files that MSBuild passes as
   `AdditionalFiles`.
 - The generator deduplicates canonical IDs across languages, so a translation set
   produces one constant per ID.
