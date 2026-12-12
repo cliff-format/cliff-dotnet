@@ -1,0 +1,9 @@
+#nullable enable
+CliffFormat.I18n.Generators.CliffKeyAnalyzer
+CliffFormat.I18n.Generators.CliffKeyAnalyzer.CliffKeyAnalyzer() -> void
+CliffFormat.I18n.Generators.CliffKeyGenerator
+CliffFormat.I18n.Generators.CliffKeyGenerator.CliffKeyGenerator() -> void
+CliffFormat.I18n.Generators.CliffKeyGenerator.Initialize(Microsoft.CodeAnalysis.IncrementalGeneratorInitializationContext context) -> void
+override CliffFormat.I18n.Generators.CliffKeyAnalyzer.Initialize(Microsoft.CodeAnalysis.Diagnostics.AnalysisContext! context) -> void
+override CliffFormat.I18n.Generators.CliffKeyAnalyzer.SupportedDiagnostics.get -> System.Collections.Immutable.ImmutableArray<Microsoft.CodeAnalysis.DiagnosticDescriptor!>
+static readonly CliffFormat.I18n.Generators.CliffKeyAnalyzer.UnknownKey -> Microsoft.CodeAnalysis.DiagnosticDescriptor!

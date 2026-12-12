@@ -1,0 +1,16 @@
+<Project>
+
+  <PropertyGroup>
+    <CliffI18nDefaultTranslationPath Condition="'$(CliffI18nDefaultTranslationPath)' == ''">Localization/**/*.cliff</CliffI18nDefaultTranslationPath>
+  </PropertyGroup>
+
+  <Target Name="CliffI18nAddAdditionalFiles" BeforeTargets="CoreCompile">
+    <ItemGroup Condition="'@(CliffTranslation)' == ''">
+      <CliffTranslation Include="$(MSBuildProjectDirectory)/$(CliffI18nDefaultTranslationPath)"/>
+    </ItemGroup>
+    <ItemGroup>
+      <AdditionalFiles Include="@(CliffTranslation)"/>
+    </ItemGroup>
+  </Target>
+
+</Project>

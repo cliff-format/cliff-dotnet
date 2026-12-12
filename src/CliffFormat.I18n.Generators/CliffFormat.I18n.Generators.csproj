@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>netstandard2.0</TargetFramework>
+        <RootNamespace>CliffFormat.I18n.Generators</RootNamespace>
+        <AssemblyName>CliffFormat.I18n.Generators</AssemblyName>
+        <PackageId>CliffFormat.I18n.Generators</PackageId>
+        <Description>Roslyn generator and analyzer for CliffFormat.I18n: typed entry keys and compile-time key validation.</Description>
+        <IncludeBuildOutput>false</IncludeBuildOutput>
+        <IsRoslynComponent>true</IsRoslynComponent>
+        <DevelopmentDependency>true</DevelopmentDependency>
+        <NoPackageAnalysis>true</NoPackageAnalysis>
+        <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+        <NoWarn>$(NoWarn);RS1024;RS2008;NU5017;NU5128</NoWarn>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all"/>
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all"/>
+        <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all"/>
+        <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="all"/>
+        <ProjectReference Include="../CliffFormat.I18n/CliffFormat.I18n.csproj"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="$(OutputPath)$(AssemblyName).dll" Pack="true" PackagePath="analyzers/dotnet/cs/"/>
+        <None Include="build/_._" Pack="true" PackagePath="lib/netstandard2.0/_._"/>
+        <None Include="build/CliffFormat.I18n.Generators.props" Pack="true" PackagePath="build/"/>
+        <None Include="build/CliffFormat.I18n.Generators.targets" Pack="true" PackagePath="build/"/>
+    </ItemGroup>
+
+</Project>

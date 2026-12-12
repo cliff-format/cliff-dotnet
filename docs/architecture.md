@@ -15,14 +15,22 @@ CliffFormat
 └── Validation  fields, vocabularies, duplicates, ICU, width, style, layout, project IDs
 
 CliffFormat.Converters   depends on core; targets netstandard2.0 and net10.0; owns System.Text.Json and YamlDotNet
+CliffFormat.Authoring    attributes and naming helpers; no dependencies; targets netstandard2.0
+CliffFormat.I18n         depends on core; runtime catalog, authoring builders and ICU formatting
+CliffFormat.I18n.Generators  Roslyn generator/analyzer; self-contained, reads .cliff as additional files
 CliffFormat.Generators   depends on core; host-neutral C#/JSON catalogs
-CliffFormat.Cli          depends on core, converters and generators
+CliffFormat.Cli          depends on core, converters, generators, I18n and authoring; owns console I/O and `sync`
 CliffFormat.MSBuild      host task; bundles core and converters for the build process
 ```
 
 The core assembly must not reference `System.Text.Json`, a YAML library, or any
 other dependency. Converters own those references. The CLI owns console I/O and
 exit codes; it does not reimplement format rules.
+
+`sync` is the one place that turns C# declarations into a `CliffDocument`. It
+uses the Roslyn syntax tree only, so it never loads the project, its references
+or Unity assemblies. Metadata defaults and status transitions stay in the
+scanner and in the existing merge implementation.
 
 ## Data model
 

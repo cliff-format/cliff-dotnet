@@ -109,7 +109,8 @@ Key handling:
 - `IStringLocalizer` formats arguments with `string.Format`, which understands
   `{0}` and `{1}`, not ICU `{count, plural, ...}`. ICU payloads are preserved
   verbatim in the RESX value, but a standard `IStringLocalizer` will not
-  evaluate them. A CLIFF-native runtime formatter is a separate package.
+  evaluate them. Use `CliffFormat.I18n` for ICU-aware rendering; see
+  [i18n.md](i18n.md).
 - `.resx` comments are for tools and reviewers. The .NET runtime ignores them.
 - The exporter validates the document by default. Invalid documents produce
   diagnostics and `ExportToDirectory` refuses to write files.

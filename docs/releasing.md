@@ -19,7 +19,7 @@ key and requests a short-lived key through GitHub OIDC.
 1. Create a [nuget.org account](https://learn.microsoft.com/nuget/nuget-org/individual-accounts)
    with a Microsoft account and enable 2FA. The NuGet profile name is
    case-sensitive, cannot be changed, and is the value of `NUGET_USER`.
-2. Check the five package IDs at `https://www.nuget.org/packages/<id>`. If one
+2. Check the eight package IDs at `https://www.nuget.org/packages/<id>`. If one
    is taken, change `PackageId` before the first release.
 3. Create the `cliff-format` organization and add at least two administrators.
    See [organization accounts](https://learn.microsoft.com/nuget/nuget-org/organizations-on-nuget-org).

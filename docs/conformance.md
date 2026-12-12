@@ -76,7 +76,9 @@ vocabulary through `CliffDiagnostic.Category` and `CliffFormatException.Category
 
 ## Out of scope
 
-- A runtime localization engine.
+- A runtime localization engine; `CliffFormat.I18n` is tested separately and is
+  not part of the format conformance suite.
 - Game-engine adapters that are not part of the conversion formats.
-- Evaluating an ICU message with caller-supplied argument values; width checks
-  use the documented representative values.
+- Evaluating an ICU message with caller-supplied argument values in the core
+  validator; `CliffFormat.I18n` formats messages, while width checks use the
+  documented representative values.

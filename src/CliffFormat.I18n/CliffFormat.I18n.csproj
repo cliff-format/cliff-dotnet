@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFrameworks>netstandard2.0;net10.0</TargetFrameworks>
+        <RootNamespace>CliffFormat.I18n</RootNamespace>
+        <AssemblyName>CliffFormat.I18n</AssemblyName>
+        <PackageId>CliffFormat.I18n</PackageId>
+        <Description>CLIFF-native runtime localization for .NET: catalog, scoped keys, fallback, authoring builder and ICU MessageFormat.</Description>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <!-- The optional-parameter overloads coexist with their explicit-options counterparts. -->
+        <NoWarn>$(NoWarn);RS0027</NoWarn>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all"/>
+        <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="all"/>
+        <ProjectReference Include="../CliffFormat/CliffFormat.csproj"/>
+    </ItemGroup>
+
+</Project>

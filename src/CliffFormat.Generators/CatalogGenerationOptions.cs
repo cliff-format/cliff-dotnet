@@ -21,6 +21,12 @@ public sealed record CatalogGenerationOptions
     public bool GenerateConstants { get; init; } = true;
 
     /// <summary>
+    ///     Gets whether the catalog also exposes one nested class per group and
+    ///     one accessor per entry. The default is <see langword="false" />.
+    /// </summary>
+    public bool Nested { get; init; }
+
+    /// <summary>
     ///     Gets the generated file name.
     /// </summary>
     public string FileName { get; init; } = "CliffCatalog.g.cs";

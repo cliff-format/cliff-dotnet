@@ -15,4 +15,8 @@
         <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="all"/>
     </ItemGroup>
 
+    <ItemGroup>
+        <InternalsVisibleTo Include="CliffFormat.I18n"/>
+    </ItemGroup>
+
 </Project>

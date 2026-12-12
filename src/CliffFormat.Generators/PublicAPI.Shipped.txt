@@ -47,3 +47,5 @@ static CliffFormat.Generators.GeneratedFile.operator ==(CliffFormat.Generators.G
 static CliffFormat.Generators.JsonCatalogGenerator.Generate(CliffFormat.CliffTranslationSet! set, CliffFormat.Generators.JsonCatalogOptions? options = null) -> CliffFormat.Generators.GeneratedFile!
 static CliffFormat.Generators.JsonCatalogOptions.operator !=(CliffFormat.Generators.JsonCatalogOptions? left, CliffFormat.Generators.JsonCatalogOptions? right) -> bool
 static CliffFormat.Generators.JsonCatalogOptions.operator ==(CliffFormat.Generators.JsonCatalogOptions? left, CliffFormat.Generators.JsonCatalogOptions? right) -> bool
+CliffFormat.Generators.CatalogGenerationOptions.Nested.get -> bool
+CliffFormat.Generators.CatalogGenerationOptions.Nested.init -> void
