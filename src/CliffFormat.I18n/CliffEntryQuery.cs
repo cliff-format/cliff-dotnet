@@ -54,5 +54,5 @@ public enum CliffTargetPresence
     /// <summary>
     ///     Accept entries without a target.
     /// </summary>
-    Missing = 2,
+    Missing = 2
 }

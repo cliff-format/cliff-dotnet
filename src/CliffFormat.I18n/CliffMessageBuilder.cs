@@ -42,7 +42,7 @@ public sealed class CliffMessageBuilder
     /// <returns>The rendered text.</returns>
     public string Render(IReadOnlyDictionary<string, object?>? parameters = null)
     {
-        return I18n.Render(this, parameters, parts: false) as string ?? string.Empty;
+        return I18n.Render(this, parameters, false) as string ?? string.Empty;
     }
 
     /// <summary>
@@ -51,7 +51,7 @@ public sealed class CliffMessageBuilder
     /// <param name="parameters">The format parameters.</param>
     public IReadOnlyList<MessagePart> RenderToParts(IReadOnlyDictionary<string, object?>? parameters = null)
     {
-        return (IReadOnlyList<MessagePart>)(I18n.Render(this, parameters, parts: true) ?? Array.Empty<MessagePart>());
+        return (IReadOnlyList<MessagePart>)(I18n.Render(this, parameters, true) ?? Array.Empty<MessagePart>());
     }
 
     /// <summary>

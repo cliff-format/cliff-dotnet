@@ -9,7 +9,7 @@ public sealed class PublicApiApprovalTests
         "CliffFormat",
         "CliffFormat.Converters",
         "CliffFormat.Generators",
-        "CliffFormat.MSBuild",
+        "CliffFormat.MSBuild"
     ];
 
     [Fact]
@@ -26,7 +26,8 @@ public sealed class PublicApiApprovalTests
                 .ToArray();
             Assert.NotEmpty(symbols);
             Assert.DoesNotContain(symbols, line => line.StartsWith("System.", StringComparison.Ordinal));
-            Assert.DoesNotContain(symbols, line => line.Contains("System.Collections.Generic.List<", StringComparison.Ordinal));
+            Assert.DoesNotContain(symbols,
+                line => line.Contains("System.Collections.Generic.List<", StringComparison.Ordinal));
         }
     }
 
@@ -34,7 +35,7 @@ public sealed class PublicApiApprovalTests
     public void Package_validation_is_enabled_for_packable_projects()
     {
         string root = RepositoryRoot();
-        XDocument props = XDocument.Load(Path.Combine(root, "Directory.Build.props"));
+        var props = XDocument.Load(Path.Combine(root, "Directory.Build.props"));
 
         Assert.Contains(
             props.Descendants("EnablePackageValidation"),

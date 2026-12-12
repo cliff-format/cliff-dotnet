@@ -53,7 +53,7 @@ internal static class TestCatalog
                 Source = spec.Source,
                 Target = spec.Target,
                 Type = spec.Type,
-                Status = spec.Target is null ? "initial" : "translated",
+                Status = spec.Target is null ? "initial" : "translated"
             });
         }
 

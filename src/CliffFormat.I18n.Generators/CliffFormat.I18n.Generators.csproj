@@ -5,7 +5,7 @@
         <RootNamespace>CliffFormat.I18n.Generators</RootNamespace>
         <AssemblyName>CliffFormat.I18n.Generators</AssemblyName>
         <PackageId>CliffFormat.I18n.Generators</PackageId>
-        <Description>Roslyn generator and analyzer for CliffFormat.I18n: typed entry keys and compile-time key validation.</Description>
+        <Description>Roslyn generator and analyzer for CliffFormat.I18n: typed entry keys or RESX accessors, and compile-time key validation.</Description>
         <IncludeBuildOutput>false</IncludeBuildOutput>
         <IsRoslynComponent>true</IsRoslynComponent>
         <DevelopmentDependency>true</DevelopmentDependency>

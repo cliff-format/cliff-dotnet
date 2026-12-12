@@ -8,7 +8,7 @@ namespace CliffFormat.Authoring;
 ///     The class is a declaration only. A build tool scans it and writes CLIFF
 ///     documents; it is not read at run time.
 /// </remarks>
-[AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = false)]
+[AttributeUsage(AttributeTargets.Class, Inherited = false)]
 public sealed class CliffCatalogAttribute : Attribute
 {
     /// <summary>
@@ -68,4 +68,24 @@ public sealed class CliffCatalogAttribute : Attribute
     ///     The default is <c>sentence</c>.
     /// </summary>
     public string DefaultType { get; set; } = "sentence";
+
+    /// <summary>
+    ///     Gets or sets the short human-readable family title.
+    /// </summary>
+    public string? Title { get; set; }
+
+    /// <summary>
+    ///     Gets or sets the family-level context shown to translators.
+    /// </summary>
+    public string? Info { get; set; }
+
+    /// <summary>
+    ///     Gets or sets the translation standards or terminology policy for the family.
+    /// </summary>
+    public string? Standard { get; set; }
+
+    /// <summary>
+    ///     Gets or sets prerequisite paths: glossary documents and reference material.
+    /// </summary>
+    public string[]? Dependencies { get; set; }
 }

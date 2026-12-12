@@ -8,7 +8,6 @@ namespace CliffFormat.I18n;
 /// </summary>
 public sealed class CliffCatalogBuilder
 {
-    private readonly CliffDocument _document = new();
     private readonly Dictionary<string, CliffGroupBuilder> _groups = new(StringComparer.Ordinal);
 
     /// <summary>
@@ -24,6 +23,16 @@ public sealed class CliffCatalogBuilder
         string sourceLanguage = "en-US",
         string? targetLanguage = null)
     {
+        if (@namespace is null)
+        {
+            throw new ArgumentNullException(nameof(@namespace));
+        }
+
+        if (clan is null)
+        {
+            throw new ArgumentNullException(nameof(clan));
+        }
+
         if (!CliffIdentifier.IsValidName(@namespace))
         {
             throw new ArgumentException($"'{@namespace}' is not a valid CLIFF namespace.", nameof(@namespace));
@@ -34,17 +43,17 @@ public sealed class CliffCatalogBuilder
             throw new ArgumentException($"'{clan}' is not a valid CLIFF clan.", nameof(clan));
         }
 
-        _document.SpecVersion = CliffVersion.Current;
-        _document.Header.Namespace = @namespace;
-        _document.Header.Clan = clan;
-        _document.Header.SourceLanguage = RequireCulture(sourceLanguage, nameof(sourceLanguage));
-        _document.Header.TargetLanguage = RequireCulture(targetLanguage ?? sourceLanguage, nameof(targetLanguage));
+        Document.SpecVersion = CliffVersion.Current;
+        Document.Header.Namespace = @namespace;
+        Document.Header.Clan = clan;
+        Document.Header.SourceLanguage = RequireCulture(sourceLanguage, nameof(sourceLanguage));
+        Document.Header.TargetLanguage = RequireCulture(targetLanguage ?? sourceLanguage, nameof(targetLanguage));
     }
 
     /// <summary>
     ///     Gets the document being built.
     /// </summary>
-    public CliffDocument Document => _document;
+    public CliffDocument Document { get; } = new();
 
     /// <summary>
     ///     Sets the document title.
@@ -52,7 +61,7 @@ public sealed class CliffCatalogBuilder
     /// <param name="title">The title.</param>
     public CliffCatalogBuilder Title(string? title)
     {
-        _document.Header.Title = title;
+        Document.Header.Title = title;
         return this;
     }
 
@@ -62,7 +71,7 @@ public sealed class CliffCatalogBuilder
     /// <param name="info">The info text.</param>
     public CliffCatalogBuilder Info(string? info)
     {
-        _document.Header.Info = info;
+        Document.Header.Info = info;
         return this;
     }
 
@@ -72,7 +81,7 @@ public sealed class CliffCatalogBuilder
     /// <param name="standard">The standard text.</param>
     public CliffCatalogBuilder Standard(string? standard)
     {
-        _document.Header.Standard = standard;
+        Document.Header.Standard = standard;
         return this;
     }
 
@@ -82,7 +91,7 @@ public sealed class CliffCatalogBuilder
     /// <param name="variant">The variant tag.</param>
     public CliffCatalogBuilder Variant(CliffVariant variant)
     {
-        _document.Header.VariantTag = variant == CliffVariant.Glossary ? "glossary" : "standard";
+        Document.Header.VariantTag = variant == CliffVariant.Glossary ? "glossary" : "standard";
         return this;
     }
 
@@ -92,7 +101,12 @@ public sealed class CliffCatalogBuilder
     /// <param name="path">The relative dependency path.</param>
     public CliffCatalogBuilder Dependency(string path)
     {
-        _document.Header.Dependencies.Add(path);
+        if (path is null)
+        {
+            throw new ArgumentNullException(nameof(path));
+        }
+
+        Document.Header.Dependencies.Add(path);
         return this;
     }
 
@@ -103,12 +117,22 @@ public sealed class CliffCatalogBuilder
     /// <param name="value">The extension value.</param>
     public CliffCatalogBuilder Extension(string name, string value)
     {
+        if (name is null)
+        {
+            throw new ArgumentNullException(nameof(name));
+        }
+
+        if (value is null)
+        {
+            throw new ArgumentNullException(nameof(value));
+        }
+
         if (!name.StartsWith("x-", StringComparison.Ordinal))
         {
             throw new ArgumentException($"Extension name '{name}' must start with 'x-'.", nameof(name));
         }
 
-        _document.Header.Extensions[name] = value;
+        Document.Header.Extensions[name] = value;
         return this;
     }
 
@@ -118,6 +142,11 @@ public sealed class CliffCatalogBuilder
     /// <param name="path">The group path.</param>
     public CliffGroupBuilder Group(string path)
     {
+        if (path is null)
+        {
+            throw new ArgumentNullException(nameof(path));
+        }
+
         if (_groups.TryGetValue(path, out CliffGroupBuilder? existing))
         {
             return existing;
@@ -132,7 +161,7 @@ public sealed class CliffCatalogBuilder
         }
 
         var group = new CliffGroup { Path = path };
-        _document.Groups.Add(group);
+        Document.Groups.Add(group);
         var builder = new CliffGroupBuilder(this, group);
         _groups.Add(path, builder);
         return builder;
@@ -145,6 +174,11 @@ public sealed class CliffCatalogBuilder
     /// <param name="configure">The group configuration.</param>
     public CliffCatalogBuilder Group(string path, Action<CliffGroupBuilder> configure)
     {
+        if (configure is null)
+        {
+            throw new ArgumentNullException(nameof(configure));
+        }
+
         configure(Group(path));
         return this;
     }
@@ -154,7 +188,7 @@ public sealed class CliffCatalogBuilder
     /// </summary>
     public CliffDocument Build()
     {
-        return _document;
+        return Document;
     }
 
     /// <summary>
@@ -163,15 +197,16 @@ public sealed class CliffCatalogBuilder
     /// <exception cref="CliffI18nException">The document has validation errors.</exception>
     public CliffDocument BuildValidated()
     {
-        IReadOnlyList<CliffDiagnostic> diagnostics = Cliff.Validate(_document);
+        IReadOnlyList<CliffDiagnostic> diagnostics = Cliff.Validate(Document);
         if (diagnostics.HasErrors())
         {
             throw new CliffI18nException(
                 "The catalog has validation errors: " +
-                string.Join("; ", diagnostics.Where(item => item.Severity == CliffSeverity.Error).Select(item => item.Message)));
+                string.Join("; ",
+                    diagnostics.Where(item => item.Severity == CliffSeverity.Error).Select(item => item.Message)));
         }
 
-        return _document;
+        return Document;
     }
 
     /// <summary>
@@ -181,7 +216,12 @@ public sealed class CliffCatalogBuilder
     /// <param name="options">The merge options.</param>
     public CliffCatalogMergeResult MergeInto(CliffDocument existing, CliffCatalogMergeOptions? options = null)
     {
-        return CliffCatalogFile.Merge(existing, _document, options);
+        if (existing is null)
+        {
+            throw new ArgumentNullException(nameof(existing));
+        }
+
+        return CliffCatalogFile.Merge(existing, Document, options);
     }
 
     /// <summary>
@@ -192,11 +232,16 @@ public sealed class CliffCatalogBuilder
     /// <param name="options">The merge options.</param>
     public CliffCatalogMergeResult WriteTo(string root, CliffCatalogMergeOptions? options = null)
     {
-        return CliffCatalogFile.Write(root, _document, options);
+        return CliffCatalogFile.Write(root, Document, options);
     }
 
     private static string RequireCulture(string culture, string parameterName)
     {
+        if (culture is null)
+        {
+            throw new ArgumentNullException(parameterName);
+        }
+
         if (string.IsNullOrWhiteSpace(culture))
         {
             throw new ArgumentException("A language tag cannot be empty.", parameterName);

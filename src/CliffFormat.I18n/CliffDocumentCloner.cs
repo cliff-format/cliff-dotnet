@@ -7,12 +7,12 @@ internal static class CliffDocumentCloner
         var clone = new CliffDocument
         {
             SpecVersion = source.SpecVersion,
-            Path = source.Path,
+            Path = source.Path
         };
         CopyHeader(source.Header, clone.Header);
         foreach (CliffGroup group in source.Groups)
         {
-            clone.Groups.Add(CloneGroup(group, includeEntries: true));
+            clone.Groups.Add(CloneGroup(group, true));
         }
 
         return clone;
@@ -26,7 +26,7 @@ internal static class CliffDocumentCloner
             Line = source.Line,
             Context = source.Context,
             Type = source.Type,
-            MaxWidth = source.MaxWidth,
+            MaxWidth = source.MaxWidth
         };
         foreach (string emotion in source.Emotions)
         {
@@ -61,7 +61,7 @@ internal static class CliffDocumentCloner
             Status = source.Status,
             Context = source.Context,
             MaxWidth = source.MaxWidth,
-            Reviewer = source.Reviewer,
+            Reviewer = source.Reviewer
         };
         foreach (string emotion in source.Emotions)
         {

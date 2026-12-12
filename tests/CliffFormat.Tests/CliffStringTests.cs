@@ -34,7 +34,7 @@ public sealed class CliffStringTests
     [InlineData("wrong\\'quote")]
     public void TryUnescape_rejects_invalid_content(string raw)
     {
-        Assert.False(CliffString.TryUnescape(raw, '"', out _, out var error));
+        Assert.False(CliffString.TryUnescape(raw, '"', out _, out string? error));
         Assert.False(string.IsNullOrWhiteSpace(error));
     }
 
@@ -60,8 +60,8 @@ public sealed class CliffStringTests
     public void Quote_round_trips_through_Unescape()
     {
         const string Original = "Anvil says: \"Hi\"\nline\ttab\\slash's";
-        var quoted = CliffString.Quote(Original);
-        var body = quoted[1..^1];
+        string quoted = CliffString.Quote(Original);
+        string body = quoted[1..^1];
 
         Assert.Equal(Original, CliffString.Unescape(body, '"'));
     }

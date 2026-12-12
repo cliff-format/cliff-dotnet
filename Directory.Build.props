@@ -1,37 +1,36 @@
 <Project>
 
-  <PropertyGroup>
-    <VersionPrefix>1.1.0</VersionPrefix>
-    <LangVersion>14.0</LangVersion>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <Deterministic>true</Deterministic>
-    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <PropertyGroup>
+        <VersionPrefix>1.2.0</VersionPrefix>
+        <LangVersion>14.0</LangVersion>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <Deterministic>true</Deterministic>
+        <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
 
-    <Authors>CLIFF contributors</Authors>
-    <Company>CLIFF contributors</Company>
-    <Copyright>Copyright © 2026 CLIFF contributors</Copyright>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/cliff-format/cliff-dotnet</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/cliff-format/cliff-dotnet</RepositoryUrl>
-    <RepositoryType>git</RepositoryType>
-    <PublishRepositoryUrl>true</PublishRepositoryUrl>
-    <EmbedUntrackedSources>true</EmbedUntrackedSources>
-    <IncludeSymbols>true</IncludeSymbols>
-    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-    <EnablePackageValidation Condition="'$(IsPackable)' != 'false'">true</EnablePackageValidation>
-    <PackageTags>cliff;localization;i18n;l10n;parser;serializer;validator</PackageTags>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageIcon>cliff-logo.png</PackageIcon>
-  </PropertyGroup>
+        <Authors>CLIFF contributors</Authors>
+        <Company>CLIFF contributors</Company>
+        <Copyright>Copyright © 2026 CLIFF contributors</Copyright>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageProjectUrl>https://github.com/cliff-format/cliff-dotnet</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/cliff-format/cliff-dotnet</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+        <PublishRepositoryUrl>true</PublishRepositoryUrl>
+        <EmbedUntrackedSources>true</EmbedUntrackedSources>
+        <IncludeSymbols>true</IncludeSymbols>
+        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+        <EnablePackageValidation Condition="'$(IsPackable)' != 'false'">true</EnablePackageValidation>
+        <PackageTags>cliff;localization;i18n;l10n;parser;serializer;validator</PackageTags>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageIcon>cliff-logo.png</PackageIcon>
+    </PropertyGroup>
 
-  <ItemGroup Condition="'$(IsPackable)' != 'false'">
-    <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" />
-    <None Include="$(MSBuildThisFileDirectory)assets/cliff-logo.png" Pack="true" PackagePath="\" Link="cliff-logo.png" />
-    <None Include="$(MSBuildThisFileDirectory)assets/cliff-logo.png" Pack="true" PackagePath="assets/" />
-  </ItemGroup>
+    <ItemGroup Condition="'$(IsPackable)' != 'false'">
+        <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\"/>
+        <None Include="$(MSBuildThisFileDirectory)assets/cliff-logo.png" Pack="true" PackagePath="\" Link="cliff-logo.png"/>
+        <None Include="$(MSBuildThisFileDirectory)assets/cliff-logo.png" Pack="true" PackagePath="assets/"/>
+    </ItemGroup>
 
 </Project>

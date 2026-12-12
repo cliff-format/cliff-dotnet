@@ -559,7 +559,6 @@ internal static class CliffValidator
                     asErrors,
                     $"Folder layout mismatch: file name '{stem}' does not match clan '{clan}'.");
             }
-
         }
 
         int dot = stem.IndexOf('.');

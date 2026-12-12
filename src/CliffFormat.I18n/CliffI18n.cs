@@ -8,14 +8,19 @@ namespace CliffFormat.I18n;
 /// </summary>
 public sealed class CliffI18n
 {
-    private readonly CliffI18nOptions _options;
-    private readonly List<CliffDocument> _documents = [];
-    private readonly List<CliffMessageRecord> _records = [];
+    private static readonly IReadOnlyDictionary<string, string> EmptyExtensions =
+        new Dictionary<string, string>(StringComparer.Ordinal);
+
+    private static readonly IReadOnlyDictionary<string, object?> EmptyParameters =
+        new Dictionary<string, object?>(StringComparer.Ordinal);
+
     private readonly Dictionary<string, List<CliffMessageRecord>> _byCanonical = new(StringComparer.Ordinal);
-    private readonly List<CliffI18nDiagnostic> _diagnostics = [];
-    private readonly HashSet<string> _reportedFallbacks = new(StringComparer.Ordinal);
     private readonly IcuFunctionRegistry _defaultFunctions = IcuFunctionRegistry.CreateDefault();
-    private string _locale;
+    private readonly List<CliffI18nDiagnostic> _diagnostics = [];
+    private readonly List<CliffDocument> _documents = [];
+    private readonly CliffI18nOptions _options;
+    private readonly List<CliffMessageRecord> _records = [];
+    private readonly HashSet<string> _reportedFallbacks = new(StringComparer.Ordinal);
 
     /// <summary>
     ///     Initializes a runtime from options.
@@ -24,7 +29,7 @@ public sealed class CliffI18n
     public CliffI18n(CliffI18nOptions options)
     {
         _options = options ?? throw new ArgumentNullException(nameof(options));
-        _locale = RequireLanguageTag(options.Locale, nameof(options.Locale));
+        Locale = RequireLanguageTag(options.Locale, nameof(options.Locale));
         if (options.FallbackLocale is not null)
         {
             _ = RequireLanguageTag(options.FallbackLocale, nameof(options.FallbackLocale));
@@ -37,18 +42,9 @@ public sealed class CliffI18n
     }
 
     /// <summary>
-    ///     Creates a runtime from options.
-    /// </summary>
-    /// <param name="options">The runtime options.</param>
-    public static CliffI18n Create(CliffI18nOptions options)
-    {
-        return new CliffI18n(options);
-    }
-
-    /// <summary>
     ///     Gets the active locale.
     /// </summary>
-    public string Locale => _locale;
+    public string Locale { get; private set; }
 
     /// <summary>
     ///     Gets the fallback locale.
@@ -61,12 +57,21 @@ public sealed class CliffI18n
     public IReadOnlyList<CliffDocument> Documents => _documents;
 
     /// <summary>
+    ///     Creates a runtime from options.
+    /// </summary>
+    /// <param name="options">The runtime options.</param>
+    public static CliffI18n Create(CliffI18nOptions options)
+    {
+        return new CliffI18n(options);
+    }
+
+    /// <summary>
     ///     Changes the active locale.
     /// </summary>
     /// <param name="locale">A BCP 47 language tag.</param>
     public void SetLocale(string locale)
     {
-        _locale = RequireLanguageTag(locale, nameof(locale));
+        Locale = RequireLanguageTag(locale, nameof(locale));
     }
 
     /// <summary>
@@ -111,6 +116,7 @@ public sealed class CliffI18n
         {
             throw new ArgumentNullException(nameof(document));
         }
+
         if (_documents.Contains(document))
         {
             return;
@@ -131,6 +137,7 @@ public sealed class CliffI18n
         {
             throw new ArgumentNullException(nameof(text));
         }
+
         CliffDocument document = tolerant || _options.Tolerant
             ? Cliff.ParseTolerant(text)
             : Cliff.Parse(text);
@@ -201,9 +208,10 @@ public sealed class CliffI18n
     /// <returns>One CLIFF document.</returns>
     public string ToCliff(string? locale = null)
     {
-        string target = locale ?? _locale;
-        List<CliffDocument> matches = _documents
-            .Where(document => string.Equals(document.Header.TargetLanguage, target, StringComparison.OrdinalIgnoreCase))
+        string target = locale ?? Locale;
+        var matches = _documents
+            .Where(document =>
+                string.Equals(document.Header.TargetLanguage, target, StringComparison.OrdinalIgnoreCase))
             .ToList();
 
         if (matches.Count == 0)
@@ -265,6 +273,7 @@ public sealed class CliffI18n
         {
             throw new ArgumentNullException(nameof(resolved));
         }
+
         return FindRecord(resolved);
     }
 
@@ -287,7 +296,7 @@ public sealed class CliffI18n
         IReadOnlyDictionary<string, object?>? parameters = null,
         string? locale = null)
     {
-        string target = locale ?? _locale;
+        string target = locale ?? Locale;
         try
         {
             return IcuMessageFormat.Format(message, MergeParameters(parameters), CreateIcuOptions(target));
@@ -345,7 +354,7 @@ public sealed class CliffI18n
         IReadOnlyDictionary<string, object?>? parameters = null,
         string? locale = null)
     {
-        string target = locale ?? _locale;
+        string target = locale ?? Locale;
         try
         {
             return IcuMessageFormat.FormatToParts(message, MergeParameters(parameters), CreateIcuOptions(target));
@@ -402,6 +411,7 @@ public sealed class CliffI18n
         {
             throw new ArgumentNullException(nameof(query));
         }
+
         bool allLocales = string.Equals(query.Locale, "all", StringComparison.OrdinalIgnoreCase);
         var results = new List<CliffMessageRecord>();
         foreach (CliffMessageRecord record in _records)
@@ -458,7 +468,7 @@ public sealed class CliffI18n
         var results = new List<CliffMessageRecord>();
         foreach (CliffMessageRecord record in _records)
         {
-            if (!InScope(record, scope) || !Same(record.Locale, _locale))
+            if (!InScope(record, scope) || !Same(record.Locale, Locale))
             {
                 continue;
             }
@@ -480,7 +490,7 @@ public sealed class CliffI18n
     /// <param name="scope">An optional scope filter.</param>
     public IReadOnlyList<CliffMessageRecord> ByStatus(string status, CliffScope? scope = null)
     {
-        var query = new CliffEntryQuery { Locale = _locale };
+        var query = new CliffEntryQuery { Locale = Locale };
         query.Statuses.Add(status);
         return Query(query).Where(record => InScope(record, scope)).ToList().AsReadOnly();
     }
@@ -494,7 +504,7 @@ public sealed class CliffI18n
         var counts = new CliffStatusCounts();
         foreach (CliffMessageRecord record in _records)
         {
-            if (!InScope(record, scope) || !Same(record.Locale, _locale))
+            if (!InScope(record, scope) || !Same(record.Locale, Locale))
             {
                 continue;
             }
@@ -515,6 +525,7 @@ public sealed class CliffI18n
         {
             throw new ArgumentNullException(nameof(scope));
         }
+
         var ids = new List<string>();
         foreach (CliffMessageRecord record in _records)
         {
@@ -534,7 +545,7 @@ public sealed class CliffI18n
             return null;
         }
 
-        CliffMessageRecord? exact = records.FirstOrDefault(record => Same(record.Locale, _locale));
+        CliffMessageRecord? exact = records.FirstOrDefault(record => Same(record.Locale, Locale));
         if (exact is not null)
         {
             return exact;
@@ -542,7 +553,8 @@ public sealed class CliffI18n
 
         if (_options.FallbackLocale is not null)
         {
-            CliffMessageRecord? fallback = records.FirstOrDefault(record => Same(record.Locale, _options.FallbackLocale));
+            CliffMessageRecord? fallback =
+                records.FirstOrDefault(record => Same(record.Locale, _options.FallbackLocale));
             if (fallback is not null)
             {
                 ReportFallback(resolved.CanonicalId, _options.FallbackLocale, "fallback locale");
@@ -552,7 +564,7 @@ public sealed class CliffI18n
 
         CliffMessageRecord? source = records.FirstOrDefault(record => Same(record.Locale, record.SourceLanguage));
         source ??= records.FirstOrDefault();
-        if (source is not null && !Same(source.Locale, _locale))
+        if (source is not null && !Same(source.Locale, Locale))
         {
             ReportFallback(resolved.CanonicalId, source.Locale, "source language");
         }
@@ -608,7 +620,9 @@ public sealed class CliffI18n
 
             if (_options.EnforceMaxWidth)
             {
-                CheckWidth(record, string.Concat(result.Where(part => part.Kind != MessagePartKind.Markup).Select(part => part.Value)), locale);
+                CheckWidth(record,
+                    string.Concat(result.Where(part => part.Kind != MessagePartKind.Markup).Select(part => part.Value)),
+                    locale);
             }
 
             return result;
@@ -645,9 +659,9 @@ public sealed class CliffI18n
                 resolved.Clan,
                 resolved.Group,
                 resolved.Id,
-                _locale,
-                _locale,
-                _locale,
+                Locale,
+                Locale,
+                Locale,
                 "standard",
                 null,
                 null,
@@ -668,7 +682,7 @@ public sealed class CliffI18n
             record.Clan,
             record.Group,
             record.Id,
-            _locale,
+            Locale,
             record.SourceLanguage,
             record.Locale,
             record.Variant,
@@ -683,9 +697,6 @@ public sealed class CliffI18n
             entry.Reviewer,
             new Dictionary<string, string>(entry.Extensions, StringComparer.Ordinal));
     }
-
-    private static readonly IReadOnlyDictionary<string, string> EmptyExtensions =
-        new Dictionary<string, string>(StringComparer.Ordinal);
 
     private void DiagnoseFormatError(CliffMessageRecord record, IcuFormatException exception)
     {
@@ -730,9 +741,9 @@ public sealed class CliffI18n
         Diagnose(
             CliffSeverity.Warning,
             CliffI18nDiagnosticCodes.MissingKey,
-            $"Missing CLIFF entry '{resolved.CanonicalId}' for locale '{_locale}'.",
+            $"Missing CLIFF entry '{resolved.CanonicalId}' for locale '{Locale}'.",
             resolved.CanonicalId,
-            _locale,
+            Locale,
             resolved.Namespace,
             resolved.Clan,
             resolved.Group);
@@ -741,8 +752,8 @@ public sealed class CliffI18n
         {
             CliffMissingBehavior.Empty => string.Empty,
             CliffMissingBehavior.Source => SourceText(resolved.CanonicalId),
-            CliffMissingBehavior.Throw => throw new CliffMissingEntryException(resolved.CanonicalId, _locale),
-            _ => builder.EntryId,
+            CliffMissingBehavior.Throw => throw new CliffMissingEntryException(resolved.CanonicalId, Locale),
+            _ => builder.EntryId
         };
     }
 
@@ -792,18 +803,18 @@ public sealed class CliffI18n
         {
             if (_byCanonical.ContainsKey(candidate))
             {
-                return FromCanonical(candidate, exists: true);
+                return FromCanonical(candidate, true);
             }
         }
 
         string suffix = "." + input.Replace(':', '.').Replace('/', '.');
-        List<string> matches = _byCanonical.Keys
+        var matches = _byCanonical.Keys
             .Where(canonical => canonical.EndsWith(suffix, StringComparison.Ordinal))
             .OrderBy(canonical => canonical, StringComparer.Ordinal)
             .ToList();
         if (matches.Count == 1)
         {
-            return FromCanonical(matches[0], exists: true);
+            return FromCanonical(matches[0], true);
         }
 
         if (matches.Count > 1)
@@ -820,10 +831,10 @@ public sealed class CliffI18n
         }
 
         string guessed = candidates.Count > 0 ? candidates[0] : input;
-        return FromCanonical(guessed, exists: false);
+        return FromCanonical(guessed, false);
     }
 
-    private CliffResolvedEntryId FromCanonical(string canonical, bool exists)
+    private static CliffResolvedEntryId FromCanonical(string canonical, bool exists)
     {
         string[] segments = canonical.Split('.');
         if (segments.Length >= 4)
@@ -943,7 +954,7 @@ public sealed class CliffI18n
 
         var merged = new CliffDocument
         {
-            SpecVersion = first.SpecVersion,
+            SpecVersion = first.SpecVersion
         };
         CopyHeader(first.Header, merged.Header);
         var groups = new Dictionary<string, CliffGroup>(StringComparer.Ordinal);
@@ -958,7 +969,7 @@ public sealed class CliffI18n
                         Path = group.Path,
                         Context = group.Context,
                         Type = group.Type,
-                        MaxWidth = group.MaxWidth,
+                        MaxWidth = group.MaxWidth
                     };
                     foreach (string emotion in group.Emotions)
                     {
@@ -1026,7 +1037,7 @@ public sealed class CliffI18n
         {
             Locale = locale,
             BidiIsolation = _options.BidiIsolation,
-            Functions = _options.IcuFunctions ?? _defaultFunctions,
+            Functions = _options.IcuFunctions ?? _defaultFunctions
         };
     }
 
@@ -1057,10 +1068,7 @@ public sealed class CliffI18n
         return merged;
     }
 
-    private static readonly IReadOnlyDictionary<string, object?> EmptyParameters =
-        new Dictionary<string, object?>(StringComparer.Ordinal);
-
-    private bool InScope(CliffMessageRecord record, CliffScope? scope)
+    private static bool InScope(CliffMessageRecord record, CliffScope? scope)
     {
         if (scope is null)
         {
@@ -1080,7 +1088,7 @@ public sealed class CliffI18n
 
     private void ReportFallback(string canonicalId, string? locale, string reason)
     {
-        string key = canonicalId + "|" + _locale + "|" + locale;
+        string key = canonicalId + "|" + Locale + "|" + locale;
         if (!_reportedFallbacks.Add(key))
         {
             return;
@@ -1089,9 +1097,9 @@ public sealed class CliffI18n
         Diagnose(
             CliffSeverity.Info,
             CliffI18nDiagnosticCodes.FallbackUsed,
-            $"Entry '{canonicalId}' fell back to '{locale}' ({reason}) for '{_locale}'.",
+            $"Entry '{canonicalId}' fell back to '{locale}' ({reason}) for '{Locale}'.",
             canonicalId,
-            _locale);
+            Locale);
     }
 
     private void Diagnose(

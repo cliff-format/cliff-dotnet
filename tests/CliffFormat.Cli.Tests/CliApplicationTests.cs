@@ -4,11 +4,44 @@ namespace CliffFormat.Cli.Tests;
 
 public sealed class CliApplicationTests : IDisposable
 {
-    private readonly TextWriter originalOutput = Console.Out;
-    private readonly TextWriter originalError = Console.Error;
-    private readonly StringWriter output = new();
-    private readonly StringWriter error = new();
+    private const string ValidDocument = """
+                                         CLIFF 1.1
+                                         namespace: demo
+                                         clan: settings
+                                         source-language: en-US
+                                         target-language: zh-CN
+
+                                         [video]
+                                         type: label
+
+                                         <fullscreen>
+                                         source: "Fullscreen"
+                                         target: "全屏"
+                                         status: final
+                                         """;
+
+    private const string WidthDocument = """
+                                         CLIFF 1.1
+                                         namespace: demo
+                                         clan: settings
+                                         source-language: en-US
+                                         target-language: zh-CN
+
+                                         [video]
+                                         type: label
+                                         max-width: 2
+
+                                         <fullscreen>
+                                         source: "Fullscreen"
+                                         target: "全屏"
+                                         status: final
+                                         """;
+
     private readonly string directory;
+    private readonly StringWriter error = new();
+    private readonly TextWriter originalError = Console.Error;
+    private readonly TextWriter originalOutput = Console.Out;
+    private readonly StringWriter output = new();
 
     public CliApplicationTests()
     {
@@ -24,7 +57,7 @@ public sealed class CliApplicationTests : IDisposable
         Console.SetError(originalError);
         try
         {
-            Directory.Delete(directory, recursive: true);
+            Directory.Delete(directory, true);
         }
         catch (IOException)
         {
@@ -156,37 +189,4 @@ public sealed class CliApplicationTests : IDisposable
             "<root><data name=\"hello\"><value>Hello</value></data></root>");
         return path;
     }
-
-    private const string ValidDocument = """
-        CLIFF 1.1
-        namespace: demo
-        clan: settings
-        source-language: en-US
-        target-language: zh-CN
-
-        [video]
-        type: label
-
-        <fullscreen>
-        source: "Fullscreen"
-        target: "全屏"
-        status: final
-        """;
-
-    private const string WidthDocument = """
-        CLIFF 1.1
-        namespace: demo
-        clan: settings
-        source-language: en-US
-        target-language: zh-CN
-
-        [video]
-        type: label
-        max-width: 2
-
-        <fullscreen>
-        source: "Fullscreen"
-        target: "全屏"
-        status: final
-        """;
 }

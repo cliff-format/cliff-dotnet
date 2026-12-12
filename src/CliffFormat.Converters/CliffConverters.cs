@@ -18,10 +18,16 @@ public interface IResourceConverter
     /// <summary>
     ///     Reads a resource document into the CLIFF model.
     /// </summary>
+    /// <param name="text">The resource text.</param>
+    /// <param name="options">The read options.</param>
+    /// <returns>The resource entries and diagnostics.</returns>
     ResourceReadResult Read(string text, ResourceReadOptions options);
 
     /// <summary>
     ///     Writes the CLIFF model as the target resource format.
     /// </summary>
+    /// <param name="document">The CLIFF document.</param>
+    /// <param name="options">The write options.</param>
+    /// <returns>The serialized resource text.</returns>
     string Write(CliffDocument document, ResourceWriteOptions? options = null);
 }

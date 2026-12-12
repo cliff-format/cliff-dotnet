@@ -32,12 +32,12 @@ internal sealed class TestAnalyzerConfigOptions : AnalyzerConfigOptions
         _values = values ?? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     }
 
+    public override IEnumerable<string> Keys => _values.Keys;
+
     public override bool TryGetValue(string key, out string value)
     {
         return _values.TryGetValue(key, out value!);
     }
-
-    public override IEnumerable<string> Keys => _values.Keys;
 }
 
 internal sealed class TestOptionsProvider : AnalyzerConfigOptionsProvider

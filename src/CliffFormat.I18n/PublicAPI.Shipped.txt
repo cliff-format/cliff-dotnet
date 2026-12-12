@@ -321,3 +321,7 @@ static CliffFormat.I18n.IcuMessageFormat.FormatToParts(string! message, System.C
 static CliffFormat.I18n.IcuMessageFormat.FormatToParts(string! message, System.Collections.Generic.IReadOnlyDictionary<string!, object?>? parameters, CliffFormat.I18n.IcuFormatOptions! options) -> System.Collections.Generic.IReadOnlyList<CliffFormat.I18n.MessagePart!>!
 virtual CliffFormat.I18n.IcuFunctionFormatter.Invoke(object? value, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! options, System.Globalization.CultureInfo! culture) -> string!
 virtual CliffFormat.I18n.IcuFunctionSelector.Invoke(object? value, System.Globalization.CultureInfo! culture) -> System.Collections.Generic.IReadOnlyList<string!>!
+CliffFormat.I18n.CliffCatalogSetBuilder.Entry(string! groupPath, string! id, System.Action<CliffFormat.I18n.CliffCatalogSetEntryBuilder!>! configure) -> CliffFormat.I18n.CliffCatalogSetBuilder!
+CliffFormat.I18n.CliffCatalogSetBuilder.Entry(string! groupPath, string! id, string! source) -> CliffFormat.I18n.CliffCatalogSetBuilder!
+CliffFormat.I18n.CliffCatalogSetBuilder.Targets(params string![]! languages) -> CliffFormat.I18n.CliffCatalogSetBuilder!
+CliffFormat.I18n.CliffI18nException.CliffI18nException() -> void

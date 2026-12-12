@@ -233,3 +233,9 @@ static CliffFormat.Converters.ResxImportOptions.operator !=(CliffFormat.Converte
 static CliffFormat.Converters.ResxImportOptions.operator ==(CliffFormat.Converters.ResxImportOptions? left, CliffFormat.Converters.ResxImportOptions? right) -> bool
 static CliffFormat.Converters.ResxImportResult.operator !=(CliffFormat.Converters.ResxImportResult? left, CliffFormat.Converters.ResxImportResult? right) -> bool
 static CliffFormat.Converters.ResxImportResult.operator ==(CliffFormat.Converters.ResxImportResult? left, CliffFormat.Converters.ResxImportResult? right) -> bool
+CliffFormat.Converters.ResxExportOptions.Role.get -> CliffFormat.Converters.ResxExportRole
+CliffFormat.Converters.ResxExportOptions.Role.init -> void
+CliffFormat.Converters.ResxExportRole
+CliffFormat.Converters.ResxExportRole.Both = 0 -> CliffFormat.Converters.ResxExportRole
+CliffFormat.Converters.ResxExportRole.Neutral = 1 -> CliffFormat.Converters.ResxExportRole
+CliffFormat.Converters.ResxExportRole.Target = 2 -> CliffFormat.Converters.ResxExportRole

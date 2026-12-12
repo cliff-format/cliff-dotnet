@@ -327,11 +327,9 @@ internal static partial class CliffParser
                         raw,
                         CliffDiagnosticCodes.DuplicateField);
                 }
-                else
-                {
-                    seen.Add(key);
-                    AssignExtension(container, key, rawValue);
-                }
+
+                seen.Add(key);
+                AssignExtension(container, key, rawValue);
 
                 RecordHeaderLine(header, container, key, lineNumber);
                 lastContainer = container;
@@ -390,8 +388,7 @@ internal static partial class CliffParser
         {
             throw Error(
                 "The CLIFF version line is required; a missing version line is not a tolerant relaxation.",
-                1,
-                null);
+                1);
         }
 
         return document;

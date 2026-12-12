@@ -3,25 +3,25 @@ namespace CliffFormat.Tests;
 public sealed class CliffSpecGapTests
 {
     private const string BaseDocument = """
-        CLIFF 1.1
-        namespace: demo
-        clan: settings
-        source-language: en-US
-        target-language: zh-CN
+                                        CLIFF 1.1
+                                        namespace: demo
+                                        clan: settings
+                                        source-language: en-US
+                                        target-language: zh-CN
 
-        [video]
-        type: label
+                                        [video]
+                                        type: label
 
-        <fullscreen>
-        source: "Fullscreen"
-        target: "全屏"
-        status: final
-        """;
+                                        <fullscreen>
+                                        source: "Fullscreen"
+                                        target: "全屏"
+                                        status: final
+                                        """;
 
     [Fact]
     public void Parse_rejects_a_quoted_name()
     {
-        var text = BaseDocument.Replace("namespace: demo", "namespace: \"demo\"");
+        string text = BaseDocument.Replace("namespace: demo", "namespace: \"demo\"");
 
         Assert.Throws<CliffFormatException>(() => Cliff.Parse(text));
     }
@@ -29,10 +29,10 @@ public sealed class CliffSpecGapTests
     [Fact]
     public void Parse_rejects_whitespace_inside_section_brackets()
     {
-        var text = BaseDocument.Replace("[video]", "[ video ]");
+        string text = BaseDocument.Replace("[video]", "[ video ]");
 
         Assert.Throws<CliffFormatException>(() => Cliff.Parse(text));
-        var document = Cliff.ParseTolerant(text);
+        CliffDocument document = Cliff.ParseTolerant(text);
         Assert.Equal("video", document.Groups[0].Path);
         Assert.Contains(document.Repairs, repair => repair.Category == "name-normalized");
     }
@@ -40,16 +40,16 @@ public sealed class CliffSpecGapTests
     [Fact]
     public void Parse_rejects_a_quoted_integer_without_an_invalid_cast()
     {
-        var text = BaseDocument.Replace("[video]", "[video]\nmax-width: \"12\"");
+        string text = BaseDocument.Replace("[video]", "[video]\nmax-width: \"12\"");
 
-        var exception = Assert.Throws<CliffFormatException>(() => Cliff.Parse(text));
+        CliffFormatException exception = Assert.Throws<CliffFormatException>(() => Cliff.Parse(text));
         Assert.NotEqual(0, exception.Line);
     }
 
     [Fact]
     public void Serialize_omits_an_empty_variant()
     {
-        var document = Cliff.Parse(BaseDocument);
+        CliffDocument document = Cliff.Parse(BaseDocument);
         document.Header.VariantTag = string.Empty;
 
         Assert.DoesNotContain("variant:", Cliff.Serialize(document), StringComparison.Ordinal);
@@ -58,7 +58,7 @@ public sealed class CliffSpecGapTests
     [Fact]
     public void Parse_rejects_an_empty_emotion_list()
     {
-        var text = BaseDocument.Replace("type: label", "type: label\nemotion: []");
+        string text = BaseDocument.Replace("type: label", "type: label\nemotion: []");
 
         Assert.Throws<CliffFormatException>(() => Cliff.Parse(text));
     }
@@ -66,8 +66,8 @@ public sealed class CliffSpecGapTests
     [Fact]
     public void Validate_checks_icu_in_header_and_context_strings()
     {
-        var text = BaseDocument.Replace("clan: settings", "clan: settings\ntitle: \"broken {\"");
-        var diagnostics = Cliff.Validate(text);
+        string text = BaseDocument.Replace("clan: settings", "clan: settings\ntitle: \"broken {\"");
+        IReadOnlyList<CliffDiagnostic> diagnostics = Cliff.Validate(text);
 
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Code == CliffDiagnosticCodes.IcuBraceBalance);
@@ -76,10 +76,10 @@ public sealed class CliffSpecGapTests
     [Fact]
     public void Validate_warns_for_a_glossary_non_term_type()
     {
-        var text = BaseDocument
+        string text = BaseDocument
             .Replace("target-language: zh-CN", "target-language: zh-CN\nvariant: glossary")
             .Replace("type: label", "type: sentence");
-        var diagnostics = Cliff.Validate(text);
+        IReadOnlyList<CliffDiagnostic> diagnostics = Cliff.Validate(text);
 
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Code == CliffDiagnosticCodes.InvalidTag &&
@@ -92,10 +92,10 @@ public sealed class CliffSpecGapTests
     [Fact]
     public void Validate_warns_when_a_glossary_target_is_missing()
     {
-        var text = BaseDocument
+        string text = BaseDocument
             .Replace("target-language: zh-CN", "target-language: zh-CN\nvariant: glossary")
             .Replace("target: \"全屏\"\nstatus: final", "status: initial");
-        var diagnostics = Cliff.Validate(text);
+        IReadOnlyList<CliffDiagnostic> diagnostics = Cliff.Validate(text);
 
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Code == CliffDiagnosticCodes.TargetRequired &&
@@ -105,14 +105,14 @@ public sealed class CliffSpecGapTests
     [Fact]
     public void Validate_rejects_a_standard_document_with_no_entries()
     {
-        var text = """
-            CLIFF 1.1
-            namespace: demo
-            clan: empty
-            source-language: en-US
-            target-language: zh-CN
-            """;
-        var diagnostics = Cliff.Validate(text);
+        string text = """
+                      CLIFF 1.1
+                      namespace: demo
+                      clan: empty
+                      source-language: en-US
+                      target-language: zh-CN
+                      """;
+        IReadOnlyList<CliffDiagnostic> diagnostics = Cliff.Validate(text);
 
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Code == CliffDiagnosticCodes.RequiredField &&
@@ -122,14 +122,14 @@ public sealed class CliffSpecGapTests
     [Fact]
     public void Width_is_off_by_default_and_a_warning_when_enabled()
     {
-        var text = BaseDocument
+        string text = BaseDocument
             .Replace("[video]", "[video]\nmax-width: 1")
             .Replace("target: \"全屏\"", "target: \"AB\"");
         Assert.DoesNotContain(
             Cliff.Validate(text),
             diagnostic => diagnostic.Code == CliffDiagnosticCodes.Width);
 
-        var diagnostics = Cliff.Validate(
+        IReadOnlyList<CliffDiagnostic> diagnostics = Cliff.Validate(
             text,
             new CliffValidateOptions { CheckWidth = true });
 
@@ -141,19 +141,19 @@ public sealed class CliffSpecGapTests
     [Fact]
     public void Width_counts_a_flag_pair_and_a_skin_tone_sequence_once()
     {
-        var flag = BaseDocument
+        string flag = BaseDocument
             .Replace("[video]", "[video]\nmax-width: 2")
             .Replace("target: \"全屏\"", "target: \"🇨🇳\"");
         Assert.DoesNotContain(Cliff.Validate(flag),
             diagnostic => diagnostic.Code == CliffDiagnosticCodes.Width);
 
-        var skinTone = BaseDocument
+        string skinTone = BaseDocument
             .Replace("[video]", "[video]\nmax-width: 2")
             .Replace("target: \"全屏\"", "target: \"👍🏽\"");
         Assert.DoesNotContain(Cliff.Validate(skinTone),
             diagnostic => diagnostic.Code == CliffDiagnosticCodes.Width);
 
-        var ambiguous = BaseDocument
+        string ambiguous = BaseDocument
             .Replace("[video]", "[video]\nmax-width: 1")
             .Replace("target: \"全屏\"", "target: \"\U0001F100\"");
         Assert.DoesNotContain(Cliff.Validate(ambiguous),
@@ -163,20 +163,20 @@ public sealed class CliffSpecGapTests
     [Fact]
     public void Duplicate_entry_ids_report_both_lines_and_the_canonical_id()
     {
-        var text = BaseDocument.Replace("<fullscreen>", "<fullscreen>\n\n<fullscreen>");
-        var diagnostics = Cliff.Validate(text);
+        string text = BaseDocument.Replace("<fullscreen>", "<fullscreen>\n\n<fullscreen>");
+        IReadOnlyList<CliffDiagnostic> diagnostics = Cliff.Validate(text);
         var duplicates = diagnostics
             .Where(diagnostic => diagnostic.Code == CliffDiagnosticCodes.DuplicateEntryId)
             .ToList();
 
-        var duplicate = Assert.Single(duplicates);
+        CliffDiagnostic duplicate = Assert.Single(duplicates);
         Assert.Contains("demo.settings.video.fullscreen", duplicate.Message, StringComparison.Ordinal);
     }
 
     [Fact]
     public void Parse_rejects_extra_space_in_the_version_line()
     {
-        var text = BaseDocument.Replace("CLIFF 1.1", "CLIFF  1.1");
+        string text = BaseDocument.Replace("CLIFF 1.1", "CLIFF  1.1");
 
         Assert.Throws<CliffFormatException>(() => Cliff.Parse(text));
     }
@@ -184,8 +184,8 @@ public sealed class CliffSpecGapTests
     [Fact]
     public void Tolerant_repairs_extra_space_in_the_version_line()
     {
-        var text = BaseDocument.Replace("CLIFF 1.1", "CLIFF\t1.1");
-        var document = Cliff.ParseTolerant(text);
+        string text = BaseDocument.Replace("CLIFF 1.1", "CLIFF\t1.1");
+        CliffDocument document = Cliff.ParseTolerant(text);
 
         Assert.Equal(CliffVersion.V1_1, document.SpecVersion);
         Assert.Contains(document.Repairs, repair => repair.Category == "version");
@@ -194,12 +194,12 @@ public sealed class CliffSpecGapTests
     [Fact]
     public void Header_diagnostics_report_the_field_line()
     {
-        var text = BaseDocument.Replace(
+        string text = BaseDocument.Replace(
             "target-language: zh-CN",
             "target-language: zh-CN\nvariant: wierd");
-        var diagnostics = Cliff.Validate(text);
+        IReadOnlyList<CliffDiagnostic> diagnostics = Cliff.Validate(text);
 
-        var variant = Assert.Single(diagnostics, diagnostic =>
+        CliffDiagnostic variant = Assert.Single(diagnostics, diagnostic =>
             diagnostic.Code == CliffDiagnosticCodes.InvalidTag);
         Assert.Equal(6, variant.Line);
     }
@@ -207,11 +207,11 @@ public sealed class CliffSpecGapTests
     [Fact]
     public void Parse_reports_the_duplicate_field_code()
     {
-        var text = BaseDocument.Replace(
+        string text = BaseDocument.Replace(
             "source: \"Fullscreen\"",
             "source: \"Fullscreen\"\nsource: \"Again\"");
 
-        var exception = Assert.Throws<CliffFormatException>(() => Cliff.Parse(text));
+        CliffFormatException exception = Assert.Throws<CliffFormatException>(() => Cliff.Parse(text));
         Assert.Equal(CliffDiagnosticCodes.DuplicateField, exception.Code);
         Assert.Equal(12, exception.Line);
     }
@@ -219,9 +219,9 @@ public sealed class CliffSpecGapTests
     [Fact]
     public void Tolerant_reports_a_trimmed_entry_id()
     {
-        var text = BaseDocument.Replace("<fullscreen>", "< fullscreen >");
-        var document = Cliff.ParseTolerant(text);
-        var entry = document.Groups[0].Entries[0];
+        string text = BaseDocument.Replace("<fullscreen>", "< fullscreen >");
+        CliffDocument document = Cliff.ParseTolerant(text);
+        CliffEntry entry = document.Groups[0].Entries[0];
 
         Assert.Equal("fullscreen", entry.Id);
         Assert.Contains(document.Repairs, repair =>
@@ -231,12 +231,12 @@ public sealed class CliffSpecGapTests
     [Fact]
     public void Effective_emotions_and_context_follow_inheritance()
     {
-        var text = BaseDocument
+        string text = BaseDocument
             .Replace("[video]", "[video]\ncontext: \"Screen.\"")
             .Replace("source: \"Fullscreen\"", "source: \"Fullscreen\"\ncontext: \"Toggle.\"");
-        var document = Cliff.Parse(text);
-        var group = document.Groups[0];
-        var entry = group.Entries[0];
+        CliffDocument document = Cliff.Parse(text);
+        CliffGroup group = document.Groups[0];
+        CliffEntry entry = group.Entries[0];
 
         Assert.Equal(["objective"], group.GetEffectiveEmotions(entry));
         Assert.Equal("Screen. Toggle.", group.GetEffectiveContext(entry));
@@ -246,8 +246,8 @@ public sealed class CliffSpecGapTests
     [Fact]
     public void Serialize_emits_NFC()
     {
-        var text = BaseDocument.Replace("Fullscreen", "e\u0301");
-        var document = Cliff.Parse(text);
+        string text = BaseDocument.Replace("Fullscreen", "e\u0301");
+        CliffDocument document = Cliff.Parse(text);
 
         Assert.Contains("\u00e9", Cliff.Serialize(document), StringComparison.Ordinal);
     }
@@ -255,10 +255,10 @@ public sealed class CliffSpecGapTests
     [Fact]
     public void Validation_applies_the_1_1_grammar_to_a_1_0_declaration()
     {
-        var text = BaseDocument
+        string text = BaseDocument
             .Replace("CLIFF 1.1", "CLIFF 1.0")
             .Replace("<fullscreen>", "<Fullscreen>");
-        var document = Cliff.Parse(text);
+        CliffDocument document = Cliff.Parse(text);
 
         Assert.Equal(CliffVersion.V1_0, document.SpecVersion);
         Assert.DoesNotContain(
@@ -270,14 +270,15 @@ public sealed class CliffSpecGapTests
     [Fact]
     public void Parse_rejects_a_one_letter_language_tag()
     {
-        var text = BaseDocument.Replace("source-language: en-US", "source-language: e");
+        string text = BaseDocument.Replace("source-language: en-US", "source-language: e");
 
         Assert.Throws<CliffFormatException>(() => Cliff.Parse(text));
     }
+
     [Fact]
     public void Parse_rejects_an_extension_continuation()
     {
-        var text = BaseDocument.Replace("type: label", "type: label\nx-note: \"one\"\n  \" two\"");
+        string text = BaseDocument.Replace("type: label", "type: label\nx-note: \"one\"\n  \" two\"");
 
         Assert.Throws<CliffFormatException>(() => Cliff.Parse(text));
     }

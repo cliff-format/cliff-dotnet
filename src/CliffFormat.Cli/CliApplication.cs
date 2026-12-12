@@ -8,61 +8,61 @@ namespace CliffFormat.Cli;
 internal static class CliApplication
 {
     internal const string Usage = """
-                     Usage: cliff-format <command> [options]
+                                  Usage: cliff-format <command> [options]
 
-                     Commands:
-                       validate <file>... [options]   Validate one or more CLIFF documents
-                       generate <file>... [options]   Generate a C# or JSON catalog
-                       export <file> [--tolerant]     Export a CLIFF document to another resource format
-                       import <file>                  Import RESX files into a CLIFF document
-                       sync <path>...                 Generate and merge CLIFF files from C# declarations
-                       --help                         Show this help
-                       --version                      Show the tool version
+                                  Commands:
+                                    validate <file>... [options]   Validate one or more CLIFF documents
+                                    generate <file>... [options]   Generate a C# or JSON catalog
+                                    export <file> [--tolerant]     Export a CLIFF document to another resource format
+                                    import <file>                  Import RESX files into a CLIFF document
+                                    sync <path>...                 Generate and merge CLIFF files from C# declarations
+                                    --help                         Show this help
+                                    --version                      Show the tool version
 
-                     Common options:
-                       --tolerant             Apply Appendix C repairs and report each one
+                                  Common options:
+                                    --tolerant             Apply Appendix C repairs and report each one
 
-                     Validate options:
-                       --style                Report style-guide deviations as warnings
-                       --check-layout         Promote layout mismatches from warnings to errors
-                       --check-width          Report display width overflow as warnings
-                       --no-check-width       Disable the width check (the default)
+                                  Validate options:
+                                    --style                Report style-guide deviations as warnings
+                                    --check-layout         Promote layout mismatches from warnings to errors
+                                    --check-width          Report display width overflow as warnings
+                                    --no-check-width       Disable the width check (the default)
 
-                     Generate options:
-                       --generator <name>     csharp (default) or json
-                       --output <file>        Output file; default is the generator file name
-                       --namespace <name>     C# namespace; default CliffFormat.Generated
-                       --class-name <name>    C# class name; default CliffCatalog
+                                  Generate options:
+                                    --generator <name>     csharp (default) or json
+                                    --output <file>        Output file; default is the generator file name
+                                    --namespace <name>     C# namespace; default CliffFormat.Generated
+                                    --class-name <name>    C# class name; default CliffCatalog
 
-                     Export options:
-                       --format <name>        resx (default), json, yaml, csv, po, xliff, fluent, android, ios
-                       --output <path>        Destination directory for resx, or output file/directory for other formats
-                       --base-name <name>     Resource base name; default is the document clan
-                       --key-style <style>    canonical (default) or entry
-                       --no-comments          Omit metadata comments where the format supports them
+                                  Export options:
+                                    --format <name>        resx (default), json, yaml, csv, po, xliff, fluent, android, ios
+                                    --output <path>        Destination directory for resx, or output file/directory for other formats
+                                    --base-name <name>     Resource base name; default is the document clan
+                                    --key-style <style>    canonical (default) or entry
+                                    --no-comments          Omit metadata comments where the format supports them
 
-                     Import options:
-                       --format <name>            resx (default), json, yaml, csv, po, xliff, fluent, android, ios
-                       --target <file>            Target-culture RESX file (resx only)
-                       --output <file>            Destination CLIFF file (required)
-                       --target-language <tag>    Target language; inferred from the target file name
-                       --source-language <tag>    Source language; default en-US
-                       --namespace <name>         Namespace; default demo
-                       --clan <name>              Clan; default imported
-                       --group <path>             Default group; default main
-                       --type <tag>               Default type; default sentence
-                       --status <tag>             Status override
-                       --key-style <style>        canonical (default) or entry
+                                  Import options:
+                                    --format <name>            resx (default), json, yaml, csv, po, xliff, fluent, android, ios
+                                    --target <file>            Target-culture RESX file (resx only)
+                                    --output <file>            Destination CLIFF file (required)
+                                    --target-language <tag>    Target language; inferred from the target file name
+                                    --source-language <tag>    Source language; default en-US
+                                    --namespace <name>         Namespace; default demo
+                                    --clan <name>              Clan; default imported
+                                    --group <path>             Default group; default main
+                                    --type <tag>               Default type; default sentence
+                                    --status <tag>             Status override
+                                    --key-style <style>        canonical (default) or entry
 
-                     Sync options:
-                       --root <dir>               Localization root; default Localization
-                       --target-language <tag>    Add a target language; repeatable
-                       --output <file>            Generated C# accessor catalog
-                       --catalog-namespace <ns>   C# namespace; default CliffFormat.Generated
-                       --class-name <name>        C# class name; default CliffStrings
-                       --prune                    Remove entries and groups no longer declared
-                       --dry-run                  Report changes without writing files
-                     """;
+                                  Sync options:
+                                    --root <dir>               Localization root; default Localization
+                                    --target-language <tag>    Add a target language; repeatable
+                                    --output <file>            Generated C# accessor catalog
+                                    --catalog-namespace <ns>   C# namespace; default CliffFormat.Generated
+                                    --class-name <name>        C# class name; default CliffStrings
+                                    --prune                    Remove entries and groups no longer declared
+                                    --dry-run                  Report changes without writing files
+                                  """;
 
     public static int Run(string[] args)
     {
@@ -104,7 +104,7 @@ internal static class CliApplication
         }
     }
 
-    static int Validate(string[] args)
+    private static int Validate(string[] args)
     {
         var files = new List<string>();
         bool tolerant = false;
@@ -172,7 +172,7 @@ internal static class CliApplication
         }
     }
 
-    static int Generate(string[] args)
+    private static int Generate(string[] args)
     {
         var files = new List<string>();
         bool tolerant = false;
@@ -306,7 +306,7 @@ internal static class CliApplication
         }
     }
 
-    static int Export(string[] args)
+    private static int Export(string[] args)
     {
         if (args.Length == 2 && args[1] is "--help" or "-h")
         {
@@ -480,7 +480,7 @@ internal static class CliApplication
         }
     }
 
-    static int Import(string[] args)
+    private static int Import(string[] args)
     {
         if (args.Length == 2 && args[1] is "--help" or "-h")
         {
@@ -707,7 +707,7 @@ internal static class CliApplication
         }
     }
 
-    static string? FormatAlias(string format)
+    private static string? FormatAlias(string format)
     {
         return format.Trim().ToLowerInvariant() switch
         {
@@ -724,7 +724,7 @@ internal static class CliApplication
         };
     }
 
-    static IResourceConverter CreateConverter(string format)
+    private static IResourceConverter CreateConverter(string format)
     {
         return FormatAlias(format) switch
         {
@@ -740,7 +740,7 @@ internal static class CliApplication
         };
     }
 
-    static bool TryParseKeyStyle(string value, out ResxKeyStyle style)
+    private static bool TryParseKeyStyle(string value, out ResxKeyStyle style)
     {
         switch (value.Trim().ToLowerInvariant())
         {
@@ -758,7 +758,7 @@ internal static class CliApplication
         }
     }
 
-    static bool TryReadValue(string[] args, ref int index, string option, out string value)
+    private static bool TryReadValue(string[] args, ref int index, string option, out string value)
     {
         if (index + 1 >= args.Length)
         {
@@ -771,21 +771,21 @@ internal static class CliApplication
         return true;
     }
 
-    static void WriteRepairs(IEnumerable<CliffRepair> repairs)
+    private static void WriteRepairs(IEnumerable<CliffRepair> repairs)
     {
         foreach (CliffRepair repair in repairs)
         {
             Console.WriteLine(repair);
         }
 
-        var count = repairs.Count();
+        int count = repairs.Count();
         if (count > 0)
         {
             Console.WriteLine($"{count} repair(s).");
         }
     }
 
-    static void WriteDiagnostics(IReadOnlyList<CliffDiagnostic> diagnostics)
+    private static void WriteDiagnostics(IReadOnlyList<CliffDiagnostic> diagnostics)
     {
         foreach (CliffDiagnostic diagnostic in diagnostics)
         {
@@ -797,7 +797,7 @@ internal static class CliApplication
         Console.WriteLine($"{errors} error(s), {warnings} warning(s).");
     }
 
-    static string FormatError(CliffFormatException exception)
+    private static string FormatError(CliffFormatException exception)
     {
         string location = exception.Line is null ? string.Empty : $"line {exception.Line}: ";
         var builder = new StringBuilder();
@@ -821,10 +821,11 @@ internal static class CliApplication
         return builder.ToString();
     }
 
-    static string GetVersion()
+    private static string GetVersion()
     {
         Assembly assembly = typeof(CliApplication).Assembly;
-        string? informational = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        string? informational =
+            assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
         string version = informational ?? assembly.GetName().Version?.ToString() ?? "0.0.0";
         int plus = version.IndexOf('+', StringComparison.Ordinal);
         return plus >= 0 ? version[..plus] : version;

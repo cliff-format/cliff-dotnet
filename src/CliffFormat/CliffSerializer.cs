@@ -67,6 +67,7 @@ internal static class CliffSerializer
                 {
                     lines.Add($"source: {CliffString.Quote(entry.Source)}");
                 }
+
                 if (entry.Target is not null)
                 {
                     lines.Add($"target: {CliffString.Quote(entry.Target)}");

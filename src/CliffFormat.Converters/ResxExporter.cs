@@ -20,7 +20,8 @@ public static class ResxExporter
 
     /// <summary>
     ///     Exports the document as one neutral RESX and, when the target language differs,
-    ///     one target-culture RESX.
+    ///     one target-culture RESX. <see cref="ResxExportOptions.Role" /> selects a
+    ///     single side, which a multi-document build uses to write each culture once.
     /// </summary>
     /// <param name="document">
     ///     The document to export.
@@ -60,12 +61,14 @@ public static class ResxExporter
 
         string sourceCulture = document.Header.SourceLanguage;
         string targetCulture = document.Header.TargetLanguage;
-        var files = new List<ResxFile>
+        var files = new List<ResxFile>();
+        if (options.Role is ResxExportRole.Both or ResxExportRole.Neutral)
         {
-            CreateFile(document, baseName + ".resx", sourceCulture, true, options)
-        };
+            files.Add(CreateFile(document, baseName + ".resx", sourceCulture, true, options));
+        }
 
-        if (!string.IsNullOrWhiteSpace(targetCulture) &&
+        if (options.Role is ResxExportRole.Both or ResxExportRole.Target &&
+            !string.IsNullOrWhiteSpace(targetCulture) &&
             !string.Equals(targetCulture, sourceCulture, StringComparison.OrdinalIgnoreCase))
         {
             files.Add(CreateFile(

@@ -8,7 +8,7 @@ internal static class FixtureLocator
     {
         root = string.Empty;
 
-        var configured = Environment.GetEnvironmentVariable("CLIFF_TEST_ROOT");
+        string? configured = Environment.GetEnvironmentVariable("CLIFF_TEST_ROOT");
         if (!string.IsNullOrWhiteSpace(configured) && Directory.Exists(configured))
         {
             root = Path.GetFullPath(configured);
@@ -18,7 +18,7 @@ internal static class FixtureLocator
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
         while (directory is not null)
         {
-            var candidate = Path.GetFullPath(
+            string candidate = Path.GetFullPath(
                 Path.Combine(directory.FullName, "..", "cliff-test", "tests", "fixtures"));
 
             if (Directory.Exists(candidate))
@@ -76,10 +76,10 @@ internal static class FixtureLocator
     {
         root = string.Empty;
 
-        var configured = Environment.GetEnvironmentVariable("CLIFF_SPEC_ROOT");
+        string? configured = Environment.GetEnvironmentVariable("CLIFF_SPEC_ROOT");
         if (!string.IsNullOrWhiteSpace(configured))
         {
-            var candidate = Path.Combine(configured, "spec", "examples");
+            string candidate = Path.Combine(configured, "spec", "examples");
             if (Directory.Exists(candidate))
             {
                 root = Path.GetFullPath(candidate);
@@ -87,9 +87,9 @@ internal static class FixtureLocator
             }
         }
 
-        if (TryGetRoot(out var fixtures))
+        if (TryGetRoot(out string fixtures))
         {
-            var candidate = Path.GetFullPath(
+            string candidate = Path.GetFullPath(
                 Path.Combine(fixtures, "..", "..", "..", "cliff", "spec", "examples"));
             if (Directory.Exists(candidate))
             {

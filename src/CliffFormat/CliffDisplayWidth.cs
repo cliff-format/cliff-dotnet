@@ -165,7 +165,7 @@ internal static class CliffDisplayWidth
                 continue;
             }
 
-            if ((codePoint is >= 0x30 and <= 0x39 or 0x23 or 0x2A) &&
+            if (codePoint is >= 0x30 and <= 0x39 or 0x23 or 0x2A &&
                 next == 0xFE0F &&
                 position + 2 < codePoints.Count &&
                 codePoints[position + 2] == 0x20E3)

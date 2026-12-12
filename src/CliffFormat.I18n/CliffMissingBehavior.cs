@@ -23,5 +23,5 @@ public enum CliffMissingBehavior
     /// <summary>
     ///     Throw a <see cref="CliffMissingEntryException" />.
     /// </summary>
-    Throw = 3,
+    Throw = 3
 }

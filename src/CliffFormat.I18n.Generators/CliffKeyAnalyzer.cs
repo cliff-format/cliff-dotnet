@@ -6,26 +6,39 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace CliffFormat.I18n.Generators;
 
+/// <summary>
+///     Reports literal entry keys that do not exist in the CLIFF catalog.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class CliffKeyAnalyzer : DiagnosticAnalyzer
 {
+    /// <summary>
+    ///     Describes a literal key that does not match any catalog entry.
+    /// </summary>
     public static readonly DiagnosticDescriptor UnknownKey = new(
         "CLF1001",
         "Unknown CLIFF entry key",
         "The key '{0}' does not match any entry in the CLIFF catalog",
         "CliffFormat.I18n",
         DiagnosticSeverity.Warning,
-        isEnabledByDefault: true);
+        true);
 
+    /// <inheritdoc />
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [UnknownKey];
 
+    /// <inheritdoc />
     public override void Initialize(AnalysisContext context)
     {
+        if (context is null)
+        {
+            throw new ArgumentNullException(nameof(context));
+        }
+
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
         context.EnableConcurrentExecution();
         context.RegisterCompilationStartAction(static start =>
         {
-            CatalogIndex? index = CatalogIndex.Load(start.Options.AdditionalFiles);
+            var index = CatalogIndex.Load(start.Options.AdditionalFiles);
             if (index is null || index.IsEmpty)
             {
                 return;
@@ -57,7 +70,8 @@ public sealed class CliffKeyAnalyzer : DiagnosticAnalyzer
         string? key = GetConstantString(context, access.ArgumentList.Arguments[0].Expression);
         if (key is not null && !index.Contains(key))
         {
-            context.ReportDiagnostic(Diagnostic.Create(UnknownKey, access.ArgumentList.Arguments[0].GetLocation(), key));
+            context.ReportDiagnostic(Diagnostic.Create(UnknownKey, access.ArgumentList.Arguments[0].GetLocation(),
+                key));
         }
     }
 
@@ -69,7 +83,8 @@ public sealed class CliffKeyAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        if (context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is not IMethodSymbol method)
+        if (context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken).Symbol is not IMethodSymbol
+            method)
         {
             return;
         }
@@ -82,7 +97,8 @@ public sealed class CliffKeyAnalyzer : DiagnosticAnalyzer
         string? key = GetConstantString(context, invocation.ArgumentList.Arguments[0].Expression);
         if (key is not null && !index.Contains(key))
         {
-            context.ReportDiagnostic(Diagnostic.Create(UnknownKey, invocation.ArgumentList.Arguments[0].GetLocation(), key));
+            context.ReportDiagnostic(Diagnostic.Create(UnknownKey, invocation.ArgumentList.Arguments[0].GetLocation(),
+                key));
         }
     }
 
@@ -120,7 +136,8 @@ public sealed class CliffKeyAnalyzer : DiagnosticAnalyzer
 
                 any = true;
                 var problems = new List<string>();
-                foreach (CliffKeyInfo key in CliffCatalogReader.Read(file.GetText()?.ToString() ?? string.Empty, problems))
+                foreach (CliffKeyInfo key in CliffCatalogReader.Read(file.GetText()?.ToString() ?? string.Empty,
+                             problems))
                 {
                     index._canonical.Add(key.Canonical);
                 }

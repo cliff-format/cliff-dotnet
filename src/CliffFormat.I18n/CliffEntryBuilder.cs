@@ -6,18 +6,17 @@ namespace CliffFormat.I18n;
 public sealed class CliffEntryBuilder
 {
     private readonly CliffGroupBuilder _group;
-    private readonly CliffEntry _entry;
 
     internal CliffEntryBuilder(CliffGroupBuilder group, CliffEntry entry)
     {
         _group = group;
-        _entry = entry;
+        Entry = entry;
     }
 
     /// <summary>
     ///     Gets the entry being built.
     /// </summary>
-    public CliffEntry Entry => _entry;
+    public CliffEntry Entry { get; }
 
     /// <summary>
     ///     Sets the source text.
@@ -25,7 +24,12 @@ public sealed class CliffEntryBuilder
     /// <param name="source">The source text.</param>
     public CliffEntryBuilder Source(string source)
     {
-        _entry.Source = source;
+        if (source is null)
+        {
+            throw new ArgumentNullException(nameof(source));
+        }
+
+        Entry.Source = source;
         return this;
     }
 
@@ -35,7 +39,7 @@ public sealed class CliffEntryBuilder
     /// <param name="target">The target text.</param>
     public CliffEntryBuilder Target(string? target)
     {
-        _entry.Target = target;
+        Entry.Target = target;
         return this;
     }
 
@@ -45,7 +49,7 @@ public sealed class CliffEntryBuilder
     /// <param name="type">A CLIFF type tag.</param>
     public CliffEntryBuilder Type(string? type)
     {
-        _entry.Type = type;
+        Entry.Type = type;
         return this;
     }
 
@@ -55,9 +59,14 @@ public sealed class CliffEntryBuilder
     /// <param name="emotions">The emotion tags.</param>
     public CliffEntryBuilder Emotion(params string[] emotions)
     {
+        if (emotions is null)
+        {
+            throw new ArgumentNullException(nameof(emotions));
+        }
+
         foreach (string emotion in emotions)
         {
-            _entry.Emotions.Add(emotion);
+            Entry.Emotions.Add(emotion);
         }
 
         return this;
@@ -69,7 +78,7 @@ public sealed class CliffEntryBuilder
     /// <param name="status">One of <c>initial</c>, <c>translated</c>, <c>reviewed</c> or <c>final</c>.</param>
     public CliffEntryBuilder Status(string? status)
     {
-        _entry.Status = status;
+        Entry.Status = status;
         return this;
     }
 
@@ -79,7 +88,7 @@ public sealed class CliffEntryBuilder
     /// <param name="context">The context text.</param>
     public CliffEntryBuilder Context(string? context)
     {
-        _entry.Context = context;
+        Entry.Context = context;
         return this;
     }
 
@@ -89,7 +98,7 @@ public sealed class CliffEntryBuilder
     /// <param name="cells">The maximum width.</param>
     public CliffEntryBuilder MaxWidth(int? cells)
     {
-        _entry.MaxWidth = cells;
+        Entry.MaxWidth = cells;
         return this;
     }
 
@@ -99,9 +108,14 @@ public sealed class CliffEntryBuilder
     /// <param name="paths">The reference paths or URLs.</param>
     public CliffEntryBuilder Reference(params string[] paths)
     {
+        if (paths is null)
+        {
+            throw new ArgumentNullException(nameof(paths));
+        }
+
         foreach (string path in paths)
         {
-            _entry.References.Add(path);
+            Entry.References.Add(path);
         }
 
         return this;
@@ -113,7 +127,7 @@ public sealed class CliffEntryBuilder
     /// <param name="reviewer">The reviewer name.</param>
     public CliffEntryBuilder Reviewer(string? reviewer)
     {
-        _entry.Reviewer = reviewer;
+        Entry.Reviewer = reviewer;
         return this;
     }
 
@@ -124,12 +138,22 @@ public sealed class CliffEntryBuilder
     /// <param name="value">The extension value.</param>
     public CliffEntryBuilder Extension(string name, string value)
     {
+        if (name is null)
+        {
+            throw new ArgumentNullException(nameof(name));
+        }
+
+        if (value is null)
+        {
+            throw new ArgumentNullException(nameof(value));
+        }
+
         if (!name.StartsWith("x-", StringComparison.Ordinal))
         {
             throw new ArgumentException($"Extension name '{name}' must start with 'x-'.", nameof(name));
         }
 
-        _entry.Extensions[name] = value;
+        Entry.Extensions[name] = value;
         return this;
     }
 

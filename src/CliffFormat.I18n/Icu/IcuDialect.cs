@@ -18,5 +18,5 @@ public enum IcuDialect
     /// <summary>
     ///     Unicode MessageFormat 2.
     /// </summary>
-    MessageFormat2 = 2,
+    MessageFormat2 = 2
 }

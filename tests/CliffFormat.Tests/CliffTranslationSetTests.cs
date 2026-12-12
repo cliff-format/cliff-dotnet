@@ -5,14 +5,14 @@ public sealed class CliffTranslationSetTests
     [Fact]
     public void ValidateTranslationSet_accepts_matching_languages()
     {
-        var documents = new[]
+        CliffDocument[] documents = new[]
         {
             Document("en-US", ("save", "Save", "Save")),
             Document("zh-CN", ("save", "Save", "保存")),
-            Document("ja-JP", ("save", "Save", "保存")),
+            Document("ja-JP", ("save", "Save", "保存"))
         };
 
-        var diagnostics = Cliff.ValidateTranslationSet(documents);
+        IReadOnlyList<CliffDiagnostic> diagnostics = Cliff.ValidateTranslationSet(documents);
 
         Assert.DoesNotContain(diagnostics,
             diagnostic => diagnostic.Code == CliffDiagnosticCodes.TranslationSet);
@@ -21,13 +21,13 @@ public sealed class CliffTranslationSetTests
     [Fact]
     public void ValidateTranslationSet_reports_a_missing_key()
     {
-        var documents = new[]
+        CliffDocument[] documents = new[]
         {
             Document("en-US", ("save", "Save", "Save"), ("cancel", "Cancel", "Cancel")),
-            Document("zh-CN", ("save", "Save", "保存")),
+            Document("zh-CN", ("save", "Save", "保存"))
         };
 
-        var diagnostics = Cliff.ValidateTranslationSet(documents);
+        IReadOnlyList<CliffDiagnostic> diagnostics = Cliff.ValidateTranslationSet(documents);
 
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Code == CliffDiagnosticCodes.TranslationSet &&
@@ -37,13 +37,13 @@ public sealed class CliffTranslationSetTests
     [Fact]
     public void ValidateTranslationSet_reports_a_placeholder_mismatch()
     {
-        var documents = new[]
+        CliffDocument[] documents = new[]
         {
             Document("en-US", ("count", "{0} items", "{0} items")),
-            Document("zh-CN", ("count", "{0} items", "{1} 项")),
+            Document("zh-CN", ("count", "{0} items", "{1} 项"))
         };
 
-        var diagnostics = Cliff.ValidateTranslationSet(documents);
+        IReadOnlyList<CliffDiagnostic> diagnostics = Cliff.ValidateTranslationSet(documents);
 
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Code == CliffDiagnosticCodes.TranslationSet &&
@@ -53,13 +53,13 @@ public sealed class CliffTranslationSetTests
     [Fact]
     public void ValidateTranslationSet_reports_a_source_mismatch()
     {
-        var documents = new[]
+        CliffDocument[] documents = new[]
         {
             Document("en-US", ("save", "Save", "Save")),
-            Document("zh-CN", ("save", "Store", "保存")),
+            Document("zh-CN", ("save", "Store", "保存"))
         };
 
-        var diagnostics = Cliff.ValidateTranslationSet(documents);
+        IReadOnlyList<CliffDiagnostic> diagnostics = Cliff.ValidateTranslationSet(documents);
 
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Message.Contains("Source text", StringComparison.Ordinal));
@@ -68,14 +68,14 @@ public sealed class CliffTranslationSetTests
     [Fact]
     public void ValidateTranslationSet_reports_duplicate_target_languages()
     {
-        var documents = new[]
+        CliffDocument[] documents = new[]
         {
             Document("en-US", ("save", "Save", "Save")),
             Document("zh-CN", ("save", "Save", "保存")),
-            Document("zh-CN", ("save", "Save", "储存")),
+            Document("zh-CN", ("save", "Save", "储存"))
         };
 
-        var diagnostics = Cliff.ValidateTranslationSet(documents);
+        IReadOnlyList<CliffDiagnostic> diagnostics = Cliff.ValidateTranslationSet(documents);
 
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Message.Contains("more than one document", StringComparison.Ordinal));
@@ -94,10 +94,10 @@ public sealed class CliffTranslationSetTests
             $"target-language: {targetLanguage}",
             string.Empty,
             "[missing]",
-            "type: label",
+            "type: label"
         };
 
-        foreach (var entry in entries)
+        foreach ((string Id, string Source, string Target) entry in entries)
         {
             lines.Add(string.Empty);
             lines.Add($"<{entry.Id}>");
@@ -109,6 +109,8 @@ public sealed class CliffTranslationSetTests
         return Cliff.Parse(string.Join('\n', lines));
     }
 
-    private static string Quote(string value) =>
-        "\"" + value.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
+    private static string Quote(string value)
+    {
+        return "\"" + value.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
+    }
 }
