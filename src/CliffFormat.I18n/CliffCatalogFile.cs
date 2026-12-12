@@ -54,6 +54,7 @@ public static class CliffCatalogFile
 
         var diagnostics = new List<CliffI18nDiagnostic>();
         CliffDocument merged = CliffDocumentCloner.Clone(existing);
+        MergeHeader(merged.Header, incoming.Header);
         var groups = merged.Groups.ToDictionary(group => group.Path, StringComparer.Ordinal);
         int added = 0;
         int updated = 0;
@@ -63,20 +64,22 @@ public static class CliffCatalogFile
         {
             if (!groups.TryGetValue(incomingGroup.Path, out CliffGroup? group))
             {
-                group = CliffDocumentCloner.CloneGroup(incomingGroup, includeEntries: false);
+                group = CliffDocumentCloner.CloneGroup(incomingGroup, false);
                 merged.Groups.Add(group);
                 groups.Add(group.Path, group);
             }
 
             foreach (CliffEntry incomingEntry in incomingGroup.Entries)
             {
-                CliffEntry? target = group.Entries.FirstOrDefault(entry => string.Equals(entry.Id, incomingEntry.Id, StringComparison.Ordinal));
+                CliffEntry? target = group.Entries.FirstOrDefault(entry =>
+                    string.Equals(entry.Id, incomingEntry.Id, StringComparison.Ordinal));
                 if (target is null)
                 {
                     if (!options.AddNew)
                     {
                         kept++;
-                        diagnostics.Add(Conflict(incomingEntry, "entry is not present in the existing document", merged));
+                        diagnostics.Add(
+                            Conflict(incomingEntry, "entry is not present in the existing document", merged));
                         continue;
                     }
 
@@ -100,14 +103,17 @@ public static class CliffCatalogFile
                 if (reviewed && !options.OverwriteReviewed)
                 {
                     kept++;
-                    diagnostics.Add(Conflict(incomingEntry, "entry is reviewed or final and was not overwritten", merged));
+                    diagnostics.Add(Conflict(incomingEntry, "entry is reviewed or final and was not overwritten",
+                        merged));
                     continue;
                 }
 
-                if (!string.Equals(previousSource, incomingEntry.Source, StringComparison.Ordinal) && !options.UpdateSource)
+                if (!string.Equals(previousSource, incomingEntry.Source, StringComparison.Ordinal) &&
+                    !options.UpdateSource)
                 {
                     kept++;
-                    diagnostics.Add(Conflict(incomingEntry, "source text differs and source updates are disabled", merged));
+                    diagnostics.Add(Conflict(incomingEntry, "source text differs and source updates are disabled",
+                        merged));
                     continue;
                 }
 
@@ -180,7 +186,8 @@ public static class CliffCatalogFile
             var incomingIds = new Dictionary<string, HashSet<string>>(StringComparer.Ordinal);
             foreach (CliffGroup group in incoming.Groups)
             {
-                incomingIds[group.Path] = new HashSet<string>(group.Entries.Select(entry => entry.Id), StringComparer.Ordinal);
+                incomingIds[group.Path] =
+                    new HashSet<string>(group.Entries.Select(entry => entry.Id), StringComparer.Ordinal);
             }
 
             foreach (CliffGroup group in merged.Groups)
@@ -240,7 +247,8 @@ public static class CliffCatalogFile
             {
                 throw new CliffI18nException(
                     "The merged catalog has validation errors: " +
-                    string.Join("; ", validation.Where(item => item.Severity == CliffSeverity.Error).Select(item => item.Message)));
+                    string.Join("; ",
+                        validation.Where(item => item.Severity == CliffSeverity.Error).Select(item => item.Message)));
             }
         }
 
@@ -250,7 +258,7 @@ public static class CliffCatalogFile
             Directory.CreateDirectory(directory);
         }
 
-        File.WriteAllText(path, Cliff.Serialize(result.Document), new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        File.WriteAllText(path, Cliff.Serialize(result.Document), new UTF8Encoding(false));
         return result;
     }
 
@@ -258,12 +266,35 @@ public static class CliffCatalogFile
     {
         if (!string.Equals(existing.Header.Namespace, incoming.Header.Namespace, StringComparison.Ordinal) ||
             !string.Equals(existing.Header.Clan, incoming.Header.Clan, StringComparison.Ordinal) ||
-            !string.Equals(existing.Header.SourceLanguage, incoming.Header.SourceLanguage, StringComparison.OrdinalIgnoreCase) ||
-            !string.Equals(existing.Header.TargetLanguage, incoming.Header.TargetLanguage, StringComparison.OrdinalIgnoreCase) ||
+            !string.Equals(existing.Header.SourceLanguage, incoming.Header.SourceLanguage,
+                StringComparison.OrdinalIgnoreCase) ||
+            !string.Equals(existing.Header.TargetLanguage, incoming.Header.TargetLanguage,
+                StringComparison.OrdinalIgnoreCase) ||
             !string.Equals(existing.Header.VariantTag, incoming.Header.VariantTag, StringComparison.Ordinal))
         {
             throw new CliffI18nException(
                 "CLIFF documents must agree on namespace, clan, source language, target language and variant.");
+        }
+    }
+
+    private static void MergeHeader(CliffHeader existing, CliffHeader incoming)
+    {
+        existing.Version = incoming.Version ?? existing.Version;
+        existing.Title = incoming.Title ?? existing.Title;
+        existing.Info = incoming.Info ?? existing.Info;
+        existing.Standard = incoming.Standard ?? existing.Standard;
+        if (incoming.Dependencies.Count > 0)
+        {
+            existing.Dependencies.Clear();
+            foreach (string dependency in incoming.Dependencies)
+            {
+                existing.Dependencies.Add(dependency);
+            }
+        }
+
+        foreach (KeyValuePair<string, string> extension in incoming.Extensions)
+        {
+            existing.Extensions[extension.Key] = extension.Value;
         }
     }
 

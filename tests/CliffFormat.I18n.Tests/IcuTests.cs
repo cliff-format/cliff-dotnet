@@ -8,7 +8,7 @@ public sealed class IcuTests
     public void FormatsMessageFormat1Plural(int count, string expected)
     {
         var parameters = new Dictionary<string, object?> { ["count"] = count };
-        Assert.Equal(expected, IcuMessageFormat.Format("{count, plural, one {# item} other {# items}}", parameters, "en-US"));
+        Assert.Equal(expected, IcuMessageFormat.Format("{count, plural, one {# item} other {# items}}", parameters));
     }
 
     [Theory]
@@ -18,7 +18,9 @@ public sealed class IcuTests
     public void UsesCldrPluralRules(int count, string category)
     {
         var parameters = new Dictionary<string, object?> { ["count"] = count };
-        Assert.Equal(category, IcuMessageFormat.Format("{count, plural, one {one} few {few} many {many} other {other}}", parameters, "ru-RU"));
+        Assert.Equal(category,
+            IcuMessageFormat.Format("{count, plural, one {one} few {few} many {many} other {other}}", parameters,
+                "ru-RU"));
     }
 
     [Fact]
@@ -27,10 +29,11 @@ public sealed class IcuTests
         var parameters = new Dictionary<string, object?>
         {
             ["gender"] = "female",
-            ["n"] = 1234.5m,
+            ["n"] = 1234.5m
         };
-        Assert.Equal("She", IcuMessageFormat.Format("{gender, select, female {She} male {He} other {They}}", parameters, "en-US"));
-        Assert.Equal("1,234.5", IcuMessageFormat.Format("{n, number}", parameters, "en-US"));
+        Assert.Equal("She",
+            IcuMessageFormat.Format("{gender, select, female {She} male {He} other {They}}", parameters));
+        Assert.Equal("1,234.5", IcuMessageFormat.Format("{n, number}", parameters));
     }
 
     [Fact]
@@ -39,19 +42,19 @@ public sealed class IcuTests
         var parameters = new Dictionary<string, object?>
         {
             ["name"] = "Alice",
-            ["count"] = 2,
+            ["count"] = 2
         };
-        Assert.Equal("Hello Alice", IcuMessageFormat.Format("Hello {$name}", parameters, "en-US"));
+        Assert.Equal("Hello Alice", IcuMessageFormat.Format("Hello {$name}", parameters));
 
         const string message = ".input {$count :number}\n.match $count\none {{one item}}\n* {{many items}}";
-        Assert.Equal("many items", IcuMessageFormat.Format(message, parameters, "en-US"));
+        Assert.Equal("many items", IcuMessageFormat.Format(message, parameters));
     }
 
     [Fact]
     public void ReturnsParts()
     {
         var parameters = new Dictionary<string, object?> { ["name"] = "Alice" };
-        IReadOnlyList<MessagePart> parts = IcuMessageFormat.FormatToParts("Hello {$name}!", parameters, "en-US");
+        IReadOnlyList<MessagePart> parts = IcuMessageFormat.FormatToParts("Hello {$name}!", parameters);
 
         Assert.Equal(3, parts.Count);
         Assert.Equal(MessagePartKind.Literal, parts[0].Kind);
@@ -68,23 +71,25 @@ public sealed class IcuTests
         Assert.Equal(IcuDialect.MessageFormat1, IcuMessageFormat.DetectDialect("{n, plural, other {x}}"));
         Assert.Equal(IcuDialect.MessageFormat2, IcuMessageFormat.DetectDialect("{$name}"));
     }
+
     [Fact]
     public void HandlesNestedSelectAndPlural()
     {
         var parameters = new Dictionary<string, object?>
         {
             ["gender"] = "female",
-            ["count"] = 2,
+            ["count"] = 2
         };
-        const string message = "{gender, select, female {{count, plural, one {She has # item} other {She has # items}}} other {They}}";
-        Assert.Equal("She has 2 items", IcuMessageFormat.Format(message, parameters, "en-US"));
+        const string message =
+            "{gender, select, female {{count, plural, one {She has # item} other {She has # items}}} other {They}}";
+        Assert.Equal("She has 2 items", IcuMessageFormat.Format(message, parameters));
     }
 
     [Fact]
     public void HandlesApostropheQuoting()
     {
         var parameters = new Dictionary<string, object?> { ["name"] = "Ada" };
-        Assert.Equal("It's {name}", IcuMessageFormat.Format("It''s '{name}'", parameters, "en-US"));
+        Assert.Equal("It's {name}", IcuMessageFormat.Format("It''s '{name}'", parameters));
     }
 
     [Fact]
@@ -93,22 +98,23 @@ public sealed class IcuTests
         var parameters = new Dictionary<string, object?>
         {
             ["date"] = new DateTime(2026, 12, 12),
-            ["place"] = 2,
+            ["place"] = 2
         };
-        Assert.Contains("2026", IcuMessageFormat.Format("{date, date, short}", parameters, "en-US"));
-        Assert.Equal("2nd", IcuMessageFormat.Format("{place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}", parameters, "en-US"));
+        Assert.Contains("2026", IcuMessageFormat.Format("{date, date, short}", parameters));
+        Assert.Equal("2nd",
+            IcuMessageFormat.Format("{place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}", parameters));
     }
 
     [Fact]
     public void MatchesExactMessageFormat2KeysAndMarkup()
     {
         const string message = ".input {$count :number}\n.match $count\n1 {{exactly one}}\n* {{many}}";
-        Assert.Equal("exactly one", IcuMessageFormat.Format(message, new Dictionary<string, object?> { ["count"] = 1 }, "en-US"));
+        Assert.Equal("exactly one",
+            IcuMessageFormat.Format(message, new Dictionary<string, object?> { ["count"] = 1 }));
 
         IReadOnlyList<MessagePart> parts = IcuMessageFormat.FormatToParts(
             "Hello {#b}{$name}{/b}",
-            new Dictionary<string, object?> { ["name"] = "Ada" },
-            "en-US");
+            new Dictionary<string, object?> { ["name"] = "Ada" });
         Assert.Contains(parts, part => part.Kind == MessagePartKind.Markup && part.Name == "b");
         Assert.Equal("Hello Ada", string.Concat(parts.Select(part => part.Value)));
     }
@@ -119,6 +125,7 @@ public sealed class IcuTests
         Assert.Equal(IcuDialect.MessageFormat1, IcuMessageFormat.DetectDialect("Hello {name}"));
         Assert.Equal(IcuDialect.MessageFormat2, IcuMessageFormat.DetectDialect("Hello {$name}"));
     }
+
     [Fact]
     public void FormatsMessageFormat2NumbersOptionsAndFunctions()
     {
@@ -128,14 +135,14 @@ public sealed class IcuTests
             ["p"] = 0.25m,
             ["amount"] = 1250m,
             ["distance"] = 5m,
-            ["offset"] = 2m,
+            ["offset"] = 2m
         };
 
-        Assert.Equal("1.50", IcuMessageFormat.Format("{$n :number minimumFractionDigits=2}", parameters, "en-US"));
-        Assert.Equal("25%", IcuMessageFormat.Format("{$p :percent}", parameters, "en-US"));
-        Assert.Contains("12.50", IcuMessageFormat.Format("{$amount :currency currency=EUR}", parameters, "en-US"));
-        Assert.Equal("5 km", IcuMessageFormat.Format("{$distance :unit unit=kilometer}", parameters, "en-US"));
-        Assert.Equal("3", IcuMessageFormat.Format("{$offset :offset add=1}", parameters, "en-US"));
+        Assert.Equal("1.50", IcuMessageFormat.Format("{$n :number minimumFractionDigits=2}", parameters));
+        Assert.Equal("25%", IcuMessageFormat.Format("{$p :percent}", parameters));
+        Assert.Contains("12.50", IcuMessageFormat.Format("{$amount :currency currency=EUR}", parameters));
+        Assert.Equal("5 km", IcuMessageFormat.Format("{$distance :unit unit=kilometer}", parameters));
+        Assert.Equal("3", IcuMessageFormat.Format("{$offset :offset add=1}", parameters));
     }
 
     [Fact]
@@ -144,19 +151,21 @@ public sealed class IcuTests
         var parameters = new Dictionary<string, object?>
         {
             ["d"] = new DateTime(2026, 12, 12),
-            ["n"] = 7,
+            ["n"] = 7
         };
 
-        Assert.Contains("December", IcuMessageFormat.Format("{$d :date month=long day=numeric year=numeric}", parameters, "en-US"));
-        Assert.Contains("2026", IcuMessageFormat.Format("{$d :datetime dateStyle=short timeStyle=short}", parameters, "en-US"));
-        Assert.Equal("7", IcuMessageFormat.Format("{$n :number @translate=no}", parameters, "en-US"));
+        Assert.Contains("December",
+            IcuMessageFormat.Format("{$d :date month=long day=numeric year=numeric}", parameters));
+        Assert.Contains("2026", IcuMessageFormat.Format("{$d :datetime dateStyle=short timeStyle=short}", parameters));
+        Assert.Equal("7", IcuMessageFormat.Format("{$n :number @translate=no}", parameters));
     }
 
     [Fact]
     public void SupportsCustomFunctionsAndBidiIsolation()
     {
         var options = IcuFormatOptions.ForLocale("en-US");
-        options.Functions.Register("upper", static (value, _, _) => (Convert.ToString(value) ?? string.Empty).ToUpperInvariant());
+        options.Functions.Register("upper",
+            static (value, _, _) => (Convert.ToString(value) ?? string.Empty).ToUpperInvariant());
         options.BidiIsolation = true;
 
         var parameters = new Dictionary<string, object?> { ["name"] = "ada" };
@@ -171,11 +180,13 @@ public sealed class IcuTests
     public void SelectsTheMostSpecificMessageFormat2Variant()
     {
         const string message = ".input {$count :number}\n.match $count\n* {{many}}\none {{one}}";
-        Assert.Equal("one", IcuMessageFormat.Format(message, new Dictionary<string, object?> { ["count"] = 1 }, "en-US"));
+        Assert.Equal("one", IcuMessageFormat.Format(message, new Dictionary<string, object?> { ["count"] = 1 }));
 
         const string multiline = ".input {$count :number}\n.match $count\none {{one item}}\n* {{\n  many items\n}}";
-        Assert.Equal("many items", IcuMessageFormat.Format(multiline, new Dictionary<string, object?> { ["count"] = 2 }, "en-US"));
+        Assert.Equal("many items",
+            IcuMessageFormat.Format(multiline, new Dictionary<string, object?> { ["count"] = 2 }));
     }
+
     [Fact]
     public void FormatsMessageFormat1Skeletons()
     {
@@ -184,12 +195,12 @@ public sealed class IcuTests
             ["n"] = 1234.5m,
             ["p"] = 0.25m,
             ["amount"] = 12.5m,
-            ["d"] = new DateTime(2026, 12, 12),
+            ["d"] = new DateTime(2026, 12, 12)
         };
 
-        Assert.Equal("1,234.5", IcuMessageFormat.Format("{n, number, ::.#}", parameters, "en-US"));
-        Assert.Equal("25%", IcuMessageFormat.Format("{p, number, ::percent}", parameters, "en-US"));
-        Assert.Contains("12.50", IcuMessageFormat.Format("{amount, number, ::currency/EUR}", parameters, "en-US"));
-        Assert.Contains("2026", IcuMessageFormat.Format("{d, date, ::yMMMd}", parameters, "en-US"));
+        Assert.Equal("1,234.5", IcuMessageFormat.Format("{n, number, ::.#}", parameters));
+        Assert.Equal("25%", IcuMessageFormat.Format("{p, number, ::percent}", parameters));
+        Assert.Contains("12.50", IcuMessageFormat.Format("{amount, number, ::currency/EUR}", parameters));
+        Assert.Contains("2026", IcuMessageFormat.Format("{d, date, ::yMMMd}", parameters));
     }
 }

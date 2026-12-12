@@ -12,7 +12,7 @@ internal static class CliffIcuSyntax
         "two",
         "few",
         "many",
-        "other",
+        "other"
     };
 
     private static readonly HashSet<string> FormatterTypes = new(StringComparer.Ordinal)
@@ -26,7 +26,7 @@ internal static class CliffIcuSyntax
         "compact",
         "skeleton",
         "currency",
-        "percent",
+        "percent"
     };
 
     public static string? FindError(string text)

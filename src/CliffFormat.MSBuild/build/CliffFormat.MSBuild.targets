@@ -9,11 +9,24 @@
         <GenerateCliffResx Sources="@(CliffResource)"
                            OutputDirectory="$([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(CliffResxOutputPath)'))"
                            KeyStyle="$(CliffResxKeyStyle)"
-                           IncludeComments="$(CliffResxIncludeComments)"/>
+                           IncludeComments="$(CliffResxIncludeComments)"
+                           RemoveStaleFiles="$(CliffResxRemoveStale)"/>
+
+        <ItemGroup>
+            <_CliffGeneratedResource Remove="@(_CliffGeneratedResource)"/>
+            <_CliffGeneratedResource Include="$(CliffResxOutputPath)/**/*.resx"/>
+        </ItemGroup>
+
+        <!-- Metadata must be assigned in a second item group so %(Filename) can see it. -->
+        <ItemGroup>
+            <_CliffGeneratedResource>
+                <LogicalName Condition="'$(CliffResxLogicalNamePrefix)' != ''">$(CliffResxLogicalNamePrefix).%(Filename).resources</LogicalName>
+            </_CliffGeneratedResource>
+        </ItemGroup>
 
         <ItemGroup>
             <EmbeddedResource Remove="$(CliffResxOutputPath)/**/*.resx"/>
-            <EmbeddedResource Include="$(CliffResxOutputPath)/**/*.resx"/>
+            <EmbeddedResource Include="@(_CliffGeneratedResource)"/>
         </ItemGroup>
     </Target>
 

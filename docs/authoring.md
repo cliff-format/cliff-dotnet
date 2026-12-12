@@ -9,6 +9,7 @@ The split is deliberate:
 | Content | Owner | Edited by |
 | --- | --- | --- |
 | key, source, type, group, context, max-width, emotions, reference | C# declaration | programmers |
+| title, info, standard, dependencies | `[CliffCatalog]` | programmers |
 | target, status, reviewer | CLIFF document | translators and reviewers |
 | merge and status transitions | `cliff-format sync` | the build |
 
@@ -19,7 +20,7 @@ the input for translators and for the merge on the next build.
 ## Install
 
 ~~~xml
-<PackageReference Include="CliffFormat.Authoring" Version="1.1.0" />
+<PackageReference Include="CliffFormat.Authoring" Version="1.2.0" />
 ~~~
 
 The package contains the attributes and the naming helpers. It targets
@@ -98,6 +99,24 @@ status: initial
 | `reference` | the declaration file path, relative to the working directory |
 | `status` | derived; `initial` when a language has no target, `translated` when it has one |
 | `target` | translators |
+
+Header fields come from `[CliffCatalog]`:
+
+```csharp
+[CliffCatalog(
+    "rider-test",
+    "strings",
+    Title = "RiderTest strings",
+    Info = "Player-facing text of the mod.",
+    Standard = "Use the game's UI terminology.",
+    Dependencies = new[] { "../terms/terms.en-US.cliff" })]
+```
+
+`Title`, `Info`, `Standard` and `Dependencies` are written to every language
+document. `sync` clears them when the declaration no longer sets them.
+
+`CliffMessage.Reviewer` is obsolete. Reviewer belongs to the translation
+document, not to the source declaration; `sync` does not copy it.
 
 `reviewed` and `final` are never derived. Only a human review sets them.
 
@@ -237,5 +256,6 @@ you add incrementality, include both the declaration files and
   them.
 - Group and entry metadata follow the declaration, including removal of
   `Context`, `MaxWidth` and `Emotions`. `Source`, `Target`, `Status` and
-  `Reviewer` are not cleared by metadata updates.
+  `Reviewer` are not cleared by metadata updates. `Reviewer` is not written
+  from the declaration.
 - The command does not watch files. Re-run it, or let the build target run it.

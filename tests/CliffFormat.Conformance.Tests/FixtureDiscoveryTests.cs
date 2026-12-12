@@ -5,7 +5,7 @@ public sealed class FixtureDiscoveryTests
     [Fact]
     public void Fixtures_are_discoverable_when_the_sibling_checkout_exists()
     {
-        if (!FixtureLocator.RequireOrSkip(out var root))
+        if (!FixtureLocator.RequireOrSkip(out string root))
         {
             return;
         }
@@ -18,12 +18,12 @@ public sealed class FixtureDiscoveryTests
     [Fact]
     public void Fixture_suites_contain_every_documented_file()
     {
-        if (!FixtureLocator.RequireOrSkip(out var root))
+        if (!FixtureLocator.RequireOrSkip(out string root))
         {
             return;
         }
 
-        foreach (var name in new[]
+        foreach (string name in new[]
                  {
                      "valid/settings.zh-CN.cliff",
                      "valid/glossary.en-US.cliff",
@@ -34,7 +34,7 @@ public sealed class FixtureDiscoveryTests
                      "layout/filename-mismatch.zh-CN.cliff",
                      "layout/ja-JP/settings.cliff",
                      "layout/ja-JP/settings.zh-CN.cliff",
-                     "layout/ja-JP/settings_bad.cliff",
+                     "layout/ja-JP/settings_bad.cliff"
                  })
         {
             Assert.True(
@@ -46,7 +46,7 @@ public sealed class FixtureDiscoveryTests
     [Fact]
     public void Fixture_suites_have_the_expected_size()
     {
-        if (!FixtureLocator.RequireOrSkip(out var root))
+        if (!FixtureLocator.RequireOrSkip(out string root))
         {
             return;
         }
@@ -68,7 +68,7 @@ public sealed class FixtureDiscoveryTests
     [Fact]
     public void A_configured_fixture_root_must_exist()
     {
-        var configured = Environment.GetEnvironmentVariable("CLIFF_TEST_ROOT");
+        string? configured = Environment.GetEnvironmentVariable("CLIFF_TEST_ROOT");
         if (string.IsNullOrWhiteSpace(configured))
         {
             return;

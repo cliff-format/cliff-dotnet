@@ -27,7 +27,7 @@ internal static class CliffDiagnosticCategories
             {
                 CliffDiagnosticCodes.Style => "style",
                 CliffDiagnosticCodes.UnknownField => "extension",
-                _ => "warning",
+                _ => "warning"
             };
         }
 
@@ -46,7 +46,7 @@ internal static class CliffDiagnosticCategories
             CliffDiagnosticCodes.Syntax => "syntax",
             CliffDiagnosticCodes.InvalidInteger => "syntax",
             CliffDiagnosticCodes.InvalidString => "syntax",
-            _ => "semantic",
+            _ => "semantic"
         };
     }
 }

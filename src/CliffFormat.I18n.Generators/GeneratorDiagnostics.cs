@@ -10,5 +10,21 @@ internal static class GeneratorDiagnostics
         "CLIFF file '{0}' could not be read for key generation: {1}",
         "CliffFormat.I18n",
         DiagnosticSeverity.Warning,
-        isEnabledByDefault: true);
+        true);
+
+    public static readonly DiagnosticDescriptor MissingResourceBaseName = new(
+        "CLF2002",
+        "Missing RESX resource base name",
+        "CliffI18nAccessorStyle is resources but CliffI18nResourceBaseName is empty",
+        "CliffFormat.I18n",
+        DiagnosticSeverity.Error,
+        true);
+
+    public static readonly DiagnosticDescriptor AmbiguousResourceBaseName = new(
+        "CLF2003",
+        "Ambiguous RESX resource base name",
+        "CliffI18nResourceBaseName produces the same resource name for two catalogs; add a clan or namespace placeholder",
+        "CliffFormat.I18n",
+        DiagnosticSeverity.Error,
+        true);
 }

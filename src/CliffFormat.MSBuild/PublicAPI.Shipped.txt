@@ -10,3 +10,5 @@ CliffFormat.MSBuild.GenerateCliffResx.OutputDirectory.set -> void
 CliffFormat.MSBuild.GenerateCliffResx.Sources.get -> Microsoft.Build.Framework.ITaskItem![]!
 CliffFormat.MSBuild.GenerateCliffResx.Sources.set -> void
 override CliffFormat.MSBuild.GenerateCliffResx.Execute() -> bool
+CliffFormat.MSBuild.GenerateCliffResx.RemoveStaleFiles.get -> bool
+CliffFormat.MSBuild.GenerateCliffResx.RemoveStaleFiles.set -> void

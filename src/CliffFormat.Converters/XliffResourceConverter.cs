@@ -8,7 +8,6 @@ namespace CliffFormat.Converters;
 public sealed class XliffResourceConverter : IResourceConverter
 {
     private static readonly XNamespace Xliff2 = "urn:oasis:names:tc:xliff:document:2.0";
-    private static readonly XNamespace Xliff12 = "urn:oasis:names:tc:xliff:document:1.2";
 
     /// <inheritdoc />
     public string FormatName => "xliff";

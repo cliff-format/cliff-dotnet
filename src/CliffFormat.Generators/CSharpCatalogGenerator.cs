@@ -188,7 +188,7 @@ public static class CSharpCatalogGenerator
         }
 
         var rootReserved = new HashSet<string>(reserved, StringComparer.Ordinal);
-        RenderNestedNode(builder, root, indent: 1, rootReserved);
+        RenderNestedNode(builder, root, 1, rootReserved);
     }
 
     private static void RenderNestedNode(
@@ -197,10 +197,11 @@ public static class CSharpCatalogGenerator
         int indent,
         HashSet<string> reserved)
     {
-        string padding = new string(' ', indent * 4);
+        string padding = new(' ', indent * 4);
         var used = new HashSet<string>(reserved, StringComparer.Ordinal);
         var childNames = new Dictionary<NestedNode, string>();
-        foreach (KeyValuePair<string, NestedNode> child in node.Children.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+        foreach (KeyValuePair<string, NestedNode> child in node.Children.OrderBy(pair => pair.Key,
+                     StringComparer.Ordinal))
         {
             childNames[child.Value] = Unique(used, Identifier(child.Key));
         }
@@ -216,7 +217,8 @@ public static class CSharpCatalogGenerator
             builder.AppendLine();
         }
 
-        foreach (KeyValuePair<string, NestedNode> child in node.Children.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+        foreach (KeyValuePair<string, NestedNode> child in node.Children.OrderBy(pair => pair.Key,
+                     StringComparer.Ordinal))
         {
             builder.Append(padding).Append("public static class ").Append(childNames[child.Value]).AppendLine();
             builder.Append(padding).AppendLine("{");
@@ -290,32 +292,6 @@ public static class CSharpCatalogGenerator
             {
                 return candidate;
             }
-        }
-    }
-
-    private sealed class NestedNode
-    {
-        public Dictionary<string, NestedNode> Children { get; } = new(StringComparer.Ordinal);
-
-        public List<CliffTranslationUnit> Units { get; } = [];
-
-        public Dictionary<string, string> EntryIds { get; } = new(StringComparer.Ordinal);
-
-        public NestedNode GetOrAdd(IReadOnlyList<string> segments)
-        {
-            NestedNode node = this;
-            foreach (string segment in segments)
-            {
-                if (!node.Children.TryGetValue(segment, out NestedNode? child))
-                {
-                    child = new NestedNode();
-                    node.Children.Add(segment, child);
-                }
-
-                node = child;
-            }
-
-            return node;
         }
     }
 
@@ -414,5 +390,31 @@ public static class CSharpCatalogGenerator
 
         builder.Append('"');
         return builder.ToString();
+    }
+
+    private sealed class NestedNode
+    {
+        public Dictionary<string, NestedNode> Children { get; } = new(StringComparer.Ordinal);
+
+        public List<CliffTranslationUnit> Units { get; } = [];
+
+        public Dictionary<string, string> EntryIds { get; } = new(StringComparer.Ordinal);
+
+        public NestedNode GetOrAdd(IReadOnlyList<string> segments)
+        {
+            NestedNode node = this;
+            foreach (string segment in segments)
+            {
+                if (!node.Children.TryGetValue(segment, out NestedNode? child))
+                {
+                    child = new NestedNode();
+                    node.Children.Add(segment, child);
+                }
+
+                node = child;
+            }
+
+            return node;
+        }
     }
 }

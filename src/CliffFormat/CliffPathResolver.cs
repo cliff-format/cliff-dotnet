@@ -11,6 +11,9 @@ public static class CliffPathResolver
     ///     Resolves a relative path and rejects absolute paths and paths that escape
     ///     <paramref name="projectRoot" />.
     /// </summary>
+    /// <param name="projectRoot">The project root directory.</param>
+    /// <param name="relativePath">The relative dependency or reference path.</param>
+    /// <returns>The absolute path inside the project root.</returns>
     /// <exception cref="CliffFormatException">
     ///     The path is absolute or escapes the project root.
     /// </exception>

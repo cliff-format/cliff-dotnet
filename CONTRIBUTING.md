@@ -57,6 +57,15 @@ the tags:
 
 Do not put the summary text on the opening tag line.
 
+Missing XML comments on shipped public API are build errors (`CS1591`). Test
+projects suppress `CS1591` and `CA1707` in `tests/Directory.Build.props` because
+they are not shipped and use descriptive underscored test names.
+
+`.editorconfig` enables the actionable Framework Design Guidelines analyzers:
+`CA1001`, `CA1002`, `CA1032`, `CA1040`, `CA1051`, `CA1062`, `CA1063`, `CA1716`,
+`CA1720`, `CA1724`, `CA1815` and `CA1819`. Fix the finding or add a
+`SuppressMessage` with a specific justification; do not disable the rule.
+
 ## Documentation
 
 Documentation is part of the change. Update the README, `docs/` and `CHANGELOG.md`

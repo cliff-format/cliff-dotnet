@@ -7,7 +7,7 @@ internal enum IcuDateStyle
 {
     Date,
     Time,
-    DateTime,
+    DateTime
 }
 
 internal static class IcuDateFormatter
@@ -52,7 +52,7 @@ internal static class IcuDateFormatter
         {
             IcuDateStyle.Date => date,
             IcuDateStyle.Time => time,
-            _ => (date + " " + time).Trim(),
+            _ => (date + " " + time).Trim()
         };
     }
 
@@ -113,7 +113,7 @@ internal static class IcuDateFormatter
                 "long" => "MMMM",
                 "short" => "MMM",
                 "narrow" => "MMMM",
-                _ => "M",
+                _ => "M"
             });
         }
 
@@ -137,7 +137,7 @@ internal static class IcuDateFormatter
         string? hour = GetOption(options, "hour");
         if (hour is not null)
         {
-            pattern.Append(hour == "2-digit" ? (hour12 ? "hh" : "HH") : (hour12 ? "h" : "H"));
+            pattern.Append(hour == "2-digit" ? hour12 ? "hh" : "HH" : hour12 ? "h" : "H");
         }
 
         string? minute = GetOption(options, "minute");
@@ -190,7 +190,7 @@ internal static class IcuDateFormatter
         return style switch
         {
             "long" or "full" => culture.DateTimeFormat.LongDatePattern,
-            _ => culture.DateTimeFormat.ShortDatePattern,
+            _ => culture.DateTimeFormat.ShortDatePattern
         };
     }
 
@@ -199,7 +199,7 @@ internal static class IcuDateFormatter
         return style switch
         {
             "long" or "full" => culture.DateTimeFormat.LongTimePattern,
-            _ => culture.DateTimeFormat.ShortTimePattern,
+            _ => culture.DateTimeFormat.ShortTimePattern
         };
     }
 
@@ -210,8 +210,9 @@ internal static class IcuDateFormatter
             null => DateTimeOffset.MinValue,
             DateTimeOffset offset => offset,
             DateTime date => new DateTimeOffset(date),
-            string text when DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTimeOffset parsed) => parsed,
-            _ => new DateTimeOffset(Convert.ToDateTime(value, CultureInfo.InvariantCulture)),
+            string text when DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None,
+                out DateTimeOffset parsed) => parsed,
+            _ => new DateTimeOffset(Convert.ToDateTime(value, CultureInfo.InvariantCulture))
         };
     }
 

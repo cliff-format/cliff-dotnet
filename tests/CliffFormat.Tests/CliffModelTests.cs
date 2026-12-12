@@ -1,6 +1,6 @@
-namespace CliffFormat.Tests;
-
 using System.Collections.ObjectModel;
+
+namespace CliffFormat.Tests;
 
 public sealed class CliffModelTests
 {
@@ -14,8 +14,8 @@ public sealed class CliffModelTests
                 Namespace = "demo",
                 Clan = "settings",
                 SourceLanguage = "en-US",
-                TargetLanguage = "zh-CN",
-            },
+                TargetLanguage = "zh-CN"
+            }
         };
 
         Assert.Equal(CliffVersion.Current, document.SpecVersion);
@@ -32,7 +32,7 @@ public sealed class CliffModelTests
             Id = "Save-As",
             Source = "Save as",
             Target = "另存为",
-            Status = "final",
+            Status = "final"
         };
 
         Assert.Equal("Save-As", entry.Id);
@@ -52,8 +52,8 @@ public sealed class CliffModelTests
                 Namespace = "demo",
                 Clan = "settings",
                 SourceLanguage = "en-US",
-                TargetLanguage = "zh-CN",
-            },
+                TargetLanguage = "zh-CN"
+            }
         };
         var group = new CliffGroup { Path = "main", Type = "label" };
         var entry = new CliffEntry
@@ -61,7 +61,7 @@ public sealed class CliffModelTests
             Id = "a",
             Source = "A",
             Target = "甲",
-            Status = "final",
+            Status = "final"
         };
         group.Entries.Add(entry);
         entry.Emotions.Add("calm");

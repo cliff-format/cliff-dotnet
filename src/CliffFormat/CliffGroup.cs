@@ -52,6 +52,8 @@ public sealed class CliffGroup
     /// <summary>
     ///     Gets the effective type for an entry, applying group inheritance.
     /// </summary>
+    /// <param name="entry">The entry to query.</param>
+    /// <returns>The entry type, the group type, or <see langword="null" />.</returns>
     public string? GetEffectiveType(CliffEntry entry)
     {
         Guard.NotNull(entry, nameof(entry));
@@ -61,6 +63,8 @@ public sealed class CliffGroup
     /// <summary>
     ///     Gets the effective maximum width for an entry, applying group inheritance.
     /// </summary>
+    /// <param name="entry">The entry to query.</param>
+    /// <returns>The entry width, the group width, or <see langword="null" />.</returns>
     public int? GetEffectiveMaxWidth(CliffEntry entry)
     {
         Guard.NotNull(entry, nameof(entry));
@@ -71,6 +75,8 @@ public sealed class CliffGroup
     ///     Gets the effective emotions for an entry. An explicit entry list wins,
     ///     then the group list, then the type-based default from CLIFF 1.1 §12.2.
     /// </summary>
+    /// <param name="entry">The entry to query.</param>
+    /// <returns>The effective emotion tags.</returns>
     public IReadOnlyList<string> GetEffectiveEmotions(CliffEntry entry)
     {
         Guard.NotNull(entry, nameof(entry));
@@ -93,6 +99,8 @@ public sealed class CliffGroup
     ///     Gets the effective context for an entry, joining group and entry
     ///     context with a single space per CLIFF 1.1 §9.
     /// </summary>
+    /// <param name="entry">The entry to query.</param>
+    /// <returns>The merged context, or an empty string.</returns>
     public string GetEffectiveContext(CliffEntry entry)
     {
         Guard.NotNull(entry, nameof(entry));

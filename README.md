@@ -24,20 +24,35 @@ emotion, width — next to every string, in a line-oriented format that stays ch
 for translators and LLMs alike. **cliff-dotnet** is the .NET implementation of that
 format.
 
+## What's new in 1.2.0
+
+- `CliffFormat.MSBuild` writes one neutral RESX and one target RESX per
+  culture from a validated translation set; `CliffResxLogicalNamePrefix` keeps
+  manifest names stable when the files live in `obj`.
+- `CliffFormat.I18n.Generators` can emit RESX-backed strongly typed accessors
+  with `CliffI18nAccessorStyle=resources`.
+- `[CliffCatalog]` carries `Title`, `Info`, `Standard` and `Dependencies`.
+- `ResxExportOptions.Role`, batch load helpers and builder conveniences reduce
+  per-language and per-entry boilerplate.
+- Shipped public APIs require XML documentation; selected Framework Design
+  Guidelines analyzers run in the build.
+
+See [CHANGELOG.md](CHANGELOG.md) for details.
+
 ## Packages
 
-| Package                  | Targets                     | Purpose                                                                                                                |
-|--------------------------|-----------------------------|------------------------------------------------------------------------------------------------------------------------|
-| `CliffFormat`            | `netstandard2.0`, `net10.0` | Data model, strict and tolerant parser, canonical serializer, validator with width/style/layout and cross-file checks. |
-| `CliffFormat.Authoring`  | `netstandard2.0`            | Declaration attributes for code-first authoring; `cliff-format sync` derives CLIFF metadata from them.                |
-| `CliffFormat.Converters` | `netstandard2.0`, `net10.0` | RESX, JSON, YAML, CSV, PO, XLIFF, Fluent, Android and iOS converters.                                                  |
-| `CliffFormat.Cli`        | `net10.0`                   | `dotnet tool` package; installs the `cliff-format` command.                                                            |
-| `CliffFormat.Generators` | `net10.0`                   | Host-neutral C# and JSON catalogs for multi-language translation sets.                                                 |
-| `CliffFormat.I18n`       | `netstandard2.0`, `net10.0` | Runtime catalog, scoped keys, fallback, authoring builders and ICU MessageFormat 1/2.                                  |
-| `CliffFormat.I18n.Generators` | `netstandard2.0` (analyzer) | Roslyn generator for typed entry keys and an analyzer for unknown keys.                                        |
-| `CliffFormat.MSBuild`    | `netstandard2.0`            | MSBuild task that generates RESX files during Visual Studio or `dotnet` builds.                                        |
+| Package                       | Targets                     | Purpose                                                                                                                |
+|-------------------------------|-----------------------------|------------------------------------------------------------------------------------------------------------------------|
+| `CliffFormat`                 | `netstandard2.0`, `net10.0` | Data model, strict and tolerant parser, canonical serializer, validator with width/style/layout and cross-file checks. |
+| `CliffFormat.Authoring`       | `netstandard2.0`            | Declaration attributes for code-first authoring; `cliff-format sync` derives CLIFF metadata from them.                 |
+| `CliffFormat.Converters`      | `netstandard2.0`, `net10.0` | RESX, JSON, YAML, CSV, PO, XLIFF, Fluent, Android and iOS converters.                                                  |
+| `CliffFormat.Cli`             | `net10.0`                   | `dotnet tool` package; installs the `cliff-format` command.                                                            |
+| `CliffFormat.Generators`      | `net10.0`                   | Host-neutral C# and JSON catalogs for multi-language translation sets.                                                 |
+| `CliffFormat.I18n`            | `netstandard2.0`, `net10.0` | Runtime catalog, scoped keys, fallback, authoring builders and ICU MessageFormat 1/2.                                  |
+| `CliffFormat.I18n.Generators` | `netstandard2.0` (analyzer) | Roslyn generator for typed keys or RESX accessors, plus an analyzer for unknown keys.                                  |
+| `CliffFormat.MSBuild`         | `netstandard2.0`            | MSBuild task that generates RESX files during Visual Studio or `dotnet` builds.                                        |
 
-All packages are part of the 1.1.0 release. The core package parses and validates
+All packages share version 1.2.0. The core package parses and validates
 the conformance fixtures, applies the tolerant repairs of Appendix C, serializes
 the valid fixtures, and checks width, style, layout and project-level canonical
 ID collisions. The converters, translation-set validation, C#/JSON catalogs, the
@@ -46,15 +61,15 @@ release.
 
 ## Requirements
 
-| Item                         | Value                                   |
-|------------------------------|-----------------------------------------|
-| Core, converter and runtime libraries | `netstandard2.0` and `net10.0`  |
-| Authoring attributes         | `netstandard2.0`                      |
-| CLI and catalog generators   | `net10.0`                               |
-| Roslyn generator and analyzer | `netstandard2.0`                       |
-| MSBuild task                 | `netstandard2.0`                        |
-| C# language version          | 14.0, pinned in `Directory.Build.props` |
-| Build SDK                    | .NET 11 SDK, pinned in `global.json`    |
+| Item                                  | Value                                   |
+|---------------------------------------|-----------------------------------------|
+| Core, converter and runtime libraries | `netstandard2.0` and `net10.0`          |
+| Authoring attributes                  | `netstandard2.0`                        |
+| CLI and catalog generators            | `net10.0`                               |
+| Roslyn generator and analyzer         | `netstandard2.0`                        |
+| MSBuild task                          | `netstandard2.0`                        |
+| C# language version                   | 14.0, pinned in `Directory.Build.props` |
+| Build SDK                             | .NET 11 SDK, pinned in `global.json`    |
 
 `CliffFormat`, `CliffFormat.Converters` and `CliffFormat.I18n` ship both a
 `netstandard2.0` and a `net10.0` assembly. NuGet selects the best match: .NET
@@ -182,6 +197,10 @@ string label = CliffStrings.Video.Resolution("zh-CN");
 See [docs/authoring.md](docs/authoring.md) for the attribute reference, merge
 rules and MSBuild wiring.
 
+`[CliffCatalog]` also carries the family header: `Title`, `Info`, `Standard`
+and `Dependencies`. They are written to every language document so a
+translator receives the family context without a separate README.
+
 ## Runtime localization
 
 `CliffFormat.I18n` reads CLIFF directly at run time; there is no RESX step and no
@@ -249,7 +268,7 @@ To generate the files during a build, reference `CliffFormat.MSBuild` and
 declare the sources:
 
 ```xml
-<PackageReference Include="CliffFormat.MSBuild" Version="1.1.0" PrivateAssets="all" />
+<PackageReference Include="CliffFormat.MSBuild" Version="1.2.0" PrivateAssets="all" />
 
 <ItemGroup>
   <CliffResource Include="Localization/**/*.cliff" BaseName="Settings" />
@@ -258,6 +277,43 @@ declare the sources:
 
 The task writes to `$(CliffResxOutputPath)` (`Resources` by default) and adds
 the generated `.resx` files to `EmbeddedResource`.
+
+When every language is generated from its own document, the task writes the
+neutral file once and one target file per culture. Generate into `obj` and keep
+the manifest name stable with `CliffResxLogicalNamePrefix`:
+
+```xml
+<PropertyGroup>
+  <CliffResxOutputPath>$(BaseIntermediateOutputPath)$(Configuration)\CliffResources</CliffResxOutputPath>
+  <CliffResxLogicalNamePrefix>$(RootNamespace).Resources</CliffResxLogicalNamePrefix>
+  <CliffResxRemoveStale>true</CliffResxRemoveStale>
+</PropertyGroup>
+```
+
+For a strongly typed runtime, switch the generator from key constants to
+`ResourceManager` accessors:
+
+```xml
+<PropertyGroup>
+  <CliffI18nAccessorStyle>resources</CliffI18nAccessorStyle>
+  <CliffI18nResourceBaseName>$(RootNamespace).Resources.{clan}</CliffI18nResourceBaseName>
+  <CliffI18nAccessibility>internal</CliffI18nAccessibility>
+</PropertyGroup>
+```
+
+```csharp
+internal static class CliffResources
+{
+    public static CultureInfo? Culture { get; set; }
+    internal static class Settings
+    {
+        public static string Resolution =>
+            GetString("demo.settings.video.resolution");
+    }
+}
+```
+
+See [docs/i18n-build.md](docs/i18n-build.md#resx-accessors).
 
 ## RESX import
 

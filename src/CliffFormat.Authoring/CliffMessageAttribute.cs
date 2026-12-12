@@ -4,7 +4,7 @@ namespace CliffFormat.Authoring;
 ///     Marks a <c>const string</c> field as one CLIFF entry. The field value is
 ///     the source text; the member name becomes the entry ID.
 /// </summary>
-[AttributeUsage(AttributeTargets.Field, AllowMultiple = false, Inherited = false)]
+[AttributeUsage(AttributeTargets.Field)]
 public sealed class CliffMessageAttribute : Attribute
 {
     /// <summary>
@@ -36,5 +36,6 @@ public sealed class CliffMessageAttribute : Attribute
     /// <summary>
     ///     Gets or sets the latest human reviewer identifier.
     /// </summary>
+    [Obsolete("Reviewer is translation data; set it in the CLIFF document instead.")]
     public string? Reviewer { get; set; }
 }

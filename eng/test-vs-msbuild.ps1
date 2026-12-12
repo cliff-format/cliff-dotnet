@@ -1,5 +1,8 @@
 $ErrorActionPreference = 'Stop'
 
+# Windows-only: verifies the net472 consumer with Visual Studio MSBuild.
+# CI runs this script only in the windows-latest vs-msbuild job.
+
 $root = Split-Path $PSScriptRoot -Parent
 $project = Join-Path $root 'tests/consumers/msbuild-vs/Consumer.csproj'
 $consumerDir = Split-Path $project -Parent

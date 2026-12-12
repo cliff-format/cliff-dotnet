@@ -24,4 +24,10 @@ public sealed record ResxExportOptions
     ///     Gets whether to validate the document before exporting.
     /// </summary>
     public bool Validate { get; init; } = true;
+
+    /// <summary>
+    ///     Gets which files to write. The default writes the neutral and target
+    ///     files.
+    /// </summary>
+    public ResxExportRole Role { get; init; } = ResxExportRole.Both;
 }

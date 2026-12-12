@@ -14,6 +14,8 @@ public static class CliffIdentifier
     /// <summary>
     ///     Returns whether <paramref name="value" /> is a valid CLIFF name.
     /// </summary>
+    /// <param name="value">The value to check.</param>
+    /// <returns><see langword="true" /> when the value is a valid name.</returns>
     public static bool IsValidName(string? value)
     {
         if (value is null || value.Length == 0)
@@ -39,6 +41,8 @@ public static class CliffIdentifier
     /// <summary>
     ///     Returns whether <paramref name="value" /> is a valid CLIFF tag.
     /// </summary>
+    /// <param name="value">The value to check.</param>
+    /// <returns><see langword="true" /> when the value is a valid tag.</returns>
     public static bool IsValidTag(string? value)
     {
         if (value is null || value.Length == 0 || value[0] is < 'a' or > 'z')

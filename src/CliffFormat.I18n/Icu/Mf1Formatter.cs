@@ -12,7 +12,7 @@ internal static class Mf1Formatter
     {
         List<Mf1Node> nodes = Mf1Parser.Parse(message);
         var builder = new StringBuilder(message.Length);
-        Render(nodes, values, culture, pound: null, builder, parts: null);
+        Render(nodes, values, culture, null, builder, null);
         return builder.ToString();
     }
 
@@ -24,7 +24,7 @@ internal static class Mf1Formatter
         List<Mf1Node> nodes = Mf1Parser.Parse(message);
         var builder = new StringBuilder(message.Length);
         var parts = new List<MessagePart>();
-        Render(nodes, values, culture, pound: null, builder, parts);
+        Render(nodes, values, culture, null, builder, parts);
         Flush(builder, parts);
         return parts;
     }
@@ -90,7 +90,7 @@ internal static class Mf1Formatter
             }
             else
             {
-                parts.Add(new MessagePart(MessagePartKind.Expression, missing, source: null, name: argument.Name));
+                parts.Add(new MessagePart(MessagePartKind.Expression, missing, null, argument.Name));
             }
 
             return;
@@ -102,7 +102,7 @@ internal static class Mf1Formatter
             "number" => FormatNumber(ToDecimal(value), argument.Style, culture),
             "date" => FormatDate(value, argument.Style, culture),
             "time" => FormatTime(value, argument.Style, culture),
-            _ => Convert.ToString(value, culture) ?? string.Empty,
+            _ => Convert.ToString(value, culture) ?? string.Empty
         };
         if (parts is null)
         {
@@ -140,7 +140,8 @@ internal static class Mf1Formatter
         {
             if (pair.Key.Length > 1 && pair.Key[0] == '=')
             {
-                if (decimal.TryParse(pair.Key.Substring(1), NumberStyles.Number, CultureInfo.InvariantCulture, out decimal exact) && exact == value)
+                if (decimal.TryParse(pair.Key.Substring(1), NumberStyles.Number, CultureInfo.InvariantCulture,
+                        out decimal exact) && exact == value)
                 {
                     return pair.Key;
                 }
@@ -223,7 +224,7 @@ internal static class Mf1Formatter
             "medium" => date.ToString(culture.DateTimeFormat.ShortDatePattern, culture),
             "long" => date.ToString(culture.DateTimeFormat.LongDatePattern, culture),
             "full" => date.ToString(culture.DateTimeFormat.LongDatePattern, culture),
-            _ => date.ToString(culture.DateTimeFormat.ShortDatePattern, culture),
+            _ => date.ToString(culture.DateTimeFormat.ShortDatePattern, culture)
         };
     }
 
@@ -247,7 +248,7 @@ internal static class Mf1Formatter
             "medium" => date.ToString(culture.DateTimeFormat.ShortTimePattern, culture),
             "long" => date.ToString(culture.DateTimeFormat.LongTimePattern, culture),
             "full" => date.ToString(culture.DateTimeFormat.LongTimePattern, culture),
-            _ => date.ToString(culture.DateTimeFormat.ShortTimePattern, culture),
+            _ => date.ToString(culture.DateTimeFormat.ShortTimePattern, culture)
         };
     }
 
@@ -267,8 +268,10 @@ internal static class Mf1Formatter
             uint number => number,
             long number => number,
             ulong number => number,
-            string text => decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal parsed) ? parsed : 0m,
-            _ => Convert.ToDecimal(value, CultureInfo.InvariantCulture),
+            string text => decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal parsed)
+                ? parsed
+                : 0m,
+            _ => Convert.ToDecimal(value, CultureInfo.InvariantCulture)
         };
     }
 
@@ -278,8 +281,11 @@ internal static class Mf1Formatter
         {
             DateTime date => date,
             DateTimeOffset offset => offset.DateTime,
-            string text => DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsed) ? parsed : DateTime.MinValue,
-            _ => Convert.ToDateTime(value, CultureInfo.InvariantCulture),
+            string text => DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None,
+                out DateTime parsed)
+                ? parsed
+                : DateTime.MinValue,
+            _ => Convert.ToDateTime(value, CultureInfo.InvariantCulture)
         };
     }
 
@@ -311,7 +317,8 @@ internal sealed class Mf1Argument(string name, string? type, string? style) : Mf
     public string? Style { get; } = style;
 }
 
-internal sealed class Mf1Plural(string name, decimal offset, bool ordinal, Dictionary<string, List<Mf1Node>> cases) : Mf1Node
+internal sealed class Mf1Plural(string name, decimal offset, bool ordinal, Dictionary<string, List<Mf1Node>> cases)
+    : Mf1Node
 {
     public string Name { get; } = name;
 
@@ -342,7 +349,7 @@ internal sealed class Mf1Parser
     public static List<Mf1Node> Parse(string text)
     {
         var parser = new Mf1Parser(text);
-        return parser.ParseMessage(terminator: '\0', plural: false);
+        return parser.ParseMessage('\0', false);
     }
 
     private List<Mf1Node> ParseMessage(char terminator, bool plural)
@@ -428,7 +435,7 @@ internal sealed class Mf1Parser
             }
 
             return type == "select"
-                ? new Mf1Select(name, ParseCases(pluralSubMessage: parentPlural))
+                ? new Mf1Select(name, ParseCases(parentPlural))
                 : ParsePlural(name, type == "selectordinal");
         }
 
@@ -498,7 +505,7 @@ internal sealed class Mf1Parser
             }
 
             _index++;
-            List<Mf1Node> body = ParseMessage('}', plural: true);
+            List<Mf1Node> body = ParseMessage('}', true);
             cases[selector] = body;
         }
 
@@ -567,7 +574,8 @@ internal sealed class Mf1Parser
     private string ReadSelector()
     {
         int start = _index;
-        while (_index < _text.Length && !char.IsWhiteSpace(_text[_index]) && _text[_index] != '{' && _text[_index] != '}')
+        while (_index < _text.Length && !char.IsWhiteSpace(_text[_index]) && _text[_index] != '{' &&
+               _text[_index] != '}')
         {
             _index++;
         }

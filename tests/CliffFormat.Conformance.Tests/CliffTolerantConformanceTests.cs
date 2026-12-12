@@ -6,26 +6,26 @@ public sealed class CliffTolerantConformanceTests
     [
         "unrepairable.zh-CN.cliff",
         "quoted-unknown-key.zh-CN.cliff",
-        "closing-tag.zh-CN.cliff",
+        "closing-tag.zh-CN.cliff"
     ];
 
     [Fact]
     public void Tolerant_fixtures_are_repaired_and_validate()
     {
-        if (!FixtureLocator.RequireOrSkip(out var root))
+        if (!FixtureLocator.RequireOrSkip(out string root))
         {
             return;
         }
 
-        foreach (var path in Directory.EnumerateFiles(Path.Combine(root, "tolerant"), "*.cliff"))
+        foreach (string path in Directory.EnumerateFiles(Path.Combine(root, "tolerant"), "*.cliff"))
         {
             if (Unrepairable.Contains(Path.GetFileName(path), StringComparer.Ordinal))
             {
                 continue;
             }
 
-            var document = Cliff.ParseTolerant(File.ReadAllText(path));
-            var errors = Cliff.Validate(document)
+            CliffDocument document = Cliff.ParseTolerant(File.ReadAllText(path));
+            CliffDiagnostic[] errors = Cliff.Validate(document)
                 .Where(diagnostic => diagnostic.Severity == CliffSeverity.Error)
                 .ToArray();
 
@@ -39,18 +39,18 @@ public sealed class CliffTolerantConformanceTests
     [Fact]
     public void Tolerant_unrepairable_fixtures_are_refused()
     {
-        if (!FixtureLocator.RequireOrSkip(out var root))
+        if (!FixtureLocator.RequireOrSkip(out string root))
         {
             return;
         }
 
-        foreach (var name in Unrepairable)
+        foreach (string name in Unrepairable)
         {
-            var path = Path.Combine(root, "tolerant", name);
-            var rejected = false;
+            string path = Path.Combine(root, "tolerant", name);
+            bool rejected = false;
             try
             {
-                var document = Cliff.ParseTolerant(File.ReadAllText(path));
+                CliffDocument document = Cliff.ParseTolerant(File.ReadAllText(path));
                 rejected = Cliff.Validate(document)
                     .Any(diagnostic => diagnostic.Severity == CliffSeverity.Error);
             }
@@ -76,12 +76,12 @@ public sealed class CliffTolerantConformanceTests
         int count,
         string? category)
     {
-        if (!FixtureLocator.RequireOrSkip(out var root))
+        if (!FixtureLocator.RequireOrSkip(out string root))
         {
             return;
         }
 
-        var document = Cliff.ParseTolerant(File.ReadAllText(Path.Combine(root, "tolerant", name)));
+        CliffDocument document = Cliff.ParseTolerant(File.ReadAllText(Path.Combine(root, "tolerant", name)));
 
         Assert.Equal(count, document.Repairs.Count);
         if (category is not null)
@@ -93,20 +93,20 @@ public sealed class CliffTolerantConformanceTests
     [Fact]
     public void Tolerant_fixtures_serialize_into_strict_documents()
     {
-        if (!FixtureLocator.RequireOrSkip(out var root))
+        if (!FixtureLocator.RequireOrSkip(out string root))
         {
             return;
         }
 
-        foreach (var path in Directory.EnumerateFiles(Path.Combine(root, "tolerant"), "*.cliff"))
+        foreach (string path in Directory.EnumerateFiles(Path.Combine(root, "tolerant"), "*.cliff"))
         {
             if (Unrepairable.Contains(Path.GetFileName(path), StringComparer.Ordinal))
             {
                 continue;
             }
 
-            var document = Cliff.ParseTolerant(File.ReadAllText(path));
-            var reparsed = Cliff.Parse(Cliff.Serialize(document));
+            CliffDocument document = Cliff.ParseTolerant(File.ReadAllText(path));
+            CliffDocument reparsed = Cliff.Parse(Cliff.Serialize(document));
 
             Assert.DoesNotContain(
                 Cliff.Validate(reparsed),

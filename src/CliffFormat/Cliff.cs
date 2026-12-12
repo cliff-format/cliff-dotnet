@@ -16,6 +16,9 @@ public static class Cliff
     /// <param name="options">
     ///     The parser limits and mode.
     /// </param>
+    /// <returns>
+    ///     The parsed document.
+    /// </returns>
     /// <exception cref="CliffFormatException">
     ///     The text is not CLIFF in the requested mode.
     /// </exception>
@@ -73,7 +76,7 @@ public static class Cliff
                 error.Column,
                 error.Code)
             {
-                Repairs = document.Repairs,
+                Repairs = document.Repairs
             };
         }
     }
@@ -87,6 +90,9 @@ public static class Cliff
     /// <param name="options">
     ///     The parser limits and mode.
     /// </param>
+    /// <returns>
+    ///     The parsed document, with <see cref="CliffDocument.Path" /> set to the file path.
+    /// </returns>
     /// <exception cref="CliffFormatException">
     ///     The file cannot be read or is not CLIFF in the requested mode.
     /// </exception>
@@ -146,6 +152,57 @@ public static class Cliff
         CliffDocument document = Parse(text, options);
         document.Path = path;
         return document;
+    }
+
+    /// <summary>
+    ///     Reads and parses several CLIFF files in the given order.
+    /// </summary>
+    /// <param name="paths">The file paths.</param>
+    /// <param name="options">The parser limits and mode.</param>
+    /// <returns>The parsed documents, in the same order as the paths.</returns>
+    /// <exception cref="CliffFormatException">A file cannot be read or is not CLIFF.</exception>
+    public static IReadOnlyList<CliffDocument> LoadAll(
+        IEnumerable<string> paths,
+        CliffParseOptions? options = null)
+    {
+        Guard.NotNull(paths, nameof(paths));
+        var documents = new List<CliffDocument>();
+        foreach (string path in paths)
+        {
+            documents.Add(Load(path, options));
+        }
+
+        return documents.AsReadOnly();
+    }
+
+    /// <summary>
+    ///     Reads and parses every matching CLIFF file under a directory, ordered
+    ///     by ordinal path so a translation set is deterministic.
+    /// </summary>
+    /// <param name="directory">The root directory.</param>
+    /// <param name="searchPattern">The file pattern. The default is <c>*.cliff</c>.</param>
+    /// <param name="searchOption">Whether to search subdirectories.</param>
+    /// <param name="options">The parser limits and mode.</param>
+    /// <returns>The parsed documents, ordered by path.</returns>
+    /// <exception cref="CliffFormatException">A file cannot be read or is not CLIFF.</exception>
+    public static IReadOnlyList<CliffDocument> LoadDirectory(
+        string directory,
+        string searchPattern = "*.cliff",
+        SearchOption searchOption = SearchOption.AllDirectories,
+        CliffParseOptions? options = null)
+    {
+        Guard.NotNullOrWhiteSpace(directory, nameof(directory));
+        Guard.NotNullOrWhiteSpace(searchPattern, nameof(searchPattern));
+        if (!Directory.Exists(directory))
+        {
+            throw new DirectoryNotFoundException($"The CLIFF directory '{directory}' does not exist.");
+        }
+
+        string[] paths = Directory
+            .EnumerateFiles(directory, searchPattern, searchOption)
+            .OrderBy(path => path, StringComparer.Ordinal)
+            .ToArray();
+        return LoadAll(paths, options);
     }
 
     /// <summary>

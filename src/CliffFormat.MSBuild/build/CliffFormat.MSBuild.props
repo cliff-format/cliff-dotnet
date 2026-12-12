@@ -4,6 +4,9 @@
         <CliffResxOutputPath Condition="'$(CliffResxOutputPath)' == ''">Resources</CliffResxOutputPath>
         <CliffResxKeyStyle Condition="'$(CliffResxKeyStyle)' == ''">canonical</CliffResxKeyStyle>
         <CliffResxIncludeComments Condition="'$(CliffResxIncludeComments)' == ''">true</CliffResxIncludeComments>
+        <!-- Optional manifest-resource prefix, for example RiderTest.Resources. -->
+        <CliffResxLogicalNamePrefix Condition="'$(CliffResxLogicalNamePrefix)' == ''"></CliffResxLogicalNamePrefix>
+        <CliffResxRemoveStale Condition="'$(CliffResxRemoveStale)' == ''">false</CliffResxRemoveStale>
     </PropertyGroup>
 
 </Project>

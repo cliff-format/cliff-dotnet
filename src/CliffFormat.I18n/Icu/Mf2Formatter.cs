@@ -12,7 +12,7 @@ internal static class Mf2Formatter
     {
         Mf2Message model = Mf2Parser.Parse(message);
         var builder = new StringBuilder(message.Length);
-        Render(model, values, options, builder, parts: null);
+        Render(model, values, options, builder, null);
         return builder.ToString();
     }
 
@@ -97,7 +97,11 @@ internal static class Mf2Formatter
                 string key = variant.Keys[index];
                 object? selectorValue = selectors[index].Value;
                 if (string.Equals(selectors[index].Function, "offset", StringComparison.Ordinal) &&
-                    decimal.TryParse(ResolveOptions(selectors[index].Expression, values, locals, options.Culture).TryGetValue("add", out string? add) ? add : "0", NumberStyles.Number, CultureInfo.InvariantCulture, out decimal offset) &&
+                    decimal.TryParse(
+                        ResolveOptions(selectors[index].Expression, values, locals, options.Culture)
+                            .TryGetValue("add", out string? add)
+                            ? add
+                            : "0", NumberStyles.Number, CultureInfo.InvariantCulture, out decimal offset) &&
                     selectorValue is not null)
                 {
                     selectorValue = Mf1Formatter.ToDecimal(selectorValue) + offset;
@@ -145,7 +149,7 @@ internal static class Mf2Formatter
                 return exact == number;
             }
 
-            return string.Equals(key, PluralRules.Select(culture.Name, number, ordinal: false), StringComparison.Ordinal);
+            return string.Equals(key, PluralRules.Select(culture.Name, number, false), StringComparison.Ordinal);
         }
 
         if (function is not null)
@@ -213,7 +217,8 @@ internal static class Mf2Formatter
                         }
                         else
                         {
-                            parts.Add(new MessagePart(MessagePartKind.Expression, missing, value.Source, value.Variable));
+                            parts.Add(
+                                new MessagePart(MessagePartKind.Expression, missing, value.Source, value.Variable));
                         }
 
                         break;
@@ -278,7 +283,9 @@ internal static class Mf2Formatter
             {
                 object? value = locals.TryGetValue(pair.Value.Variable, out object? local)
                     ? local
-                    : (parameters.TryGetValue(pair.Value.Variable, out object? parameter) ? parameter : null);
+                    : parameters.TryGetValue(pair.Value.Variable, out object? parameter)
+                        ? parameter
+                        : null;
                 text = Convert.ToString(value, culture) ?? string.Empty;
             }
             else
@@ -578,7 +585,7 @@ internal sealed class Mf2Parser
         return builder.ToString().Trim();
     }
 
-    private Mf2Pattern ParseInlinePattern(string text)
+    private static Mf2Pattern ParseInlinePattern(string text)
     {
         if (text.Length >= 4 &&
             text.StartsWith("{{", StringComparison.Ordinal) &&
@@ -701,7 +708,7 @@ internal sealed class Mf2Parser
         var expression = new Mf2Expression
         {
             Variable = name,
-            Source = _text.Substring(start, _index - start),
+            Source = _text.Substring(start, _index - start)
         };
         SkipWhitespace();
         if (_index < _text.Length && _text[_index] == ':')
@@ -943,7 +950,8 @@ internal sealed class Mf2Parser
     private string ReadKey()
     {
         int start = _index;
-        while (_index < _text.Length && !char.IsWhiteSpace(_text[_index]) && _text[_index] != '{' && _text[_index] != '}' && _text[_index] != '|')
+        while (_index < _text.Length && !char.IsWhiteSpace(_text[_index]) && _text[_index] != '{' &&
+               _text[_index] != '}' && _text[_index] != '|')
         {
             _index++;
         }

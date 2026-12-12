@@ -139,7 +139,8 @@ internal static class PluralRules
             I = decimal.Truncate(absolute);
             int[] bits = decimal.GetBits(absolute);
             V = (bits[3] >> 16) & 0xFF;
-            string text = absolute.ToString("F" + V.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+            string text = absolute.ToString("F" + V.ToString(CultureInfo.InvariantCulture),
+                CultureInfo.InvariantCulture);
             int dot = text.IndexOf('.');
             string fraction = dot >= 0 ? text.Substring(dot + 1) : string.Empty;
             string trimmed = fraction.TrimEnd('0');
@@ -178,7 +179,7 @@ internal static class PluralRules
                 't' => T,
                 'c' => C,
                 'e' => E,
-                _ => 0m,
+                _ => 0m
             };
         }
     }
@@ -517,6 +518,6 @@ internal sealed class RuleParser
         Mod,
         Percent,
         Range,
-        Comma,
+        Comma
     }
 }

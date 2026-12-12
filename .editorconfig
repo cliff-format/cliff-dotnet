@@ -20,5 +20,19 @@ csharp_style_var_elsewhere = false:suggestion
 dotnet_diagnostic.IDE0005.severity = warning
 csharp_prefer_braces = true:warning
 
+# Framework Design Guidelines: enforce the design rules that apply to this API.
+dotnet_diagnostic.CA1001.severity = warning
+dotnet_diagnostic.CA1002.severity = warning
+dotnet_diagnostic.CA1032.severity = warning
+dotnet_diagnostic.CA1040.severity = warning
+dotnet_diagnostic.CA1051.severity = warning
+dotnet_diagnostic.CA1062.severity = warning
+dotnet_diagnostic.CA1063.severity = warning
+dotnet_diagnostic.CA1716.severity = warning
+dotnet_diagnostic.CA1720.severity = warning
+dotnet_diagnostic.CA1724.severity = warning
+dotnet_diagnostic.CA1815.severity = warning
+dotnet_diagnostic.CA1819.severity = warning
+
 [*.md]
 trim_trailing_whitespace = false
