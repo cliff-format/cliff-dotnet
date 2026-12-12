@@ -13,6 +13,20 @@ on:
         description: Existing version whose missing symbol package should be pushed
         required: false
         type: string
+      missing_version:
+        description: Existing version whose missing package should be pushed
+        required: false
+        type: string
+      missing_project:
+        description: Project that produces the missing package
+        required: false
+        default: src/CliffFormat.MSBuild/CliffFormat.MSBuild.csproj
+        type: string
+      missing_package:
+        description: Package ID to push
+        required: false
+        default: CliffFormat.MSBuild
+        type: string
 
 concurrency:
   group: publish-${{ github.ref }}
@@ -31,7 +45,7 @@ env:
 jobs:
   pack:
     name: Build and pack
-    if: github.event_name == 'release' || inputs.symbol_version == ''
+    if: github.event_name == 'release' || (inputs.symbol_version == '' && inputs.missing_version == '')
     runs-on: ubuntu-latest
     steps:
       # actions/checkout@v4 initializes SHA-1 and cannot fetch this SHA-256 repository.
@@ -191,6 +205,66 @@ jobs:
       - name: Push the symbol package
         run: |
           dotnet nuget push "artifacts/CliffFormat.${VERSION}.snupkg" \
+            --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
+            --source https://api.nuget.org/v3/index.json \
+            --skip-duplicate
+
+  publish-missing:
+    name: Publish a missing package
+    if: github.event_name == 'workflow_dispatch' && inputs.missing_version != ''
+    runs-on: ubuntu-latest
+    environment: nuget
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ inputs.missing_version }}
+      PROJECT: ${{ inputs.missing_project }}
+      PACKAGE: ${{ inputs.missing_package }}
+    steps:
+      - name: Validate the version
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "error: missing_version must be X.Y.Z or X.Y.Z-prerelease" >&2
+            exit 1
+          fi
+          if [ -z "$PROJECT" ] || [ -z "$PACKAGE" ]; then
+            echo "error: missing_project and missing_package are required" >&2
+            exit 1
+          fi
+
+      - name: Check out the release tag
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git clone --no-checkout "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git fetch --no-tags origin "v${VERSION}"
+          git checkout --detach FETCH_HEAD
+          git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          if [ ! -f "$PROJECT" ]; then
+            echo "error: project not found: $PROJECT" >&2
+            exit 1
+          fi
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+
+      - name: Pack the missing package
+        run: dotnet pack "$PROJECT" -c Release -o artifacts -p:Version="$VERSION"
+
+      - name: NuGet login (OIDC to a short-lived key)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Push the missing package
+        run: |
+          dotnet nuget push "artifacts/${PACKAGE}.${VERSION}.nupkg" \
             --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
             --source https://api.nuget.org/v3/index.json \
             --skip-duplicate
