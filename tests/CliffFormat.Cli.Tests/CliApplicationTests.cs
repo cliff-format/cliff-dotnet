@@ -98,6 +98,7 @@ public sealed class CliApplicationTests : IDisposable
     [InlineData("generate")]
     [InlineData("export")]
     [InlineData("import")]
+    [InlineData("sync")]
     public void Every_command_supports_help(string command)
     {
         Assert.Equal(0, Run(command, "--help"));

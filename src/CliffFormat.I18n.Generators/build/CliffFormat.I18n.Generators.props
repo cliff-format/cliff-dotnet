@@ -1,0 +1,16 @@
+<Project>
+
+  <PropertyGroup>
+    <!-- Namespace and class name of the generated key catalog. -->
+    <CliffI18nNamespace Condition="'$(CliffI18nNamespace)' == ''">CliffFormat.Generated</CliffI18nNamespace>
+    <CliffI18nClassName Condition="'$(CliffI18nClassName)' == ''">CliffKeys</CliffI18nClassName>
+    <CliffI18nNestedClass Condition="'$(CliffI18nNestedClass)' == ''">true</CliffI18nNestedClass>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <CompilerVisibleProperty Include="CliffI18nNamespace"/>
+    <CompilerVisibleProperty Include="CliffI18nClassName"/>
+    <CompilerVisibleProperty Include="CliffI18nNestedClass"/>
+  </ItemGroup>
+
+</Project>

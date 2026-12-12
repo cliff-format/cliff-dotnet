@@ -1,0 +1,38 @@
+#nullable enable
+CliffFormat.Authoring.CliffCatalogAttribute
+CliffFormat.Authoring.CliffCatalogAttribute.Clan.get -> string!
+CliffFormat.Authoring.CliffCatalogAttribute.CliffCatalogAttribute(string! namespace, string! clan) -> void
+CliffFormat.Authoring.CliffCatalogAttribute.DefaultType.get -> string!
+CliffFormat.Authoring.CliffCatalogAttribute.DefaultType.set -> void
+CliffFormat.Authoring.CliffCatalogAttribute.Namespace.get -> string!
+CliffFormat.Authoring.CliffCatalogAttribute.SourceLanguage.get -> string!
+CliffFormat.Authoring.CliffCatalogAttribute.SourceLanguage.set -> void
+CliffFormat.Authoring.CliffGroupAttribute
+CliffFormat.Authoring.CliffGroupAttribute.CliffGroupAttribute() -> void
+CliffFormat.Authoring.CliffGroupAttribute.Context.get -> string?
+CliffFormat.Authoring.CliffGroupAttribute.Context.set -> void
+CliffFormat.Authoring.CliffGroupAttribute.Emotions.get -> string![]?
+CliffFormat.Authoring.CliffGroupAttribute.Emotions.set -> void
+CliffFormat.Authoring.CliffGroupAttribute.MaxWidth.get -> int
+CliffFormat.Authoring.CliffGroupAttribute.MaxWidth.set -> void
+CliffFormat.Authoring.CliffGroupAttribute.Path.get -> string?
+CliffFormat.Authoring.CliffGroupAttribute.Path.set -> void
+CliffFormat.Authoring.CliffGroupAttribute.Type.get -> string?
+CliffFormat.Authoring.CliffGroupAttribute.Type.set -> void
+CliffFormat.Authoring.CliffMessageAttribute
+CliffFormat.Authoring.CliffMessageAttribute.CliffMessageAttribute() -> void
+CliffFormat.Authoring.CliffMessageAttribute.Context.get -> string?
+CliffFormat.Authoring.CliffMessageAttribute.Context.set -> void
+CliffFormat.Authoring.CliffMessageAttribute.Emotions.get -> string![]?
+CliffFormat.Authoring.CliffMessageAttribute.Emotions.set -> void
+CliffFormat.Authoring.CliffMessageAttribute.Id.get -> string?
+CliffFormat.Authoring.CliffMessageAttribute.Id.set -> void
+CliffFormat.Authoring.CliffMessageAttribute.MaxWidth.get -> int
+CliffFormat.Authoring.CliffMessageAttribute.MaxWidth.set -> void
+CliffFormat.Authoring.CliffMessageAttribute.Reviewer.get -> string?
+CliffFormat.Authoring.CliffMessageAttribute.Reviewer.set -> void
+CliffFormat.Authoring.CliffMessageAttribute.Type.get -> string?
+CliffFormat.Authoring.CliffMessageAttribute.Type.set -> void
+CliffFormat.Authoring.CliffNaming
+static CliffFormat.Authoring.CliffNaming.ToKebabCase(string! name) -> string!
+static CliffFormat.Authoring.CliffNaming.ToPascalCase(string! name) -> string!

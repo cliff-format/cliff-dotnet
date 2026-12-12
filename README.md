@@ -29,33 +29,39 @@ format.
 | Package                  | Targets                     | Purpose                                                                                                                |
 |--------------------------|-----------------------------|------------------------------------------------------------------------------------------------------------------------|
 | `CliffFormat`            | `netstandard2.0`, `net10.0` | Data model, strict and tolerant parser, canonical serializer, validator with width/style/layout and cross-file checks. |
+| `CliffFormat.Authoring`  | `netstandard2.0`            | Declaration attributes for code-first authoring; `cliff-format sync` derives CLIFF metadata from them.                |
 | `CliffFormat.Converters` | `netstandard2.0`, `net10.0` | RESX, JSON, YAML, CSV, PO, XLIFF, Fluent, Android and iOS converters.                                                  |
 | `CliffFormat.Cli`        | `net10.0`                   | `dotnet tool` package; installs the `cliff-format` command.                                                            |
 | `CliffFormat.Generators` | `net10.0`                   | Host-neutral C# and JSON catalogs for multi-language translation sets.                                                 |
+| `CliffFormat.I18n`       | `netstandard2.0`, `net10.0` | Runtime catalog, scoped keys, fallback, authoring builders and ICU MessageFormat 1/2.                                  |
+| `CliffFormat.I18n.Generators` | `netstandard2.0` (analyzer) | Roslyn generator for typed entry keys and an analyzer for unknown keys.                                        |
 | `CliffFormat.MSBuild`    | `netstandard2.0`            | MSBuild task that generates RESX files during Visual Studio or `dotnet` builds.                                        |
 
-All five packages are part of the 1.0.0 release. The core package parses and validates
+All packages are part of the 1.1.0 release. The core package parses and validates
 the conformance fixtures, applies the tolerant repairs of Appendix C, serializes
 the valid fixtures, and checks width, style, layout and project-level canonical
-ID collisions. The converters, translation-set validation, C#/JSON catalogs and
-the MSBuild task are included in the same release.
+ID collisions. The converters, translation-set validation, C#/JSON catalogs, the
+runtime catalog, code-first authoring and the MSBuild task are included in the same
+release.
 
 ## Requirements
 
 | Item                         | Value                                   |
 |------------------------------|-----------------------------------------|
-| Core and converter libraries | `netstandard2.0` and `net10.0`          |
-| CLI and generators           | `net10.0`                               |
+| Core, converter and runtime libraries | `netstandard2.0` and `net10.0`  |
+| Authoring attributes         | `netstandard2.0`                      |
+| CLI and catalog generators   | `net10.0`                               |
+| Roslyn generator and analyzer | `netstandard2.0`                       |
 | MSBuild task                 | `netstandard2.0`                        |
 | C# language version          | 14.0, pinned in `Directory.Build.props` |
 | Build SDK                    | .NET 11 SDK, pinned in `global.json`    |
 
-`CliffFormat` and `CliffFormat.Converters` ship both a `netstandard2.0` and a
-`net10.0` assembly. NuGet selects the best match: .NET Framework 4.6.2+ (4.7.2+
-recommended), .NET Core 2.0+ and other `netstandard2.0` runtimes use the
-`netstandard2.0` assembly; .NET 10+ uses the `net10.0` assembly. The CLI and
-generators target `net10.0` only. The MSBuild task targets `netstandard2.0` and
-works with both Visual Studio and `dotnet build`.
+`CliffFormat`, `CliffFormat.Converters` and `CliffFormat.I18n` ship both a
+`netstandard2.0` and a `net10.0` assembly. NuGet selects the best match: .NET
+Framework 4.6.2+ (4.7.2+ recommended), .NET Core 2.0+ and other
+`netstandard2.0` runtimes use the `netstandard2.0` assembly; .NET 10+ uses the
+`net10.0` assembly. The CLI and catalog generators target `net10.0` only. The
+Roslyn generator and the MSBuild task target `netstandard2.0`.
 
 ## Quick start
 
@@ -139,6 +145,90 @@ target languages and placeholder differences. The generated C# catalog is
 host-neutral: culture names stay BCP 47 strings, and a game/mod adapter maps
 them to its own enum or API. See [docs/generators.md](docs/generators.md).
 
+## Code-first authoring
+
+Declare keys, source text and metadata in C#. The build writes the CLIFF source
+document and generates typed accessors; translators only edit targets:
+
+~~~csharp
+using CliffFormat.Authoring;
+
+[CliffCatalog("demo", "settings")]
+internal static class Strings
+{
+    /// <summary>Resolution selector label.</summary>
+    [CliffGroup(Type = "label")]
+    internal static class Video
+    {
+        [CliffMessage(MaxWidth = 24)]
+        public const string Resolution = "Resolution";
+    }
+}
+~~~
+
+~~~bash
+cliff-format sync src/Strings.cs --root Localization --target-language zh-CN \
+  --output obj/CliffStrings.g.cs --class-name CliffStrings
+~~~
+
+`sync` derives group, type, context, max-width, reference and status, merges
+into existing files and preserves translations and reviewed entries. The
+generated accessor removes the key from call sites:
+
+~~~csharp
+string label = CliffStrings.Video.Resolution("zh-CN");
+~~~
+
+See [docs/authoring.md](docs/authoring.md) for the attribute reference, merge
+rules and MSBuild wiring.
+
+## Runtime localization
+
+`CliffFormat.I18n` reads CLIFF directly at run time; there is no RESX step and no
+JSON resource layer:
+
+```csharp
+using CliffFormat.I18n;
+
+var i18n = new CliffI18n(new CliffI18nOptions
+{
+    Locale = "zh-CN",
+    FallbackLocale = "en-US",
+});
+i18n.AddFile("Localization/zh-CN/settings.cliff");
+
+var t = i18n.Scope("demo", "settings", "video");
+string label = t["resolution"].Render();
+```
+
+Entry ID forms, locale and source fallback, metadata, queries and diagnostics are
+covered in [docs/i18n.md](docs/i18n.md). The authoring side builds the documents
+without writing files at run time:
+
+```csharp
+var catalog = new CliffCatalogSetBuilder("demo", "settings", "en-US");
+catalog.Group("video", group => group
+    .Type("noun")
+    .Entry("resolution")
+        .Source("Resolution")
+        .Target("zh-CN", "分辨率"));
+
+catalog.WriteTo("Localization"); // Localization/en-US/settings.cliff, .../zh-CN/settings.cliff
+```
+
+`WriteTo` merges into an existing file and never overwrites `reviewed` or
+`final` entries unless the merge options say so.
+
+Reference `CliffFormat.I18n.Generators` to generate typed keys and to have literal
+keys checked at compile time:
+
+```csharp
+string label = t[CliffKeys.Settings.Video.Resolution].Render();
+```
+
+See [docs/i18n-build.md](docs/i18n-build.md) for MSBuild wiring, generator options
+and the `CLF1001` diagnostic.
+
 The converter package covers RESX, JSON, YAML, CSV, PO, XLIFF, Fluent,
 Android and iOS; see [docs/converters.md](docs/converters.md).
 
@@ -159,7 +249,7 @@ To generate the files during a build, reference `CliffFormat.MSBuild` and
 declare the sources:
 
 ```xml
-<PackageReference Include="CliffFormat.MSBuild" Version="1.0.0" PrivateAssets="all" />
+<PackageReference Include="CliffFormat.MSBuild" Version="1.1.0" PrivateAssets="all" />
 
 <ItemGroup>
   <CliffResource Include="Localization/**/*.cliff" BaseName="Settings" />
@@ -207,10 +297,13 @@ src/CliffFormat/               Core model, parser, serializer, validator
 src/CliffFormat.Converters/    Optional resource-format converters
 src/CliffFormat.Cli/           dotnet tool, command cliff-format
 src/CliffFormat.Generators/    C# and JSON catalog generation
+src/CliffFormat.I18n/          Runtime catalog, authoring builders and ICU formatting
+src/CliffFormat.I18n.Generators/  Typed-key generator and key analyzer
 src/CliffFormat.MSBuild/       MSBuild task for build-time RESX generation
 tests/CliffFormat.Tests/       Unit tests
 tests/CliffFormat.Cli.Tests/   CLI exit-code and command tests
 tests/CliffFormat.Conformance.Tests/  cliff-test fixture harness
+tests/CliffFormat.I18n.Tests/  Runtime, ICU, builder, generator and analyzer tests
 docs/                          Architecture, conformance, API policy, release process
 ```
 
@@ -218,6 +311,8 @@ docs/                          Architecture, conformance, API policy, release pr
 
 - The core package has no runtime dependencies; third-party dependencies belong to
   `CliffFormat.Converters`.
+- `CliffFormat.I18n` depends only on `CliffFormat`; it takes no
+  `Microsoft.Extensions.*` dependency, so it works in Unity, Godot and mod hosts.
 - The data model follows the specification's JSON-shaped model: one header, an
   ordered list of groups, and ordered entries inside each group.
 - Identifiers are preserved exactly as written. No parser lowercases, uppercases or

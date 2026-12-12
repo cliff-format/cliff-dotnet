@@ -4,6 +4,63 @@ All notable changes to `cliff-dotnet` are recorded here. Each version lists the 
 changed behaviour, the packaging and documentation work around them, and the notes that matter
 to people building against the library.
 
+## 1.1.0 — 2026-12-12
+
+### New Features
+
+- Added `CliffFormat.I18n`, a CLIFF-native runtime catalog. It resolves canonical,
+  colon, slash, scoped and unique entry IDs; renders with locale, fallback-locale and
+  source-language fallback; and exposes metadata, entry records and stable diagnostics.
+- Added `CliffCatalogSetBuilder` and `CliffCatalogBuilder` for explicit, build-time
+  authoring. A set builder writes one source document and one document per target
+  language; writes merge into existing files and preserve `reviewed` and `final`
+  entries.
+- Added queries (`Untranslated`, `ByStatus`, `Query`, `StatusCounts`) and the
+  `CliffEntryQuery` filter.
+- Added `IcuMessageFormat` with dialect detection, text and part output, ICU
+  MessageFormat 1 (plural, selectordinal, select, number, date, time, offset, `#`,
+  apostrophe quoting and number/date skeletons), and MessageFormat 2 (simple
+  patterns, `.input`, `.local`, `.match`, markup and the default functions
+  `:string`, `:number`, `:integer`, `:offset`, `:currency`, `:percent`,
+  `:unit`, `:date`, `:time` and `:datetime`).
+- Added a MessageFormat 2 function registry for custom functions and selectors,
+  number and date option handling, most-specific variant selection, multiline
+  quoted variants and optional Unicode bidi isolation.
+- Added CLDR 49 cardinal and ordinal plural rules for 192 and 45 locale groups with
+  language and English fallback.
+- Added `CliffFormat.I18n.Generators`, a Roslyn incremental generator that emits flat
+  and nested key constants from `.cliff` additional files, and a `CLF1001` analyzer
+  that reports literal keys missing from the catalog.
+- Added MSBuild props and targets that pass `Localization/**/*.cliff` to the compiler
+  and expose the generator options.
+- Added `CliffFormat.Authoring`, a `netstandard2.0` package with
+  `CliffCatalog`, `CliffGroup` and `CliffMessage` attributes for code-first
+  authoring.
+- Added `cliff-format sync`: it scans C# declarations with Roslyn syntax, derives
+  group, type, context, max-width, reference and status, and merges the result
+  into the localization tree without overwriting translations or reviews.
+- Added nested catalog accessors to `CSharpCatalogGenerator` (one class per
+  group, one key constant and `Get(culture)` accessor per entry).
+
+### Other Changes
+
+- Bumped the shared package version to 1.1.0. The new runtime package targets
+  `netstandard2.0` and `net10.0`; the Roslyn components target `netstandard2.0`.
+- Added `docs/i18n.md` and `docs/i18n-build.md`, updated the architecture,
+  conformance and platform notes, and added the runtime packages to the README.
+- Added `docs/authoring.md` and documented `sync` in the README and generator
+  docs.
+- Added runtime, ICU, authoring, generator and analyzer tests.
+
+### Known limits
+
+- MessageFormat 2 attribute semantics, CLDR-exact compact and unit display names,
+  `numberingSystem` and `calendar` are not implemented. Bidi isolation is opt-in.
+  Unknown functions report `cliff.i18n.format-error` and the runtime returns the
+  input unchanged.
+- The runtime catalog is not thread-safe; guard mutations or use one instance per
+  thread.
+
 ## 1.0.2 — 2026-12-12
 
 ### Changed
