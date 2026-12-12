@@ -139,7 +139,7 @@ jobs:
               --skip-duplicate
           done
           for symbol in "${symbols[@]}"; do
-            if ! unzip -l "$symbol" | grep -q '\.pdb$'; then
+            if ! unzip -Z1 "$symbol" | grep -q '\.pdb$'; then
               echo "skip $symbol: no PDB files"
               continue
             fi
