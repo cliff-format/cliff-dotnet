@@ -5,7 +5,7 @@
         <RootNamespace>CliffFormat</RootNamespace>
         <AssemblyName>CliffFormat</AssemblyName>
         <PackageId>CliffFormat</PackageId>
-        <Description>Official .NET implementation of CLIFF 1.0/1.1: data model, parser, serializer and validator for the Contextual Localization Integrated File Format.</Description>
+        <Description>Official .NET implementation of CLIFF 1.0/1.1/1.2, including the data model, parser, serializer and validator for the Contextual Localization Integrated File Format.</Description>
         <!-- Validate(CliffDocument) and Validate(string) intentionally share an optional options parameter. -->
         <NoWarn>$(NoWarn);RS0026</NoWarn>
     </PropertyGroup>

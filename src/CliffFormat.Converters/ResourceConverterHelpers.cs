@@ -23,13 +23,14 @@ internal static class ResourceConverterHelpers
                         $"The resource key '{key}' is not unique for the selected key style.");
                 }
 
+                var fields = document.Resolve(group, entry);
                 entries.Add(new ResourceEntry(
                     key,
                     entry.Source,
                     entry.Target,
                     entry.Status,
-                    entry.Type ?? group.Type,
-                    entry.Context));
+                    fields.Type,
+                    document.SpecVersion == CliffVersion.V1_2 ? fields.Context : entry.Context));
             }
         }
 
@@ -91,7 +92,7 @@ internal static class ResourceConverterHelpers
                     $"Resource key '{source.Key}' collided; imported as '{entryId}'."));
             }
 
-            string? target = string.IsNullOrEmpty(source.Target) ? null : source.Target;
+            string? target = source.Target;
             var entry = new CliffEntry
             {
                 Id = entryId,
@@ -115,7 +116,7 @@ internal static class ResourceConverterHelpers
     {
         string value = key.Trim();
         string prefix = $"{options.Namespace}.{options.Clan}.";
-        if (value.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+        if (value.StartsWith(prefix, StringComparison.Ordinal))
         {
             value = value.Substring(prefix.Length);
         }

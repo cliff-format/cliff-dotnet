@@ -143,7 +143,11 @@ public static class CliffString
     public static string Quote(string value)
     {
         Guard.NotNull(value, nameof(value));
-        value = value.Normalize(NormalizationForm.FormC);
+        return QuoteExact(value.Normalize(NormalizationForm.FormC));
+    }
+
+    internal static string QuoteExact(string value)
+    {
 
         var builder = new StringBuilder(value.Length + 2);
         builder.Append('"');

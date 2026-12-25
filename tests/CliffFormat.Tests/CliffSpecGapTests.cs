@@ -253,18 +253,12 @@ public sealed class CliffSpecGapTests
     }
 
     [Fact]
-    public void Validation_applies_the_1_1_grammar_to_a_1_0_declaration()
+    public void Validation_rejects_1_1_names_in_a_1_0_document()
     {
         string text = BaseDocument
             .Replace("CLIFF 1.1", "CLIFF 1.0")
             .Replace("<fullscreen>", "<Fullscreen>");
-        CliffDocument document = Cliff.Parse(text);
-
-        Assert.Equal(CliffVersion.V1_0, document.SpecVersion);
-        Assert.DoesNotContain(
-            Cliff.Validate(document),
-            diagnostic => diagnostic.Severity == CliffSeverity.Error);
-        Assert.StartsWith("CLIFF 1.0\n", Cliff.Serialize(document), StringComparison.Ordinal);
+        Assert.Throws<CliffFormatException>(() => Cliff.Parse(text));
     }
 
     [Fact]

@@ -51,6 +51,21 @@ public static class CliffCatalogFile
 
         options ??= new CliffCatalogMergeOptions();
         RequireCompatibleHeaders(existing, incoming);
+        foreach (var document in new[] { existing, incoming })
+        {
+            if (document.SpecVersion != CliffVersion.V1_2)
+            {
+                continue;
+            }
+
+            var identity = document.InspectIdentity();
+            if (!identity.Complete || identity.Conflicts.Count > 0)
+            {
+                throw new CliffI18nException("Cannot merge ambiguous IDs. " +
+                    string.Join(", ", identity.Conflicts.Select(d => d.Message)));
+            }
+        }
+        bool modern = existing.SpecVersion == CliffVersion.V1_2;
 
         var diagnostics = new List<CliffI18nDiagnostic>();
         CliffDocument merged = CliffDocumentCloner.Clone(existing);
@@ -84,7 +99,7 @@ public static class CliffCatalogFile
                     }
 
                     CliffEntry addedEntry = CliffDocumentCloner.CloneEntry(incomingEntry);
-                    addedEntry.Status = CliffStatus.Reconcile(addedEntry, null, null, incomingEntry.Status, null);
+                    addedEntry.Status = CliffStatus.Reconcile(addedEntry, null, null, incomingEntry.Status, null, modern);
                     group.Entries.Add(addedEntry);
                     added++;
                     diagnostics.Add(Info(
@@ -115,6 +130,12 @@ public static class CliffCatalogFile
                     diagnostics.Add(Conflict(incomingEntry, "source text differs and source updates are disabled",
                         merged));
                     continue;
+                }
+
+                if (modern && incoming.SpecVersion == CliffVersion.V1_2 && incomingEntry.Target is not null &&
+                    incoming.Resolve(incomingGroup, incomingEntry).Format != merged.Resolve(group, target).Format)
+                {
+                    throw new CliffI18nException($"Message format differs for [{group.Path}]<{target.Id}>.");
                 }
 
                 target.Source = incomingEntry.Source;
@@ -171,7 +192,7 @@ public static class CliffCatalogFile
                     previousSource,
                     previousTarget,
                     incomingEntry.Status,
-                    previousStatus);
+                    previousStatus, modern);
                 updated++;
                 diagnostics.Add(Info(
                     CliffI18nDiagnosticCodes.MergeUpdated,

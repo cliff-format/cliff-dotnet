@@ -442,7 +442,7 @@ public sealed class CliffI18n
                 continue;
             }
 
-            bool hasTarget = !string.IsNullOrEmpty(record.Entry.Target);
+            bool hasTarget = !(record.Document.SpecVersion == CliffVersion.V1_2 ? record.Entry.Target is null : string.IsNullOrEmpty(record.Entry.Target));
             if (query.Target == CliffTargetPresence.Present && !hasTarget)
             {
                 continue;
@@ -474,7 +474,7 @@ public sealed class CliffI18n
             }
 
             string status = record.Entry.Status ?? CliffStatus.Initial;
-            if (Same(status, CliffStatus.Initial) || string.IsNullOrEmpty(record.Entry.Target))
+            if (Same(status, CliffStatus.Initial) || (record.Document.SpecVersion == CliffVersion.V1_2 ? record.Entry.Target is null : string.IsNullOrEmpty(record.Entry.Target)))
             {
                 results.Add(record);
             }
@@ -588,7 +588,7 @@ public sealed class CliffI18n
         }
 
         CliffEntry entry = record.Entry;
-        bool hasTarget = !string.IsNullOrEmpty(entry.Target);
+        bool hasTarget = record.Document.SpecVersion == CliffVersion.V1_2 ? entry.Target is not null : !string.IsNullOrEmpty(entry.Target);
         string template = hasTarget ? entry.Target! : entry.Source;
         string locale = hasTarget ? record.Locale : record.SourceLanguage;
         if (!hasTarget && !Same(record.Locale, record.SourceLanguage))
@@ -610,7 +610,7 @@ public sealed class CliffI18n
             IReadOnlyList<MessagePart> result;
             try
             {
-                result = IcuMessageFormat.FormatToParts(template, merged, CreateIcuOptions(locale));
+                result = IcuMessageFormat.FormatToParts(template, merged, CreateIcuOptions(locale, record));
             }
             catch (IcuFormatException exception)
             {
@@ -631,7 +631,7 @@ public sealed class CliffI18n
         string text;
         try
         {
-            text = IcuMessageFormat.Format(template, merged, CreateIcuOptions(locale));
+            text = IcuMessageFormat.Format(template, merged, CreateIcuOptions(locale, record));
         }
         catch (IcuFormatException exception)
         {
@@ -676,6 +676,7 @@ public sealed class CliffI18n
         }
 
         CliffEntry entry = record.Entry;
+        var metadata = record.Document.Resolve(record.GroupRef, entry);
         return new CliffMessageMetadata(
             record.CanonicalId,
             record.Namespace,
@@ -688,11 +689,11 @@ public sealed class CliffI18n
             record.Variant,
             entry.Source,
             entry.Target,
-            record.GroupRef.GetEffectiveType(entry),
-            record.GroupRef.GetEffectiveEmotions(entry),
+            metadata.Type,
+            metadata.Emotion,
             entry.Status,
-            record.GroupRef.GetEffectiveContext(entry),
-            record.GroupRef.GetEffectiveMaxWidth(entry),
+            metadata.Context,
+            metadata.MaxWidth,
             entry.References.ToList().AsReadOnly(),
             entry.Reviewer,
             new Dictionary<string, string>(entry.Extensions, StringComparer.Ordinal));
@@ -713,13 +714,34 @@ public sealed class CliffI18n
 
     private void CheckWidth(CliffMessageRecord record, string text, string locale)
     {
-        int? maxWidth = record.GroupRef.GetEffectiveMaxWidth(record.Entry);
+        int? maxWidth = record.Document.Resolve(record.GroupRef, record.Entry).MaxWidth;
         if (maxWidth is null)
         {
             return;
         }
 
-        int cells = CliffDisplayWidth.Cells(text);
+        int cells;
+        if (record.Document.SpecVersion == CliffVersion.V1_2)
+        {
+            if (record.Entry.Target is null)
+            {
+                return;
+            }
+
+            var width = Cliff.CheckRenderedWidth(maxWidth, [text]);
+            if (width.Cells is null)
+            {
+                Diagnose(CliffSeverity.Warning, "width.incomplete", "Tab stops are required to measure the target.",
+                    record.CanonicalId, locale, record.Namespace, record.Clan, record.Group);
+                return;
+            }
+            cells = width.Cells.Value;
+        }
+        else
+        {
+            cells = CliffDisplayWidth.Cells(text);
+        }
+
         if (cells <= maxWidth.Value)
         {
             return;
@@ -964,23 +986,7 @@ public sealed class CliffI18n
             {
                 if (!groups.TryGetValue(group.Path, out CliffGroup? target))
                 {
-                    target = new CliffGroup
-                    {
-                        Path = group.Path,
-                        Context = group.Context,
-                        Type = group.Type,
-                        MaxWidth = group.MaxWidth
-                    };
-                    foreach (string emotion in group.Emotions)
-                    {
-                        target.Emotions.Add(emotion);
-                    }
-
-                    foreach (KeyValuePair<string, string> extension in group.Extensions)
-                    {
-                        target.Extensions[extension.Key] = extension.Value;
-                    }
-
+                    target = CliffDocumentCloner.CloneGroup(group, false);
                     groups.Add(group.Path, target);
                     merged.Groups.Add(target);
                 }
@@ -1011,6 +1017,12 @@ public sealed class CliffI18n
 
     private static void CopyHeader(CliffHeader source, CliffHeader target)
     {
+        target.Format = source.Format;
+        foreach (var pair in source.Operations)
+        {
+            target.Operations[pair.Key] = pair.Value;
+        }
+
         target.Namespace = source.Namespace;
         target.Clan = source.Clan;
         target.SourceLanguage = source.SourceLanguage;
@@ -1031,11 +1043,18 @@ public sealed class CliffI18n
         }
     }
 
-    private IcuFormatOptions CreateIcuOptions(string locale)
+    private IcuFormatOptions CreateIcuOptions(string locale, CliffMessageRecord? record = null)
     {
         return new IcuFormatOptions
         {
             Locale = locale,
+            Dialect = record?.Document.Resolve(record.GroupRef, record.Entry).Format switch
+            {
+                "plain" => IcuDialect.Plain,
+                "mf1" => IcuDialect.MessageFormat1,
+                "mf2" => IcuDialect.MessageFormat2,
+                _ => null
+            },
             BidiIsolation = _options.BidiIsolation,
             Functions = _options.IcuFunctions ?? _defaultFunctions
         };
@@ -1159,19 +1178,19 @@ internal static class CliffStatus
         string? previousSource,
         string? previousTarget,
         string? explicitStatus,
-        string? previousStatus)
+        string? previousStatus, bool preserveEmpty)
     {
         if (explicitStatus is not null)
         {
             return explicitStatus;
         }
 
-        if (string.IsNullOrEmpty(entry.Target))
+        if (preserveEmpty ? entry.Target is null : string.IsNullOrEmpty(entry.Target))
         {
             return Initial;
         }
 
-        if (string.IsNullOrEmpty(previousTarget))
+        if (preserveEmpty ? previousTarget is null : string.IsNullOrEmpty(previousTarget))
         {
             return Translated;
         }

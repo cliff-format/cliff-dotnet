@@ -128,6 +128,7 @@ public sealed class RuntimeTests
             "demo", "settings", "en-US", "en-US",
             new EntrySpec("chat", "greeting", "Hello {$name :upper}"));
 
+        document.Header.Format = "mf2";
         var functions = IcuFunctionRegistry.CreateDefault();
         functions.Register("upper",
             static (value, _, _) => (Convert.ToString(value) ?? string.Empty).ToUpperInvariant());
@@ -162,6 +163,7 @@ public sealed class RuntimeTests
         CliffDocument document = TestCatalog.Document(
             "demo", "settings", "en-US", "en-US",
             new EntrySpec("chat", "broken", "Hello {$name :unknown}"));
+        document.Header.Format = "mf2";
         CliffI18n i18n = TestCatalog.Runtime("en-US", document);
         CliffScope scope = i18n.Scope("demo", "settings", "chat");
 

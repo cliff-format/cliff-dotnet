@@ -7,6 +7,12 @@ namespace CliffFormat;
 /// </summary>
 public sealed class CliffGroup
 {
+    /// <summary>Gets or sets the local message format.</summary>
+    public string? Format { get; set; }
+
+    /// <summary>Gets local field operations (assign, replace or clear).</summary>
+    public IDictionary<string, string> Operations { get; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
     /// <summary>
     ///     Gets or sets the complete dotted group path, such as <c>video.advanced</c>.
     /// </summary>

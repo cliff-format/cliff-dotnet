@@ -118,7 +118,7 @@ internal static partial class CliffParser
                 if (unsupported.Success)
                 {
                     throw Error(
-                        $"Unsupported CLIFF version '{unsupported.Groups[1].Value}'; this implementation supports 1.0 and 1.1.",
+                        $"Unsupported CLIFF version '{unsupported.Groups[1].Value}'; this implementation supports 1.0, 1.1 and 1.2.",
                         lineNumber,
                         raw,
                         CliffDiagnosticCodes.UnsupportedVersion);
