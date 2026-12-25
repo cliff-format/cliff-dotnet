@@ -7,19 +7,19 @@ namespace CliffFormat;
 internal static partial class CliffParser
 {
     private static readonly Regex VersionPattern = new(
-        "^\\s*CLIFF (1\\.0|1\\.1)\\s*$",
+        "^[ \\t]*CLIFF (1\\.0|1\\.1|1\\.2)[ \\t]*$",
         RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     private static readonly Regex UnsupportedVersionPattern = new(
-        "^\\s*CLIFF\\s+(\\S+)\\s*$",
+        "^[ \\t]*CLIFF\\s+(\\S+)[ \\t]*$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     private static readonly Regex SectionPattern = new(
-        "^\\s*\\[([^\\[\\]]*)\\]\\s*$",
+        "^[ \\t]*\\[([^\\[\\]]*)\\][ \\t]*$",
         RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     private static readonly Regex EntryPattern = new(
-        "^\\s*<([^<>]*)>\\s*$",
+        "^[ \\t]*<([^<>]*)>[ \\t]*$",
         RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     private static readonly HashSet<string> HeaderKeys = new(StringComparer.Ordinal)
@@ -105,11 +105,6 @@ internal static partial class CliffParser
         Guard.NotNull(text, nameof(text));
         Guard.NotNull(options, nameof(options));
 
-        if (options.Tolerant)
-        {
-            return ParseTolerantCore(text, options);
-        }
-
         if (options.MaxDocumentBytes > 0)
         {
             int bytes = Encoding.UTF8.GetByteCount(text);
@@ -124,6 +119,22 @@ internal static partial class CliffParser
 
         List<string> lines = NormalizeLines(text, options);
         var document = new CliffDocument { SourceText = text };
+        if (options.Tolerant)
+        {
+            int first = lines.FindIndex(row => !IsIgnorable(row) && row.Trim(' ', '\t') is not ("," or ";"));
+            string spelling = first < 0 ? "" : StripTerminator(lines[first], first + 1).Trim(' ', '\t');
+            if (spelling is not ("CLIFF 1.2" or "CLIFF 1.2.0" or "cliff 1.2"))
+            {
+                CliffDocument legacy = ParseTolerantCore(text, options);
+                CheckLegacyNames(legacy);
+                return legacy;
+            }
+            if (spelling != "CLIFF 1.2")
+            {
+                document.Repairs.Add(new CliffRepair(first + 1, "version", "Corrected version.", spelling, "CLIFF 1.2"));
+                lines[first] = "CLIFF 1.2";
+            }
+        }
         CliffHeader header = document.Header;
         var seenHeader = new HashSet<string>(StringComparer.Ordinal);
         var seenGroup = new HashSet<string>(StringComparer.Ordinal);
@@ -140,7 +151,13 @@ internal static partial class CliffParser
         {
             int lineNumber = index + 1;
             string raw = lines[index];
-            string line = StripTerminator(raw, lineNumber);
+            string line = raw.TrimStart(' ', '\t').StartsWith('#') ? "" : StripTerminator(raw, lineNumber);
+            bool modern = document.SpecVersion == CliffVersion.V1_2;
+            if ((document.SpecVersion == CliffVersion.V1_0 || line.Trim(' ', '\t') == "CLIFF 1.0") &&
+                (raw.TrimEnd(' ', '\t').EndsWith(',') || raw.TrimEnd(' ', '\t').EndsWith(';')) && !raw.TrimStart(' ', '\t').StartsWith('#'))
+            {
+                throw Error("CLIFF 1.0 forbids terminators.", lineNumber, raw);
+            }
 
             if (IsIgnorable(line))
             {
@@ -155,6 +172,10 @@ internal static partial class CliffParser
                 if (versionMatch.Success)
                 {
                     document.SpecVersion = CliffVersion.Parse(versionMatch.Groups[1].Value);
+                    if (document.SpecVersion == CliffVersion.V1_2 && line.Trim(' ', '\t') != "CLIFF 1.2")
+                    {
+                        throw Error("Invalid version line.", lineNumber, raw);
+                    }
                     seenVersion = true;
                     continue;
                 }
@@ -163,14 +184,14 @@ internal static partial class CliffParser
                 if (unsupported.Success)
                 {
                     throw Error(
-                        $"Unsupported CLIFF version '{unsupported.Groups[1].Value}'; this implementation supports 1.0 and 1.1.",
+                        $"Unsupported CLIFF version '{unsupported.Groups[1].Value}'; this implementation supports 1.0, 1.1 and 1.2.",
                         lineNumber,
                         raw,
                         CliffDiagnosticCodes.UnsupportedVersion);
                 }
 
                 throw Error(
-                    "The version line 'CLIFF 1.1' must be the first non-blank, non-comment line.",
+                    "A supported CLIFF version line must be the first non-blank, non-comment line.",
                     lineNumber,
                     raw);
             }
@@ -201,7 +222,7 @@ internal static partial class CliffParser
                     continue;
                 }
 
-                if (lastContainer is null || lastKey is null || !ListKeys.Contains(lastKey))
+                if (lastContainer is null || lastKey is null || (!ListKeys.Contains(lastKey) && !(modern && lastKey.StartsWith("x-", StringComparison.Ordinal))))
                 {
                     throw Error(
                         $"Invalid group path '[{groupPath}]'; segments must be names (A-Z a-z 0-9 _ -).",
@@ -249,7 +270,27 @@ internal static partial class CliffParser
 
             if (lastContainer is not null && lastKey is not null)
             {
-                string stripped = line.Trim();
+                string stripped = line.Trim(' ', '\t');
+                if (modern && lastKey.StartsWith("x-", StringComparison.Ordinal) &&
+                    (StartsQuote(stripped) || stripped.StartsWith('[')))
+                {
+                    string previous = lastContainer switch
+                    {
+                        CliffHeader h => h.Extensions[lastKey],
+                        CliffGroup g => g.Extensions[lastKey],
+                        _ => ((CliffEntry)lastContainer).Extensions[lastKey]
+                    };
+                    string next = CanonicalExtension(stripped, lineNumber, options);
+                    string merged;
+                    if (previous.StartsWith('"') && next.StartsWith('"'))
+                        merged = previous[..^1] + next[1..];
+                    else if (previous.StartsWith('[') && next.StartsWith('['))
+                        merged = previous == "[]" ? next : next == "[]" ? previous : previous[..^1] + ", " + next[1..];
+                    else throw Error("Incompatible extension continuation.", lineNumber, raw);
+                    CheckStringLength(merged, lineNumber, options);
+                    AssignExtension(lastContainer, lastKey, CanonicalExtension(merged, lineNumber, options));
+                    continue;
+                }
                 if (StringKeys.Contains(lastKey) && StartsQuote(stripped))
                 {
                     string fragment = ParseAdjacentStrings(stripped, lineNumber, raw);
@@ -262,7 +303,7 @@ internal static partial class CliffParser
 
                 if (ListKeys.Contains(lastKey) && stripped.StartsWith('['))
                 {
-                    List<string> items = ParseList(stripped, lastKey, lineNumber, raw, options);
+                    List<string> items = modern && IsEmptyList(stripped) ? [] : ParseList(stripped, lastKey, lineNumber, raw, options);
                     CheckListCount(lastContainer, lastKey, items.Count, lineNumber, options);
                     AppendList(lastContainer, lastKey, items);
                     continue;
@@ -307,6 +348,45 @@ internal static partial class CliffParser
                     CliffDiagnosticCodes.DuplicateField);
             }
 
+            if (modern)
+            {
+                int separator = FindSeparator(line);
+                bool replace = line[separator] == ':' && separator + 1 < line.Length && line[separator + 1] == ':';
+                if (replace)
+                {
+                    if (key != "format" && (container == header || !GroupKeys.Contains(key)))
+                    {
+                        throw Error($"Invalid replacement for {key}.", lineNumber, raw);
+                    }
+                    valueText = line[(separator + 2)..].Trim(' ', '\t');
+                }
+
+                bool clear = replace && valueText.Length == 0;
+                IDictionary<string, string> operations = container switch
+                {
+                    CliffGroup group => group.Operations,
+                    CliffEntry entry => entry.Operations,
+                    _ => header.Operations
+                };
+                operations[key] = clear ? "clear" : replace ? "replace" : "assign";
+                if (key == "format" && !clear)
+                {
+                    if (valueText is not ("plain" or "mf1" or "mf2"))
+                    {
+                        throw Error("Invalid message format.", lineNumber, raw);
+                    }
+                    if (container is CliffGroup group) group.Format = valueText;
+                    else if (container is CliffEntry entry) entry.Format = valueText;
+                    else header.Format = valueText;
+                }
+                if (clear || key == "format")
+                {
+                    lastContainer = null;
+                    lastKey = null;
+                    continue;
+                }
+            }
+
             if (!allowed.Contains(key) && !key.StartsWith("x-", StringComparison.Ordinal))
             {
                 throw Error(
@@ -318,13 +398,14 @@ internal static partial class CliffParser
 
             if (key.StartsWith("x-", StringComparison.Ordinal))
             {
-                string rawValue = CheckExtensionValue(valueText, lineNumber, raw, options);
+                string rawValue = modern ? CanonicalExtension(valueText, lineNumber, options) : CheckExtensionValue(valueText, lineNumber, raw, options);
                 CheckStringLength(rawValue, lineNumber, options);
                 AssignExtension(container, key, rawValue);
             }
             else
             {
-                object parsed = ParseValue(valueText, key, lineNumber, raw, options);
+                object parsed = modern && key == "emotion" && IsEmptyList(valueText)
+                    ? new List<string>() : ParseValue(valueText, key, lineNumber, raw, options);
                 if (parsed is string parsedString)
                 {
                     CheckStringLength(parsedString, lineNumber, options);
@@ -343,7 +424,34 @@ internal static partial class CliffParser
             throw new CliffFormatException("The document is empty.");
         }
 
+        if (document.SpecVersion == CliffVersion.V1_2 && options.MaxStringLength > 0)
+        {
+            var index = document.GroupIndex();
+            foreach (var group in document.Groups)
+                foreach (var entry in group.Entries)
+                    if (document.Resolve(group, entry, index).Context is { } context)
+                        CheckStringLength(context, entry.Line, options);
+        }
+        CheckLegacyNames(document);
         return document;
+    }
+
+    private static bool IsEmptyList(string text) =>
+        text.StartsWith('[') && text.EndsWith(']') && text[1..^1].Trim(' ', '\t').Length == 0;
+
+    internal static void CheckLegacyNames(CliffDocument document)
+    {
+        if (document.SpecVersion != CliffVersion.V1_0) return;
+        var names = new List<string> { document.Header.Namespace, document.Header.Clan };
+        foreach (CliffGroup group in document.Groups)
+        {
+            names.AddRange(group.Path.Split('.'));
+            names.AddRange(group.Entries.Select(e => e.Id));
+        }
+        if (names.Any(name => name.Length > 0 && !Regex.IsMatch(name, "^[a-z][a-z0-9-]*$")))
+        {
+            throw new CliffFormatException("Invalid CLIFF 1.0 name.");
+        }
     }
 
     private static List<string> NormalizeLines(string text, CliffParseOptions options)
@@ -457,7 +565,7 @@ internal static partial class CliffParser
 
     private static bool IsIgnorable(string line)
     {
-        string trimmed = line.Trim();
+        string trimmed = line.Trim(' ', '\t');
         return trimmed.Length == 0 || trimmed.StartsWith('#');
     }
 
@@ -493,8 +601,8 @@ internal static partial class CliffParser
             throw Error("Expected a 'key: value' or 'key = value' field.", lineNumber, raw);
         }
 
-        string key = line[..index].Trim();
-        string value = line[(index + 1)..].Trim();
+        string key = line[..index].Trim(' ', '\t');
+        string value = line[(index + 1)..].Trim(' ', '\t');
         if (!CliffIdentifier.IsValidName(key))
         {
             throw Error(
@@ -580,7 +688,7 @@ internal static partial class CliffParser
 
     private static object ParseScalar(string text, string key, int lineNumber, string raw)
     {
-        text = text.Trim();
+        text = text.Trim(' ', '\t');
         if (text.Length == 0)
         {
             throw Error("An empty value is not allowed.", lineNumber, raw);
@@ -646,7 +754,7 @@ internal static partial class CliffParser
 
     private static string ParseTag(string text, int lineNumber, string raw)
     {
-        text = text.Trim();
+        text = text.Trim(' ', '\t');
         if (text.Length == 0)
         {
             throw Error("An empty tag is not allowed.", lineNumber, raw);
@@ -673,7 +781,7 @@ internal static partial class CliffParser
         string raw,
         CliffParseOptions options)
     {
-        text = text.Trim();
+        text = text.Trim(' ', '\t');
         if (!text.StartsWith('['))
         {
             throw Error($"{key} must be a single-line list.", lineNumber, raw);
@@ -684,7 +792,7 @@ internal static partial class CliffParser
             throw Error("Unclosed list; the closing bracket must be on the same line.", lineNumber, raw);
         }
 
-        string body = text[1..^1].Trim();
+        string body = text[1..^1].Trim(' ', '\t');
         if (body.Length == 0)
         {
             if (key == "emotion")
@@ -708,7 +816,7 @@ internal static partial class CliffParser
         var items = new List<string>(parts.Count);
         foreach (string part in parts)
         {
-            string item = part.Trim();
+            string item = part.Trim(' ', '\t');
             if (item.Length == 0)
             {
                 throw Error("Empty list item.", lineNumber, raw);
@@ -818,7 +926,7 @@ internal static partial class CliffParser
             }
             else if (character == ',')
             {
-                parts.Add(buffer.ToString().Trim());
+                parts.Add(buffer.ToString().Trim(' ', '\t'));
                 buffer.Clear();
             }
             else
@@ -832,7 +940,7 @@ internal static partial class CliffParser
             throw Error("Unterminated string inside a list.", lineNumber, raw);
         }
 
-        string tail = buffer.ToString().Trim();
+        string tail = buffer.ToString().Trim(' ', '\t');
         if (tail.Length > 0)
         {
             parts.Add(tail);
@@ -843,7 +951,7 @@ internal static partial class CliffParser
 
     private static string ParseAdjacentStrings(string text, int lineNumber, string raw)
     {
-        text = text.Trim();
+        text = text.Trim(' ', '\t');
         if (text.Length == 0)
         {
             throw Error("An empty value is not allowed.", lineNumber, raw);
@@ -860,7 +968,7 @@ internal static partial class CliffParser
 
             (string value, string after) = ParseStringAt(rest, lineNumber, raw);
             builder.Append(value);
-            rest = after.TrimStart();
+            rest = after.TrimStart(' ', '\t');
         }
 
         return builder.ToString();
@@ -868,14 +976,14 @@ internal static partial class CliffParser
 
     private static string ParseUnquoteExactly(string text, int lineNumber, string raw)
     {
-        text = text.Trim();
+        text = text.Trim(' ', '\t');
         if (!StartsQuote(text))
         {
             throw Error("Expected a quoted string.", lineNumber, raw);
         }
 
         (string value, string rest) = ParseStringAt(text, lineNumber, raw);
-        if (rest.Trim().Length > 0)
+        if (rest.Trim(' ', '\t').Length > 0)
         {
             throw Error("Unexpected content after the closing quote.", lineNumber, raw);
         }
@@ -926,13 +1034,24 @@ internal static partial class CliffParser
         throw Error("Unterminated string.", lineNumber, raw);
     }
 
+    internal static string CanonicalExtension(string text, int line, CliffParseOptions options)
+    {
+        string value = CheckExtensionValue(text, line, text, options);
+        if (StartsQuote(value)) return CliffString.QuoteExact(ParseAdjacentStrings(value, line, text));
+        if (!value.StartsWith('[')) return value;
+        if (IsEmptyList(value)) return "[]";
+        var items = SplitListItems(value[1..^1], line, text);
+        return "[" + string.Join(", ", items.Select(item => StartsQuote(item)
+            ? CliffString.QuoteExact(ParseUnquoteExactly(item, line, text)) : item)) + "]";
+    }
+
     private static string CheckExtensionValue(
         string text,
         int lineNumber,
         string raw,
         CliffParseOptions options)
     {
-        string value = text.Trim();
+        string value = text.Trim(' ', '\t');
         if (value.Length == 0)
         {
             throw Error("An empty extension value is not allowed.", lineNumber, raw);

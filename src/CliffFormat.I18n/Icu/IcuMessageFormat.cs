@@ -131,7 +131,7 @@ public static class IcuMessageFormat
 
         CultureInfo culture = options.Culture;
         IReadOnlyDictionary<string, object?> values = parameters ?? EmptyParameters;
-        return DetectDialect(message) switch
+        return (options.Dialect ?? DetectDialect(message)) switch
         {
             IcuDialect.Plain => message,
             IcuDialect.MessageFormat1 => Mf1Formatter.Format(message, values, culture),
@@ -177,7 +177,7 @@ public static class IcuMessageFormat
 
         CultureInfo culture = options.Culture;
         IReadOnlyDictionary<string, object?> values = parameters ?? EmptyParameters;
-        return DetectDialect(message) switch
+        return (options.Dialect ?? DetectDialect(message)) switch
         {
             IcuDialect.Plain => [new MessagePart(MessagePartKind.Literal, message)],
             IcuDialect.MessageFormat1 => Mf1Formatter.FormatToParts(message, values, culture),

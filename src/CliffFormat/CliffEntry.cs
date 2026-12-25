@@ -7,6 +7,12 @@ namespace CliffFormat;
 /// </summary>
 public sealed class CliffEntry
 {
+    /// <summary>Gets or sets the local message format.</summary>
+    public string? Format { get; set; }
+
+    /// <summary>Gets local field operations (assign, replace or clear).</summary>
+    public IDictionary<string, string> Operations { get; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
     /// <summary>
     ///     Gets or sets the entry ID from the <c>&lt;id&gt;</c> marker.
     /// </summary>
@@ -17,10 +23,12 @@ public sealed class CliffEntry
     /// </summary>
     public int Line { get; set; }
 
-    /// <summary>
-    ///     Gets or sets the source-language text.
-    /// </summary>
-    public string Source { get; set; } = string.Empty;
+    private string? _source;
+
+    /// <summary>Gets or sets the source-language text.</summary>
+    public string Source { get => _source ?? string.Empty; set => _source = value; }
+
+    internal bool HasSource => _source is not null;
 
     /// <summary>
     ///     Gets or sets the target-language text, when present.

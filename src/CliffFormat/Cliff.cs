@@ -8,6 +8,39 @@ namespace CliffFormat;
 public static class Cliff
 {
     /// <summary>
+    /// Checks rendered samples. Null outputs mean no target. A null sample indicates unknown output.
+    /// Set covered only when the host has covered all reachable paths.
+    /// </summary>
+    public static (string Status, int? Cells) CheckRenderedWidth(int? limit, IEnumerable<string?>? outputs,
+        bool covered = false, int? tabSize = null)
+    {
+        if (limit is null || outputs is null) return ("not-applicable", null);
+        if (tabSize is <= 0) throw new ArgumentOutOfRangeException(nameof(tabSize));
+        int? widest = null;
+        foreach (string? output in outputs)
+        {
+            if (output is null || (tabSize is null && output.IndexOf('\t') >= 0))
+            {
+                covered = false;
+                continue;
+            }
+            foreach (string line in output.Split('\r', '\n'))
+            {
+                int cells = 0;
+                bool first = true;
+                foreach (string part in line.Split('\t'))
+                {
+                    if (!first && tabSize is int size) cells += size - cells % size;
+                    cells += CliffDisplayWidth.Cells(part);
+                    first = false;
+                }
+                widest = Math.Max(widest ?? 0, cells);
+            }
+        }
+        return (widest > limit ? "fail" : covered && widest.HasValue ? "pass" : "incomplete", widest);
+    }
+
+    /// <summary>
     ///     Parses CLIFF text in the mode selected by the options.
     /// </summary>
     /// <param name="text">
@@ -76,6 +109,7 @@ public static class Cliff
                 error.Column,
                 error.Code)
             {
+                Diagnostics = diagnostics.AsReadOnly(),
                 Repairs = document.Repairs
             };
         }
@@ -127,7 +161,7 @@ public static class Cliff
         string text;
         try
         {
-            text = File.ReadAllText(path, new UTF8Encoding(false, true));
+            text = new UTF8Encoding(false, true).GetString(File.ReadAllBytes(path));
         }
         catch (DecoderFallbackException exception)
         {

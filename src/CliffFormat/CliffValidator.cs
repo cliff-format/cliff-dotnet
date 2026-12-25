@@ -49,7 +49,8 @@ internal static class CliffValidator
             HeaderLine(header, "target-language"),
             diagnostics);
 
-        if (!CliffVocabulary.VariantTags.Contains(header.VariantTag))
+        if ((document.SpecVersion == CliffVersion.V1_2 || header.VariantTag.Length > 0) &&
+            !CliffVocabulary.VariantTags.Contains(header.VariantTag))
         {
             diagnostics.Add(CliffDiagnostic.Error(
                 CliffDiagnosticCodes.InvalidTag,
@@ -57,20 +58,35 @@ internal static class CliffValidator
                 HeaderLine(header, "variant")));
         }
 
-        CheckIcu("title", header.Title, HeaderLine(header, "title"), diagnostics);
-        CheckIcu("info", header.Info, HeaderLine(header, "info"), diagnostics);
-        CheckIcu("standard", header.Standard, HeaderLine(header, "standard"), diagnostics);
-        CheckIcu("version", header.Version, HeaderLine(header, "version"), diagnostics);
-        foreach (string dependency in header.Dependencies)
+        bool modern = document.SpecVersion == CliffVersion.V1_2;
+        var groups = document.GroupIndex();
+        if (modern)
         {
-            CheckIcu("dependency", dependency, HeaderLine(header, "dependency"), diagnostics);
+            diagnostics.AddRange(document.InspectIdentity().Conflicts);
+            foreach (string tag in new[] { header.SourceLanguage, header.TargetLanguage })
+            {
+                if (tag.Length > 0 && !CliffLanguageTag.Registered(tag))
+                    diagnostics.Add(CliffDiagnostic.Error(CliffDiagnosticCodes.InvalidLanguage, $"Invalid language tag {tag}."));
+            }
+            CheckDeclaration(header.Format, header.Operations, 0, 1, diagnostics);
         }
-
-        foreach (KeyValuePair<string, string> extension in header.Extensions)
+        else
         {
-            CheckIcu(extension.Key, extension.Value, HeaderLine(header, extension.Key), diagnostics);
-        }
+            CheckIcu("title", header.Title, HeaderLine(header, "title"), diagnostics);
+            CheckIcu("info", header.Info, HeaderLine(header, "info"), diagnostics);
+            CheckIcu("standard", header.Standard, HeaderLine(header, "standard"), diagnostics);
+            CheckIcu("version", header.Version, HeaderLine(header, "version"), diagnostics);
+            foreach (string dependency in header.Dependencies)
+            {
+                CheckIcu("dependency", dependency, HeaderLine(header, "dependency"), diagnostics);
+            }
 
+            foreach (KeyValuePair<string, string> extension in header.Extensions)
+            {
+                CheckIcu(extension.Key, extension.Value, HeaderLine(header, extension.Key), diagnostics);
+            }
+
+        }
         AddExtensionWarnings(header.Extensions, null, "header", diagnostics, header);
 
         IReadOnlyCollection<string> allowedTypes = header.VariantTag == "glossary"
@@ -81,7 +97,7 @@ internal static class CliffValidator
 
         foreach (CliffGroup group in document.Groups)
         {
-            if (!seenPaths.Add(group.Path))
+            if (!modern && !seenPaths.Add(group.Path))
             {
                 diagnostics.Add(CliffDiagnostic.Error(
                     CliffDiagnosticCodes.DuplicateGroup,
@@ -89,7 +105,8 @@ internal static class CliffValidator
                     group.Line));
             }
 
-            CheckIcu("context", group.Context, group.Line, diagnostics);
+            if (modern) CheckDeclaration(group.Format, group.Operations, group.Emotions.Count, group.Line, diagnostics);
+            else CheckIcu("context", group.Context, group.Line, diagnostics);
             if (group.Type is not null)
             {
                 ValidateTag(
@@ -116,11 +133,16 @@ internal static class CliffValidator
             }
 
             AddExtensionWarnings(group.Extensions, group.Line, "group", diagnostics);
-            CheckExtensionIcu(group.Extensions, group.Line, diagnostics);
+            if (!modern) CheckExtensionIcu(group.Extensions, group.Line, diagnostics);
 
             foreach (CliffEntry entry in group.Entries)
             {
-                if (seenEntryIds.TryGetValue(entry.Id, out (int Line, string Source, string GroupPath) firstEntry))
+                var resolved = document.Resolve(group, entry, groups);
+                if (modern)
+                {
+                    CheckDeclaration(entry.Format, entry.Operations, entry.Emotions.Count, entry.Line, diagnostics);
+                }
+                else if (seenEntryIds.TryGetValue(entry.Id, out (int Line, string Source, string GroupPath) firstEntry))
                 {
                     string currentCanonicalId = $"{header.Namespace}.{header.Clan}.{group.Path}.{entry.Id}";
                     string firstCanonicalId = $"{header.Namespace}.{header.Clan}.{firstEntry.GroupPath}.{entry.Id}";
@@ -145,7 +167,7 @@ internal static class CliffValidator
                         entry.Line));
                 }
 
-                if (entry.Source.Length == 0)
+                if (!entry.HasSource)
                 {
                     diagnostics.Add(CliffDiagnostic.Error(
                         CliffDiagnosticCodes.RequiredField,
@@ -166,7 +188,7 @@ internal static class CliffValidator
                     ValidateTag("status", status!, entry.Line, CliffVocabulary.StatusTags, diagnostics);
                 }
 
-                string? type = entry.Type ?? group.Type;
+                string? type = resolved.Type;
                 if (string.IsNullOrEmpty(type))
                 {
                     diagnostics.Add(CliffDiagnostic.Error(
@@ -193,14 +215,14 @@ internal static class CliffValidator
 
                 if (!string.IsNullOrEmpty(status) &&
                     status != "initial" &&
-                    string.IsNullOrEmpty(entry.Target))
+                    (modern ? entry.Target is null : string.IsNullOrEmpty(entry.Target)))
                 {
                     diagnostics.Add(CliffDiagnostic.Error(
                         CliffDiagnosticCodes.TargetRequired,
                         $"Entry '<{entry.Id}>' has status '{status}' but no target.",
                         entry.Line));
                 }
-                else if (status == "initial" && !string.IsNullOrEmpty(entry.Target))
+                else if (status == "initial" && !(modern ? entry.Target is null : string.IsNullOrEmpty(entry.Target)))
                 {
                     diagnostics.Add(CliffDiagnostic.Warning(
                         CliffDiagnosticCodes.StatusConsistency,
@@ -208,17 +230,32 @@ internal static class CliffValidator
                         entry.Line));
                 }
 
-                CheckIcu("source", entry.Source, entry.Line, diagnostics);
-                CheckIcu("target", entry.Target, entry.Line, diagnostics);
-                CheckIcu("context", entry.Context, entry.Line, diagnostics);
-                CheckIcu("reviewer", entry.Reviewer, entry.Line, diagnostics);
-                foreach (string reference in entry.References)
+                if (modern)
                 {
-                    CheckIcu("reference", reference, entry.Line, diagnostics);
+                    foreach (string? value in new[] { entry.Source, entry.Target })
+                    {
+                        if (value is null) continue;
+                        string? code = CliffIcuSyntax.CheckDeclared(resolved.Format!, value);
+                        if (code is not null)
+                        {
+                            diagnostics.Add(CliffDiagnostic.Error(code, $"Invalid {resolved.Format} message in <{entry.Id}>.", entry.Line));
+                        }
+                    }
                 }
+                else
+                {
+                    CheckIcu("source", entry.Source, entry.Line, diagnostics);
+                    CheckIcu("target", entry.Target, entry.Line, diagnostics);
+                    CheckIcu("context", entry.Context, entry.Line, diagnostics);
+                    CheckIcu("reviewer", entry.Reviewer, entry.Line, diagnostics);
+                    foreach (string reference in entry.References)
+                    {
+                        CheckIcu("reference", reference, entry.Line, diagnostics);
+                    }
 
+                }
                 if (header.VariantTag == "glossary" &&
-                    string.IsNullOrEmpty(entry.Target) &&
+                    (modern ? entry.Target is null : string.IsNullOrEmpty(entry.Target)) &&
                     status == "initial")
                 {
                     diagnostics.Add(CliffDiagnostic.Warning(
@@ -228,16 +265,16 @@ internal static class CliffValidator
                 }
 
                 AddExtensionWarnings(entry.Extensions, entry.Line, "entry", diagnostics);
-                CheckExtensionIcu(entry.Extensions, entry.Line, diagnostics);
+                if (!modern) CheckExtensionIcu(entry.Extensions, entry.Line, diagnostics);
 
                 if (options.CheckWidth)
                 {
-                    CheckWidth(entry, group, options, diagnostics);
+                    CheckWidth(entry, resolved.MaxWidth, resolved.Format, options, diagnostics);
                 }
             }
         }
 
-        if (header.VariantTag != "glossary" &&
+        if ((modern || header.VariantTag != "glossary") &&
             !document.Groups.Any(group => group.Entries.Count > 0))
         {
             diagnostics.Add(CliffDiagnostic.Error(
@@ -495,19 +532,35 @@ internal static class CliffValidator
         return all;
     }
 
+    private static void CheckDeclaration(string? format, IDictionary<string, string> ops, int count, int line,
+        List<CliffDiagnostic> diagnostics)
+    {
+        if (format is not (null or "plain" or "mf1" or "mf2") ||
+            (ops.TryGetValue("emotion", out string? op) && op != "clear" && count == 0))
+        {
+            diagnostics.Add(CliffDiagnostic.Error(CliffDiagnosticCodes.InvalidTag, "Invalid local declaration.", line));
+        }
+    }
+
     private static void CheckWidth(
         CliffEntry entry,
-        CliffGroup group,
+        int? maxWidth,
+        string? format,
         CliffValidateOptions options,
         List<CliffDiagnostic> diagnostics)
     {
-        int? maxWidth = entry.MaxWidth ?? group.MaxWidth;
         if (maxWidth is null || entry.Target is null)
         {
             return;
         }
 
-        int cells = CliffIcuWidth.MaxCells(entry.Target, options.IcuArguments);
+        if (format is not null && (format != "plain" || entry.Target.Contains('\t')))
+        {
+            diagnostics.Add(CliffDiagnostic.Warning("width.incomplete", "Width requires rendered samples and a tab policy.", entry.Line));
+            return;
+        }
+        int cells = format == "plain" ? entry.Target.Split('\r', '\n').Max(CliffDisplayWidth.Cells)
+            : CliffIcuWidth.MaxCells(entry.Target, options.IcuArguments);
         if (cells > maxWidth.Value)
         {
             diagnostics.Add(CliffDiagnostic.Warning(

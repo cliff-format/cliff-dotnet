@@ -41,7 +41,7 @@ public readonly record struct CliffVersion : IComparable<CliffVersion>
     public static CliffVersion V1_0 { get; } = new(1, 0);
 
     /// <summary>
-    ///     Gets CLIFF 1.1, the current specification version.
+    ///     Gets CLIFF 1.1.
     /// </summary>
     [SuppressMessage(
         "Naming",
@@ -49,21 +49,26 @@ public readonly record struct CliffVersion : IComparable<CliffVersion>
         Justification = "The underscore separates the major and minor version digits.")]
     public static CliffVersion V1_1 { get; } = new(1, 1);
 
+    /// <summary>Gets CLIFF 1.2.</summary>
+    [SuppressMessage("Naming", "CA1707:Identifiers should not contain underscores",
+        Justification = "Version components follow the existing API.")]
+    public static CliffVersion V1_2 { get; } = new(1, 2);
+
     /// <summary>
     ///     Gets the version a new document declares.
     /// </summary>
-    public static CliffVersion Current => V1_1;
+    public static CliffVersion Current => V1_2;
 
     /// <summary>
     ///     Gets the versions this implementation accepts.
     /// </summary>
     public static IReadOnlyList<CliffVersion> Supported { get; } =
-        new ReadOnlyCollection<CliffVersion>([V1_0, V1_1]);
+        new ReadOnlyCollection<CliffVersion>([V1_0, V1_1, V1_2]);
 
     /// <summary>
     ///     Gets whether this is a version this implementation accepts.
     /// </summary>
-    public bool IsSupported => this == V1_0 || this == V1_1;
+    public bool IsSupported => this == V1_0 || this == V1_1 || this == V1_2;
 
     /// <inheritdoc />
     public int CompareTo(CliffVersion other)
@@ -89,7 +94,7 @@ public readonly record struct CliffVersion : IComparable<CliffVersion>
         }
 
         throw new FormatException(
-            $"Invalid or unsupported CLIFF version '{text}'. Supported versions are 1.0 and 1.1.");
+            $"Invalid or unsupported CLIFF version '{text}'. Supported versions are 1.0, 1.1 and 1.2.");
     }
 
     /// <summary>

@@ -288,15 +288,13 @@ internal static class SyncCommand
 
         foreach (GroupDeclaration groupDeclaration in catalog.Groups)
         {
-            if (groupDeclaration.Messages.Count == 0)
-            {
-                continue;
-            }
+            bool hasParent = catalog.Groups.Any(parent =>
+                groupDeclaration.Path.StartsWith(parent.Path + ".", StringComparison.Ordinal));
 
             var group = new CliffGroup
             {
                 Path = groupDeclaration.Path,
-                Type = groupDeclaration.Type ?? catalog.DefaultType ?? "sentence",
+                Type = groupDeclaration.Type ?? (hasParent ? null : catalog.DefaultType ?? "sentence"),
                 Context = groupDeclaration.Context,
                 MaxWidth = groupDeclaration.MaxWidth
             };
@@ -368,7 +366,7 @@ internal static class SyncCommand
             {
                 foreach (CliffEntry entry in group.Entries)
                 {
-                    entry.Status ??= string.IsNullOrEmpty(entry.Target) ? "initial" : "translated";
+                    entry.Status ??= entry.Target is null ? "initial" : "translated";
                 }
             }
 
@@ -400,6 +398,22 @@ internal static class SyncCommand
             if (existingValidation.Any(diagnostic => diagnostic.Severity == CliffSeverity.Error))
             {
                 return null;
+            }
+
+            if (existing.SpecVersion != CliffVersion.V1_2)
+            {
+                // Older catalogs materialize the closest declared default on each group.
+                var byPath = incoming.Groups.ToDictionary(g => g.Path, StringComparer.Ordinal);
+                foreach (var child in incoming.Groups.OrderBy(g => g.Path.Length))
+                {
+                    int dot = child.Path.LastIndexOf('.');
+                    if (dot < 0 || !byPath.TryGetValue(child.Path[..dot], out var parent)) continue;
+                    child.Type ??= parent.Type;
+                    child.Context ??= parent.Context;
+                    child.MaxWidth ??= parent.MaxWidth;
+                    if (child.Emotions.Count == 0)
+                        foreach (string tag in parent.Emotions) child.Emotions.Add(tag);
+                }
             }
 
             CliffCatalogMergeResult merge;
@@ -504,6 +518,14 @@ internal static class SyncCommand
     /// </summary>
     private static void ApplyDeclaredMetadata(CliffDocument target, CliffDocument declared)
     {
+        // Source attributes do not express replace or clear. Preserve authored operations.
+        bool ShouldUpdate(IDictionary<string, string> operations, string field, bool present)
+        {
+            if (target.SpecVersion != CliffVersion.V1_2 || !operations.TryGetValue(field, out string? op))
+                return true;
+            return present && op != "clear";
+        }
+
         var groups = target.Groups.ToDictionary(group => group.Path, StringComparer.Ordinal);
         foreach (CliffGroup declaredGroup in declared.Groups)
         {
@@ -513,13 +535,13 @@ internal static class SyncCommand
             }
 
             var entries = group.Entries.ToDictionary(entry => entry.Id, StringComparer.Ordinal);
-            group.Type = declaredGroup.Type;
-            group.Context = declaredGroup.Context;
-            group.MaxWidth = declaredGroup.MaxWidth;
-            group.Emotions.Clear();
-            foreach (string emotion in declaredGroup.Emotions)
+            if (ShouldUpdate(group.Operations, "type", declaredGroup.Type is not null)) group.Type = declaredGroup.Type;
+            if (ShouldUpdate(group.Operations, "context", declaredGroup.Context is not null)) group.Context = declaredGroup.Context;
+            if (ShouldUpdate(group.Operations, "max-width", declaredGroup.MaxWidth.HasValue)) group.MaxWidth = declaredGroup.MaxWidth;
+            if (ShouldUpdate(group.Operations, "emotion", declaredGroup.Emotions.Count > 0))
             {
-                group.Emotions.Add(emotion);
+                group.Emotions.Clear();
+                foreach (string emotion in declaredGroup.Emotions) group.Emotions.Add(emotion);
             }
 
             foreach (CliffEntry declaredEntry in declaredGroup.Entries)
@@ -529,13 +551,13 @@ internal static class SyncCommand
                     continue;
                 }
 
-                entry.Type = declaredEntry.Type;
-                entry.Context = declaredEntry.Context;
-                entry.MaxWidth = declaredEntry.MaxWidth;
-                entry.Emotions.Clear();
-                foreach (string emotion in declaredEntry.Emotions)
+                if (ShouldUpdate(entry.Operations, "type", declaredEntry.Type is not null)) entry.Type = declaredEntry.Type;
+                if (ShouldUpdate(entry.Operations, "context", declaredEntry.Context is not null)) entry.Context = declaredEntry.Context;
+                if (ShouldUpdate(entry.Operations, "max-width", declaredEntry.MaxWidth.HasValue)) entry.MaxWidth = declaredEntry.MaxWidth;
+                if (ShouldUpdate(entry.Operations, "emotion", declaredEntry.Emotions.Count > 0))
                 {
-                    entry.Emotions.Add(emotion);
+                    entry.Emotions.Clear();
+                    foreach (string emotion in declaredEntry.Emotions) entry.Emotions.Add(emotion);
                 }
 
                 entry.References.Clear();
@@ -573,12 +595,14 @@ internal static class SyncCommand
         {
             foreach (CliffEntry entry in group.Entries)
             {
+                bool hasTarget = document.SpecVersion == CliffVersion.V1_2
+                    ? entry.Target is not null : !string.IsNullOrEmpty(entry.Target);
                 if (string.IsNullOrEmpty(entry.Status))
                 {
-                    entry.Status = string.IsNullOrEmpty(entry.Target) ? "initial" : "translated";
+                    entry.Status = hasTarget ? "translated" : "initial";
                 }
                 else if (string.Equals(entry.Status, "initial", StringComparison.Ordinal) &&
-                         !string.IsNullOrEmpty(entry.Target))
+                         hasTarget)
                 {
                     entry.Status = "translated";
                 }
@@ -622,11 +646,12 @@ internal static class SyncCommand
             var group = new CliffGroup
             {
                 Path = declaredGroup.Path,
-                Type = declaredGroup.Type,
-                Context = declaredGroup.Context,
-                MaxWidth = declaredGroup.MaxWidth
+                Format = mergedGroup?.Format,
+                Type = (mergedGroup ?? declaredGroup).Type,
+                Context = (mergedGroup ?? declaredGroup).Context,
+                MaxWidth = (mergedGroup ?? declaredGroup).MaxWidth
             };
-            foreach (string emotion in declaredGroup.Emotions)
+            foreach (string emotion in (mergedGroup ?? declaredGroup).Emotions)
             {
                 group.Emotions.Add(emotion);
             }
@@ -638,6 +663,7 @@ internal static class SyncCommand
                 var entry = new CliffEntry
                 {
                     Id = declaredEntry.Id,
+                    Format = mergedEntry?.Format,
                     Source = mergedEntry?.Source ?? declaredEntry.Source,
                     Type = mergedEntry?.Type ?? declaredEntry.Type,
                     Context = mergedEntry?.Context ?? declaredEntry.Context,
@@ -646,7 +672,7 @@ internal static class SyncCommand
                     Status = mergedEntry?.Status,
                     Reviewer = mergedEntry?.Reviewer
                 };
-                foreach (string emotion in declaredEntry.Emotions)
+                foreach (string emotion in (mergedEntry ?? declaredEntry).Emotions)
                 {
                     entry.Emotions.Add(emotion);
                 }
@@ -656,9 +682,16 @@ internal static class SyncCommand
                     entry.References.Add(reference);
                 }
 
+                if (mergedEntry is not null)
+                {
+                    foreach (var op in mergedEntry.Operations) entry.Operations[op.Key] = op.Value;
+                }
                 group.Entries.Add(entry);
             }
-
+            if (mergedGroup is not null)
+            {
+                foreach (var op in mergedGroup.Operations) group.Operations[op.Key] = op.Value;
+            }
             document.Groups.Add(group);
         }
 
@@ -667,6 +700,8 @@ internal static class SyncCommand
 
     private static void CopyHeader(CliffHeader source, CliffHeader target)
     {
+        target.Format = source.Format;
+        foreach (var pair in source.Operations) target.Operations[pair.Key] = pair.Value;
         target.Namespace = source.Namespace;
         target.Clan = source.Clan;
         target.SourceLanguage = source.SourceLanguage;
