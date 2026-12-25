@@ -4,6 +4,15 @@ All notable changes to `cliff-dotnet` are recorded here. Each version lists the 
 changed behaviour, the packaging and documentation work around them, and the notes that matter
 to people building against the library.
 
+## 1.3.0 — 2026-12-25
+
+- Update YamlDotNet to 18.1.2 for [GHSA-r5w3-c3gf-w53h](https://github.com/advisories/GHSA-r5w3-c3gf-w53h).
+
+- Support CLIFF 1.2 documents with explicit message formats, recursive group
+  defaults, replacement and clearing, and whole-document duplicate diagnostics.
+- Default new documents to 1.2 and validate edits using the file's declared version.
+- Preserve empty targets and check the width of rendered samples.
+
 ## 1.2.0 — 2026-12-12
 
 This release focuses on the code-first authoring to CLIFF to RESX to satellite

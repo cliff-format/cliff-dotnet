@@ -79,18 +79,15 @@ internal static class AuthoringScanner
 
         foreach (CatalogDeclaration catalog in result.Catalogs)
         {
-            foreach (IGrouping<string, MessageDeclaration> duplicate in catalog.Groups
-                         .SelectMany(group => group.Messages)
-                         .GroupBy(message => message.Id, StringComparer.Ordinal)
-                         .Where(group => group.Count() > 1))
+            foreach (GroupDeclaration group in catalog.Groups)
             {
-                foreach (MessageDeclaration message in duplicate.Skip(1))
+                foreach (var duplicate in group.Messages.GroupBy(message => message.Id, StringComparer.Ordinal)
+                             .Where(entries => entries.Count() > 1))
                 {
-                    result.Diagnostics.Add(new ScanDiagnostic(
-                        message.File,
-                        message.Line,
-                        $"Entry '{duplicate.Key}' is declared more than once in catalog " +
-                        $"'{catalog.Namespace}.{catalog.Clan}'."));
+                    MessageDeclaration first = duplicate.First();
+                    string locations = string.Join(", ", duplicate.Select(item => $"{item.File}:{item.Line}"));
+                    result.Diagnostics.Add(new ScanDiagnostic(first.File, first.Line,
+                        $"Entry '{catalog.Namespace}.{catalog.Clan}.{group.Path}.{duplicate.Key}' is declared more than once at {locations}."));
                 }
             }
         }
@@ -192,7 +189,7 @@ internal static class AuthoringScanner
             }
 
             GroupDeclaration group = catalog.GetOrAddGroup(groupPath);
-            ApplyGroupMetadata(group, nested, catalog, parentPath, result, file);
+            ApplyGroupMetadata(group, nested, result, file);
             ReadMessages(nested, file, group, result);
             ReadMembers(nested, file, catalog, groupPath, result);
         }
@@ -231,8 +228,6 @@ internal static class AuthoringScanner
     private static void ApplyGroupMetadata(
         GroupDeclaration group,
         ClassDeclarationSyntax declaration,
-        CatalogDeclaration catalog,
-        string? parentPath,
         ScanResult result,
         string file)
     {
@@ -266,20 +261,6 @@ internal static class AuthoringScanner
             group.Emotions.AddRange(emotions);
         }
 
-        if (parentPath is null ||
-            catalog.Groups.FirstOrDefault(item => string.Equals(item.Path, parentPath, StringComparison.Ordinal)) is not
-            { } parent)
-        {
-            return;
-        }
-
-        group.Type ??= parent.Type;
-        group.Context ??= parent.Context;
-        group.MaxWidth ??= parent.MaxWidth;
-        if (group.Emotions.Count == 0)
-        {
-            group.Emotions.AddRange(parent.Emotions);
-        }
     }
 
     private static void ReadMessages(
@@ -338,16 +319,6 @@ internal static class AuthoringScanner
                         file,
                         variable,
                         $"'{id}' is not a valid CLIFF entry ID. Set CliffMessage.Id explicitly.");
-                    continue;
-                }
-
-                if (group.Messages.Any(message => string.Equals(message.Id, id, StringComparison.Ordinal)))
-                {
-                    AddError(
-                        result,
-                        file,
-                        variable,
-                        $"Entry '{id}' is declared more than once in group '{group.Path}'.");
                     continue;
                 }
 

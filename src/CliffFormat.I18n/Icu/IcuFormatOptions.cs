@@ -24,6 +24,8 @@ public sealed class IcuFormatOptions
     /// </summary>
     public IcuFunctionRegistry Functions { get; set; } = IcuFunctionRegistry.CreateDefault();
 
+    internal IcuDialect? Dialect { get; set; }
+
     internal CultureInfo Culture
     {
         get

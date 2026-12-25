@@ -13,7 +13,7 @@
   <a href="https://github.com/cliff-format/cliff-dotnet/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/cliff-format/cliff-dotnet/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="https://www.nuget.org/packages/CliffFormat"><img alt="NuGet" src="https://img.shields.io/nuget/v/CliffFormat"></a>
   <a href="https://www.nuget.org/packages/CliffFormat"><img alt=".NET Standard 2.0 | .NET 10" src="https://img.shields.io/badge/.NET-netstandard2.0%20%7C%20net10.0-512BD4"></a>
-  <a href="https://github.com/cliff-format/cliff/blob/main/spec/cliff-1.1.0.md"><img alt="CLIFF 1.0 | 1.1" src="https://img.shields.io/badge/CLIFF-1.0%20%7C%201.1-2ea043"></a>
+  <a href="https://github.com/cliff-format/cliff/blob/main/spec/cliff-1.2.0.md"><img alt="CLIFF 1.0 | 1.1 | 1.2" src="https://img.shields.io/badge/CLIFF-1.0%20%7C%201.1%20%7C%201.2-2ea043"></a>
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-2ea043"></a>
 </p>
 
@@ -24,7 +24,35 @@ emotion, width — next to every string, in a line-oriented format that stays ch
 for translators and LLMs alike. **cliff-dotnet** is the .NET implementation of that
 format.
 
-## What's new in 1.2.0
+## CLIFF 1.2 documents
+
+New documents use `CLIFF 1.2`. Saving a parsed 1.0 or 1.1 document retains its
+version. Legacy groups remain independent and each message side keeps its own
+interpretation. A native save fails if an edit violates that version's rules.
+
+In 1.2, `format` defaults to `plain`. Set `format: mf1` or `format: mf2` to
+interpret both `source` and `target` as patterns. A present empty translation
+stays empty. Entries in different groups can share a short ID. Use the complete,
+case-sensitive ID when matching translations.
+
+Use `document.Resolve(group, entry)` to read effective metadata after editing.
+The resolver includes declared ancestors even when they follow the child.
+An ordinary `context` appends text, `context:: "Local"` replaces it and
+`context::` clears it. Serialization preserves the local declarations.
+
+Call `Cliff.CheckRenderedWidth` with the cell limit and rendered samples. Supply a
+tab size when the output contains tabs. Mark coverage complete only after the
+host has exercised every reachable path. A successful sample check covers the
+supplied inputs. Deployment checks also require the host's locales, argument
+contracts and formatter registry.
+
+## What's new in 1.3.0
+
+New documents use CLIFF 1.2. Declare `format` to use MF1 or MF2. Literal
+braces are valid in plain text. Readers retain the original version when
+editing older files.
+
+## Changes in 1.2.0
 
 - `CliffFormat.MSBuild` writes one neutral RESX and one target RESX per
   culture from a validated translation set; `CliffResxLogicalNamePrefix` keeps
@@ -52,7 +80,7 @@ See [CHANGELOG.md](CHANGELOG.md) for details.
 | `CliffFormat.I18n.Generators` | `netstandard2.0` (analyzer) | Roslyn generator for typed keys or RESX accessors, plus an analyzer for unknown keys.                                  |
 | `CliffFormat.MSBuild`         | `netstandard2.0`            | MSBuild task that generates RESX files during Visual Studio or `dotnet` builds.                                        |
 
-All packages share version 1.2.0. The core package parses and validates
+All packages share version 1.3.0. The core package parses and validates
 the conformance fixtures, applies the tolerant repairs of Appendix C, serializes
 the valid fixtures, and checks width, style, layout and project-level canonical
 ID collisions. The converters, translation-set validation, C#/JSON catalogs, the
@@ -268,7 +296,7 @@ To generate the files during a build, reference `CliffFormat.MSBuild` and
 declare the sources:
 
 ```xml
-<PackageReference Include="CliffFormat.MSBuild" Version="1.2.0" PrivateAssets="all" />
+<PackageReference Include="CliffFormat.MSBuild" Version="1.3.0" PrivateAssets="all" />
 
 <ItemGroup>
   <CliffResource Include="Localization/**/*.cliff" BaseName="Settings" />

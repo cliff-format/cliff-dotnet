@@ -25,6 +25,12 @@ public sealed record CliffDiagnostic(
     int? Line = null,
     int? Column = null)
 {
+    /// <summary>Gets the conflicting path or canonical ID.</summary>
+    public string? Key { get; init; }
+
+    /// <summary>Gets all conflicting markers in source order.</summary>
+    public IReadOnlyList<(int Line, int Column, string Text)> Positions { get; init; } = [];
+
     /// <summary>
     ///     Gets the shared diagnostic category: <c>syntax</c>, <c>semantic</c>,
     ///     <c>vocabulary</c>, <c>icu</c>, <c>id</c>, <c>extension</c>,

@@ -12,8 +12,8 @@ permissions:
 env:
   # Pinned conformance inputs: a release must be tested against the exact
   # fixtures and specification revision it claims.
-  CLIFF_TEST_REF: b7f70642b77e23c4b710e8f4dc9383c843e55534
-  CLIFF_SPEC_REF: d82afc0115f055e1d41d604a07f3889d87fa448d
+  CLIFF_TEST_REF: a400fa862cb1c298623500a50a26f1ffb3fec286
+  CLIFF_SPEC_REF: 425ea04801bac6c2fb3050a18aa1167c89987192
   # A run without the pinned inputs would pass every conformance test with
   # zero assertions, so CI treats a missing checkout as a failure.
   CLIFF_REQUIRE_FIXTURES: "1"

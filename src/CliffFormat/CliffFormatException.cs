@@ -71,6 +71,9 @@ public sealed class CliffFormatException : FormatException
     /// </summary>
     public string? Code { get; }
 
+    /// <summary>Gets the full validation batch when tolerant parsing fails after collection.</summary>
+    public IReadOnlyList<CliffDiagnostic> Diagnostics { get; internal set; } = [];
+
     /// <summary>
     ///     Gets the shared diagnostic category, or <see langword="null" /> when the
     ///     exception has no diagnostic code.

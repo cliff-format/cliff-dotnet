@@ -5,6 +5,7 @@ public sealed class CliffVersionTests
     [Theory]
     [InlineData("1.0", 1, 0)]
     [InlineData("1.1", 1, 1)]
+    [InlineData("1.2", 1, 2)]
     [InlineData("1.1.0", 1, 1)]
     public void Parse_accepts_supported_versions(string text, int major, int minor)
     {
@@ -18,7 +19,7 @@ public sealed class CliffVersionTests
     [Theory]
     [InlineData("")]
     [InlineData("1")]
-    [InlineData("1.2")]
+    [InlineData("1.3")]
     [InlineData("2.0")]
     [InlineData("1.1.1")]
     [InlineData("CLIFF 1.1")]
@@ -31,7 +32,7 @@ public sealed class CliffVersionTests
     [Fact]
     public void TryParse_returns_false_without_throwing()
     {
-        Assert.False(CliffVersion.TryParse("1.2", out _));
+        Assert.False(CliffVersion.TryParse("1.3", out _));
         Assert.False(CliffVersion.TryParse(null, out _));
     }
 
@@ -45,8 +46,8 @@ public sealed class CliffVersionTests
     [Fact]
     public void Current_is_the_latest_supported_version()
     {
-        Assert.Equal(CliffVersion.V1_1, CliffVersion.Current);
-        Assert.Equal([CliffVersion.V1_0, CliffVersion.V1_1], CliffVersion.Supported);
+        Assert.Equal(CliffVersion.V1_2, CliffVersion.Current);
+        Assert.Equal([CliffVersion.V1_0, CliffVersion.V1_1, CliffVersion.V1_2], CliffVersion.Supported);
     }
 
     [Fact]

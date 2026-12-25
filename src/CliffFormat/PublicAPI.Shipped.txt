@@ -321,3 +321,21 @@ static CliffFormat.Cliff.LoadAll(System.Collections.Generic.IEnumerable<string!>
 static CliffFormat.Cliff.LoadDirectory(string! directory, string! searchPattern = "*.cliff", System.IO.SearchOption searchOption = System.IO.SearchOption.AllDirectories, CliffFormat.CliffParseOptions? options = null) -> System.Collections.Generic.IReadOnlyList<CliffFormat.CliffDocument!>!
 static CliffFormat.CliffTranslationSet.Load(System.Collections.Generic.IEnumerable<string!>! paths) -> CliffFormat.CliffTranslationSet!
 static CliffFormat.CliffTranslationSet.LoadDirectory(string! directory, string! searchPattern = "*.cliff", System.IO.SearchOption searchOption = System.IO.SearchOption.AllDirectories) -> CliffFormat.CliffTranslationSet!
+CliffFormat.CliffDiagnostic.Key.get -> string?
+CliffFormat.CliffDiagnostic.Key.init -> void
+CliffFormat.CliffDiagnostic.Positions.get -> System.Collections.Generic.IReadOnlyList<(int Line, int Column, string! Text)>!
+CliffFormat.CliffDiagnostic.Positions.init -> void
+CliffFormat.CliffDocument.InspectIdentity(bool complete = true) -> (bool Complete, System.Collections.Generic.IReadOnlyList<CliffFormat.CliffDiagnostic!>! Conflicts)
+CliffFormat.CliffDocument.Resolve(CliffFormat.CliffGroup! group, CliffFormat.CliffEntry! entry) -> (string? Format, string? Context, string? Type, System.Collections.Generic.IReadOnlyList<string!>! Emotion, int? MaxWidth)
+CliffFormat.CliffEntry.Format.get -> string?
+CliffFormat.CliffEntry.Format.set -> void
+CliffFormat.CliffEntry.Operations.get -> System.Collections.Generic.IDictionary<string!, string!>!
+CliffFormat.CliffGroup.Format.get -> string?
+CliffFormat.CliffGroup.Format.set -> void
+CliffFormat.CliffGroup.Operations.get -> System.Collections.Generic.IDictionary<string!, string!>!
+CliffFormat.CliffHeader.Format.get -> string?
+CliffFormat.CliffHeader.Format.set -> void
+CliffFormat.CliffHeader.Operations.get -> System.Collections.Generic.IDictionary<string!, string!>!
+static CliffFormat.CliffVersion.V1_2.get -> CliffFormat.CliffVersion
+static CliffFormat.Cliff.CheckRenderedWidth(int? limit, System.Collections.Generic.IEnumerable<string?>? outputs, bool covered = false, int? tabSize = null) -> (string! Status, int? Cells)
+CliffFormat.CliffFormatException.Diagnostics.get -> System.Collections.Generic.IReadOnlyList<CliffFormat.CliffDiagnostic!>!
