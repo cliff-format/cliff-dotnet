@@ -61,18 +61,48 @@ internal static class CliffSerializer
         {
             ops.TryGetValue(key, out string? op);
             if (!modern && (op is not null || (key == "format" && value is not null)))
+            {
                 throw new CliffFormatException("Cannot write 1.2 declarations in a legacy document.");
-            if (op == "clear" && value is null) lines.Add(key + "::");
+            }
+
+            if (op == "clear" && value is null)
+            {
+                lines.Add(key + "::");
+            }
             else if (op == "clear" || (op is not null && value is null))
+            {
                 throw new CliffFormatException($"Conflicting declaration for {key}.");
-            else if (value is not null) lines.Add(key + (op == "replace" ? ":: " : ": ") + value);
+            }
+            else if (value is not null)
+            {
+                lines.Add(key + (op == "replace" ? ":: " : ": ") + value);
+            }
         }
         Field(header.Operations, "format", header.Format);
-        if (header.Title is not null) lines.Add("title" + ": " + Quote(header.Title));
-        if (header.Info is not null) lines.Add("info" + ": " + Quote(header.Info));
-        if (header.Standard is not null) lines.Add("standard" + ": " + Quote(header.Standard));
-        if (header.Dependencies.Count == 0 && header.Operations.ContainsKey("dependency")) lines.Add("dependency: []");
-        else AppendList(lines, "dependency", header.Dependencies, Quote);
+        if (header.Title is not null)
+        {
+            lines.Add("title" + ": " + Quote(header.Title));
+        }
+
+        if (header.Info is not null)
+        {
+            lines.Add("info" + ": " + Quote(header.Info));
+        }
+
+        if (header.Standard is not null)
+        {
+            lines.Add("standard" + ": " + Quote(header.Standard));
+        }
+
+        if (header.Dependencies.Count == 0 && header.Operations.ContainsKey("dependency"))
+        {
+            lines.Add("dependency: []");
+        }
+        else
+        {
+            AppendList(lines, "dependency", header.Dependencies, Quote);
+        }
+
         AppendExtensions(lines, header.Extensions, modern);
 
         foreach (CliffGroup group in document.Groups)
@@ -106,9 +136,20 @@ internal static class CliffSerializer
                 AppendTag(lines, "status", entry.Status);
                 Field(entry.Operations, "context", entry.Context is null ? null : Quote(entry.Context));
                 Field(entry.Operations, "max-width", entry.MaxWidth?.ToString(CultureInfo.InvariantCulture));
-                if (entry.References.Count == 0 && entry.Operations.ContainsKey("reference")) lines.Add("reference: []");
-                else AppendList(lines, "reference", entry.References, Quote);
-                if (entry.Reviewer is not null) lines.Add("reviewer" + ": " + Quote(entry.Reviewer));
+                if (entry.References.Count == 0 && entry.Operations.ContainsKey("reference"))
+                {
+                    lines.Add("reference: []");
+                }
+                else
+                {
+                    AppendList(lines, "reference", entry.References, Quote);
+                }
+
+                if (entry.Reviewer is not null)
+                {
+                    lines.Add("reviewer" + ": " + Quote(entry.Reviewer));
+                }
+
                 AppendExtensions(lines, entry.Extensions, modern);
             }
         }

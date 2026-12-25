@@ -723,7 +723,11 @@ public sealed class CliffI18n
         int cells;
         if (record.Document.SpecVersion == CliffVersion.V1_2)
         {
-            if (record.Entry.Target is null) return;
+            if (record.Entry.Target is null)
+            {
+                return;
+            }
+
             var width = Cliff.CheckRenderedWidth(maxWidth, [text]);
             if (width.Cells is null)
             {
@@ -733,7 +737,11 @@ public sealed class CliffI18n
             }
             cells = width.Cells.Value;
         }
-        else cells = CliffDisplayWidth.Cells(text);
+        else
+        {
+            cells = CliffDisplayWidth.Cells(text);
+        }
+
         if (cells <= maxWidth.Value)
         {
             return;
@@ -1010,7 +1018,11 @@ public sealed class CliffI18n
     private static void CopyHeader(CliffHeader source, CliffHeader target)
     {
         target.Format = source.Format;
-        foreach (var pair in source.Operations) target.Operations[pair.Key] = pair.Value;
+        foreach (var pair in source.Operations)
+        {
+            target.Operations[pair.Key] = pair.Value;
+        }
+
         target.Namespace = source.Namespace;
         target.Clan = source.Clan;
         target.SourceLanguage = source.SourceLanguage;

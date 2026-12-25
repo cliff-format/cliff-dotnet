@@ -407,12 +407,21 @@ internal static class SyncCommand
                 foreach (var child in incoming.Groups.OrderBy(g => g.Path.Length))
                 {
                     int dot = child.Path.LastIndexOf('.');
-                    if (dot < 0 || !byPath.TryGetValue(child.Path[..dot], out var parent)) continue;
+                    if (dot < 0 || !byPath.TryGetValue(child.Path[..dot], out var parent))
+                    {
+                        continue;
+                    }
+
                     child.Type ??= parent.Type;
                     child.Context ??= parent.Context;
                     child.MaxWidth ??= parent.MaxWidth;
                     if (child.Emotions.Count == 0)
-                        foreach (string tag in parent.Emotions) child.Emotions.Add(tag);
+                    {
+                        foreach (string tag in parent.Emotions)
+                        {
+                            child.Emotions.Add(tag);
+                        }
+                    }
                 }
             }
 
@@ -522,7 +531,10 @@ internal static class SyncCommand
         bool ShouldUpdate(IDictionary<string, string> operations, string field, bool present)
         {
             if (target.SpecVersion != CliffVersion.V1_2 || !operations.TryGetValue(field, out string? op))
+            {
                 return true;
+            }
+
             return present && op != "clear";
         }
 
@@ -535,13 +547,28 @@ internal static class SyncCommand
             }
 
             var entries = group.Entries.ToDictionary(entry => entry.Id, StringComparer.Ordinal);
-            if (ShouldUpdate(group.Operations, "type", declaredGroup.Type is not null)) group.Type = declaredGroup.Type;
-            if (ShouldUpdate(group.Operations, "context", declaredGroup.Context is not null)) group.Context = declaredGroup.Context;
-            if (ShouldUpdate(group.Operations, "max-width", declaredGroup.MaxWidth.HasValue)) group.MaxWidth = declaredGroup.MaxWidth;
+            if (ShouldUpdate(group.Operations, "type", declaredGroup.Type is not null))
+            {
+                group.Type = declaredGroup.Type;
+            }
+
+            if (ShouldUpdate(group.Operations, "context", declaredGroup.Context is not null))
+            {
+                group.Context = declaredGroup.Context;
+            }
+
+            if (ShouldUpdate(group.Operations, "max-width", declaredGroup.MaxWidth.HasValue))
+            {
+                group.MaxWidth = declaredGroup.MaxWidth;
+            }
+
             if (ShouldUpdate(group.Operations, "emotion", declaredGroup.Emotions.Count > 0))
             {
                 group.Emotions.Clear();
-                foreach (string emotion in declaredGroup.Emotions) group.Emotions.Add(emotion);
+                foreach (string emotion in declaredGroup.Emotions)
+                {
+                    group.Emotions.Add(emotion);
+                }
             }
 
             foreach (CliffEntry declaredEntry in declaredGroup.Entries)
@@ -551,13 +578,28 @@ internal static class SyncCommand
                     continue;
                 }
 
-                if (ShouldUpdate(entry.Operations, "type", declaredEntry.Type is not null)) entry.Type = declaredEntry.Type;
-                if (ShouldUpdate(entry.Operations, "context", declaredEntry.Context is not null)) entry.Context = declaredEntry.Context;
-                if (ShouldUpdate(entry.Operations, "max-width", declaredEntry.MaxWidth.HasValue)) entry.MaxWidth = declaredEntry.MaxWidth;
+                if (ShouldUpdate(entry.Operations, "type", declaredEntry.Type is not null))
+                {
+                    entry.Type = declaredEntry.Type;
+                }
+
+                if (ShouldUpdate(entry.Operations, "context", declaredEntry.Context is not null))
+                {
+                    entry.Context = declaredEntry.Context;
+                }
+
+                if (ShouldUpdate(entry.Operations, "max-width", declaredEntry.MaxWidth.HasValue))
+                {
+                    entry.MaxWidth = declaredEntry.MaxWidth;
+                }
+
                 if (ShouldUpdate(entry.Operations, "emotion", declaredEntry.Emotions.Count > 0))
                 {
                     entry.Emotions.Clear();
-                    foreach (string emotion in declaredEntry.Emotions) entry.Emotions.Add(emotion);
+                    foreach (string emotion in declaredEntry.Emotions)
+                    {
+                        entry.Emotions.Add(emotion);
+                    }
                 }
 
                 entry.References.Clear();
@@ -684,13 +726,19 @@ internal static class SyncCommand
 
                 if (mergedEntry is not null)
                 {
-                    foreach (var op in mergedEntry.Operations) entry.Operations[op.Key] = op.Value;
+                    foreach (var op in mergedEntry.Operations)
+                    {
+                        entry.Operations[op.Key] = op.Value;
+                    }
                 }
                 group.Entries.Add(entry);
             }
             if (mergedGroup is not null)
             {
-                foreach (var op in mergedGroup.Operations) group.Operations[op.Key] = op.Value;
+                foreach (var op in mergedGroup.Operations)
+                {
+                    group.Operations[op.Key] = op.Value;
+                }
             }
             document.Groups.Add(group);
         }
@@ -701,7 +749,11 @@ internal static class SyncCommand
     private static void CopyHeader(CliffHeader source, CliffHeader target)
     {
         target.Format = source.Format;
-        foreach (var pair in source.Operations) target.Operations[pair.Key] = pair.Value;
+        foreach (var pair in source.Operations)
+        {
+            target.Operations[pair.Key] = pair.Value;
+        }
+
         target.Namespace = source.Namespace;
         target.Clan = source.Clan;
         target.SourceLanguage = source.SourceLanguage;

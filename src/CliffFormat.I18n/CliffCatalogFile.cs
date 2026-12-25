@@ -53,11 +53,17 @@ public static class CliffCatalogFile
         RequireCompatibleHeaders(existing, incoming);
         foreach (var document in new[] { existing, incoming })
         {
-            if (document.SpecVersion != CliffVersion.V1_2) continue;
+            if (document.SpecVersion != CliffVersion.V1_2)
+            {
+                continue;
+            }
+
             var identity = document.InspectIdentity();
             if (!identity.Complete || identity.Conflicts.Count > 0)
+            {
                 throw new CliffI18nException("Cannot merge ambiguous IDs. " +
                     string.Join(", ", identity.Conflicts.Select(d => d.Message)));
+            }
         }
         bool modern = existing.SpecVersion == CliffVersion.V1_2;
 
@@ -128,7 +134,10 @@ public static class CliffCatalogFile
 
                 if (modern && incoming.SpecVersion == CliffVersion.V1_2 && incomingEntry.Target is not null &&
                     incoming.Resolve(incomingGroup, incomingEntry).Format != merged.Resolve(group, target).Format)
+                {
                     throw new CliffI18nException($"Message format differs for [{group.Path}]<{target.Id}>.");
+                }
+
                 target.Source = incomingEntry.Source;
                 if (incomingEntry.Target is not null)
                 {

@@ -51,7 +51,10 @@ public sealed class CliffDocument
         var groups = new Dictionary<string, CliffGroup>(StringComparer.Ordinal);
         foreach (CliffGroup group in Groups)
         {
-            if (!groups.ContainsKey(group.Path)) groups.Add(group.Path, group);
+            if (!groups.ContainsKey(group.Path))
+            {
+                groups.Add(group.Path, group);
+            }
         }
         return groups;
     }
@@ -71,12 +74,21 @@ public sealed class CliffDocument
             type = Clear("type") ? null : kind ?? type;
             width = Clear("max-width") ? null : cells ?? width;
             emotions = Clear("emotion") ? null : tags.Count > 0 ? tags : emotions;
-            if (Clear("context")) context = null;
+            if (Clear("context"))
+            {
+                context = null;
+            }
             else if (fragment is not null)
             {
                 if (context is null || (ops.TryGetValue("context", out string? op) && op == "replace") ||
-                    (modern && context.Length == 0)) context = fragment;
-                else if (!modern || fragment.Length > 0) context += " " + fragment;
+                    (modern && context.Length == 0))
+                {
+                    context = fragment;
+                }
+                else if (!modern || fragment.Length > 0)
+                {
+                    context += " " + fragment;
+                }
             }
         }
 
@@ -85,7 +97,10 @@ public sealed class CliffDocument
         {
             for (int i = group.Path.IndexOf('.'); i >= 0; i = group.Path.IndexOf('.', i + 1))
             {
-                if (groups.TryGetValue(group.Path[..i], out CliffGroup? ancestor)) Fold(ancestor);
+                if (groups.TryGetValue(group.Path[..i], out CliffGroup? ancestor))
+                {
+                    Fold(ancestor);
+                }
             }
         }
         Fold(group);
@@ -97,7 +112,11 @@ public sealed class CliffDocument
     /// <summary>Gets identity coverage and the conflicts for a completed structural read.</summary>
     public (bool Complete, IReadOnlyList<CliffDiagnostic> Conflicts) InspectIdentity(bool complete = true)
     {
-        if (!complete) return (false, []);
+        if (!complete)
+        {
+            return (false, []);
+        }
+
         string[] lines = (SourceText ?? "").TrimStart('\uFEFF').Replace("\r\n", "\n").Split('\n');
         var index = new Dictionary<(string Code, string Key), List<(int Line, int Column, string Text)>>();
         void Add(string code, string key, int line, string fallback)
@@ -114,7 +133,11 @@ public sealed class CliffDocument
         foreach (CliffGroup group in Groups)
         {
             Add("group.duplicate", group.Path, group.Line, $"[{group.Path}]");
-            if (!known) continue;
+            if (!known)
+            {
+                continue;
+            }
+
             foreach (CliffEntry entry in group.Entries)
             {
                 Add("id.duplicate", $"{Header.Namespace}.{Header.Clan}.{group.Path}.{entry.Id}", entry.Line, $"<{entry.Id}>");

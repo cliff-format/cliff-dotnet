@@ -283,10 +283,18 @@ internal static partial class CliffParser
                     string next = CanonicalExtension(stripped, lineNumber, options);
                     string merged;
                     if (previous.StartsWith('"') && next.StartsWith('"'))
+                    {
                         merged = previous[..^1] + next[1..];
+                    }
                     else if (previous.StartsWith('[') && next.StartsWith('['))
+                    {
                         merged = previous == "[]" ? next : next == "[]" ? previous : previous[..^1] + ", " + next[1..];
-                    else throw Error("Incompatible extension continuation.", lineNumber, raw);
+                    }
+                    else
+                    {
+                        throw Error("Incompatible extension continuation.", lineNumber, raw);
+                    }
+
                     CheckStringLength(merged, lineNumber, options);
                     AssignExtension(lastContainer, lastKey, CanonicalExtension(merged, lineNumber, options));
                     continue;
@@ -375,9 +383,18 @@ internal static partial class CliffParser
                     {
                         throw Error("Invalid message format.", lineNumber, raw);
                     }
-                    if (container is CliffGroup group) group.Format = valueText;
-                    else if (container is CliffEntry entry) entry.Format = valueText;
-                    else header.Format = valueText;
+                    if (container is CliffGroup group)
+                    {
+                        group.Format = valueText;
+                    }
+                    else if (container is CliffEntry entry)
+                    {
+                        entry.Format = valueText;
+                    }
+                    else
+                    {
+                        header.Format = valueText;
+                    }
                 }
                 if (clear || key == "format")
                 {
@@ -428,9 +445,15 @@ internal static partial class CliffParser
         {
             var index = document.GroupIndex();
             foreach (var group in document.Groups)
+            {
                 foreach (var entry in group.Entries)
+                {
                     if (document.Resolve(group, entry, index).Context is { } context)
+                    {
                         CheckStringLength(context, entry.Line, options);
+                    }
+                }
+            }
         }
         CheckLegacyNames(document);
         return document;
@@ -441,7 +464,11 @@ internal static partial class CliffParser
 
     internal static void CheckLegacyNames(CliffDocument document)
     {
-        if (document.SpecVersion != CliffVersion.V1_0) return;
+        if (document.SpecVersion != CliffVersion.V1_0)
+        {
+            return;
+        }
+
         var names = new List<string> { document.Header.Namespace, document.Header.Clan };
         foreach (CliffGroup group in document.Groups)
         {
@@ -1037,9 +1064,21 @@ internal static partial class CliffParser
     internal static string CanonicalExtension(string text, int line, CliffParseOptions options)
     {
         string value = CheckExtensionValue(text, line, text, options);
-        if (StartsQuote(value)) return CliffString.QuoteExact(ParseAdjacentStrings(value, line, text));
-        if (!value.StartsWith('[')) return value;
-        if (IsEmptyList(value)) return "[]";
+        if (StartsQuote(value))
+        {
+            return CliffString.QuoteExact(ParseAdjacentStrings(value, line, text));
+        }
+
+        if (!value.StartsWith('['))
+        {
+            return value;
+        }
+
+        if (IsEmptyList(value))
+        {
+            return "[]";
+        }
+
         var items = SplitListItems(value[1..^1], line, text);
         return "[" + string.Join(", ", items.Select(item => StartsQuote(item)
             ? CliffString.QuoteExact(ParseUnquoteExactly(item, line, text)) : item)) + "]";

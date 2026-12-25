@@ -29,7 +29,11 @@ internal static class CliffDocumentCloner
             MaxWidth = source.MaxWidth
         };
         clone.Format = source.Format;
-        foreach (var pair in source.Operations) clone.Operations[pair.Key] = pair.Value;
+        foreach (var pair in source.Operations)
+        {
+            clone.Operations[pair.Key] = pair.Value;
+        }
+
         foreach (string emotion in source.Emotions)
         {
             clone.Emotions.Add(emotion);
@@ -66,7 +70,11 @@ internal static class CliffDocumentCloner
             Reviewer = source.Reviewer
         };
         clone.Format = source.Format;
-        foreach (var pair in source.Operations) clone.Operations[pair.Key] = pair.Value;
+        foreach (var pair in source.Operations)
+        {
+            clone.Operations[pair.Key] = pair.Value;
+        }
+
         foreach (string emotion in source.Emotions)
         {
             clone.Emotions.Add(emotion);
@@ -88,7 +96,11 @@ internal static class CliffDocumentCloner
     public static void CopyHeader(CliffHeader source, CliffHeader target)
     {
         target.Format = source.Format;
-        foreach (var pair in source.Operations) target.Operations[pair.Key] = pair.Value;
+        foreach (var pair in source.Operations)
+        {
+            target.Operations[pair.Key] = pair.Value;
+        }
+
         target.Namespace = source.Namespace;
         target.Clan = source.Clan;
         target.SourceLanguage = source.SourceLanguage;

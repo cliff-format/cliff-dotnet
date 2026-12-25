@@ -14,8 +14,16 @@ public static class Cliff
     public static (string Status, int? Cells) CheckRenderedWidth(int? limit, IEnumerable<string?>? outputs,
         bool covered = false, int? tabSize = null)
     {
-        if (limit is null || outputs is null) return ("not-applicable", null);
-        if (tabSize is <= 0) throw new ArgumentOutOfRangeException(nameof(tabSize));
+        if (limit is null || outputs is null)
+        {
+            return ("not-applicable", null);
+        }
+
+        if (tabSize is <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(tabSize));
+        }
+
         int? widest = null;
         foreach (string? output in outputs)
         {
@@ -30,7 +38,11 @@ public static class Cliff
                 bool first = true;
                 foreach (string part in line.Split('\t'))
                 {
-                    if (!first && tabSize is int size) cells += size - cells % size;
+                    if (!first && tabSize is int size)
+                    {
+                        cells += size - cells % size;
+                    }
+
                     cells += CliffDisplayWidth.Cells(part);
                     first = false;
                 }

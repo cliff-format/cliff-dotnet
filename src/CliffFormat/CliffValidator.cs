@@ -66,7 +66,9 @@ internal static class CliffValidator
             foreach (string tag in new[] { header.SourceLanguage, header.TargetLanguage })
             {
                 if (tag.Length > 0 && !CliffLanguageTag.Registered(tag))
+                {
                     diagnostics.Add(CliffDiagnostic.Error(CliffDiagnosticCodes.InvalidLanguage, $"Invalid language tag {tag}."));
+                }
             }
             CheckDeclaration(header.Format, header.Operations, 0, 1, diagnostics);
         }
@@ -105,8 +107,15 @@ internal static class CliffValidator
                     group.Line));
             }
 
-            if (modern) CheckDeclaration(group.Format, group.Operations, group.Emotions.Count, group.Line, diagnostics);
-            else CheckIcu("context", group.Context, group.Line, diagnostics);
+            if (modern)
+            {
+                CheckDeclaration(group.Format, group.Operations, group.Emotions.Count, group.Line, diagnostics);
+            }
+            else
+            {
+                CheckIcu("context", group.Context, group.Line, diagnostics);
+            }
+
             if (group.Type is not null)
             {
                 ValidateTag(
@@ -133,7 +142,10 @@ internal static class CliffValidator
             }
 
             AddExtensionWarnings(group.Extensions, group.Line, "group", diagnostics);
-            if (!modern) CheckExtensionIcu(group.Extensions, group.Line, diagnostics);
+            if (!modern)
+            {
+                CheckExtensionIcu(group.Extensions, group.Line, diagnostics);
+            }
 
             foreach (CliffEntry entry in group.Entries)
             {
@@ -234,7 +246,11 @@ internal static class CliffValidator
                 {
                     foreach (string? value in new[] { entry.Source, entry.Target })
                     {
-                        if (value is null) continue;
+                        if (value is null)
+                        {
+                            continue;
+                        }
+
                         string? code = CliffIcuSyntax.CheckDeclared(resolved.Format!, value);
                         if (code is not null)
                         {
@@ -265,7 +281,10 @@ internal static class CliffValidator
                 }
 
                 AddExtensionWarnings(entry.Extensions, entry.Line, "entry", diagnostics);
-                if (!modern) CheckExtensionIcu(entry.Extensions, entry.Line, diagnostics);
+                if (!modern)
+                {
+                    CheckExtensionIcu(entry.Extensions, entry.Line, diagnostics);
+                }
 
                 if (options.CheckWidth)
                 {

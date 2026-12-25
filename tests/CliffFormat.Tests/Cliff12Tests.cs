@@ -37,10 +37,19 @@ public sealed class Cliff12Tests
             {
                 var doc = Cliff.Parse(node["document"]!.ToString());
                 bool invalid = Cliff.Validate(doc).Any(i => i.Severity == CliffSeverity.Error);
-                if (invalid != (expected != "accept")) failures.Add(id + " validity");
-                if (expected == "reject") continue;
+                if (invalid != (expected != "accept"))
+                {
+                    failures.Add(id + " validity");
+                }
+
+                if (expected == "reject")
+                {
+                    continue;
+                }
+
                 var actual = new JsonObject();
                 foreach (var g in doc.Groups)
+                {
                     foreach (var e in g.Entries)
                     {
                         var r = doc.Resolve(g, e);
@@ -56,18 +65,28 @@ public sealed class Cliff12Tests
                             ["status"] = e.Status
                         };
                     }
+                }
+
                 if (!JsonNode.DeepEquals(actual, node["resolved"] ?? node["resolvedBeforeMessageCheck"]))
+                {
                     failures.Add(id + " resolution");
+                }
+
                 if (!invalid)
                 {
                     string result = Cliff.Serialize(doc);
                     if (result != node["canonical"]!.ToString() || result != Cliff.Serialize(Cliff.Parse(result)))
+                    {
                         failures.Add(id + " bytes");
+                    }
                 }
             }
             catch (CliffFormatException ex)
             {
-                if (expected != "reject") failures.Add(id + " " + ex.Message);
+                if (expected != "reject")
+                {
+                    failures.Add(id + " " + ex.Message);
+                }
             }
         }
         Assert.Empty(failures);
@@ -131,7 +150,10 @@ public sealed class Cliff12Tests
             for (int i = 0; i < parts.Length; i++)
             {
                 string form = matrix["forms"]![indices[i] - '0']!.ToString();
-                if (form.Length > 0) parts[i] += "\nformat" + form;
+                if (form.Length > 0)
+                {
+                    parts[i] += "\nformat" + form;
+                }
             }
             var doc = Cliff.Parse(string.Join("\n", parts));
             var group = doc.Groups[1];
@@ -169,8 +191,15 @@ public sealed class Cliff12Tests
         var entry = doc.Groups[0].Entries[0];
         entry.Source = "Hi {name}";
         Assert.StartsWith("CLIFF " + version + "\n", Cliff.Serialize(doc));
-        if (version == "1.0") entry.Id = "SAVE_1";
-        else doc.Groups.Add(new CliffGroup { Path = "ui.other", Entries = { entry } });
+        if (version == "1.0")
+        {
+            entry.Id = "SAVE_1";
+        }
+        else
+        {
+            doc.Groups.Add(new CliffGroup { Path = "ui.other", Entries = { entry } });
+        }
+
         Assert.Throws<CliffFormatException>(() => Cliff.Serialize(doc));
     }
 
