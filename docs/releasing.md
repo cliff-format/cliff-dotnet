@@ -119,8 +119,9 @@ is bound to that file name.
 ## Symbols and source
 
 The projects set `IncludeSymbols`, `SymbolPackageFormat=snupkg`,
-`PublishRepositoryUrl` and `EmbedUntrackedSources`. The workflow pushes both
-`.nupkg` and `.snupkg` files.
+`PublishRepositoryUrl` and `EmbedUntrackedSources`. The release workflow uploads all
+`.nupkg` files with `--no-symbols` first. It then uploads only the `.snupkg`
+files that contain PDBs. NuGet rejects empty symbol packages.
 
 ## After the first release
 
